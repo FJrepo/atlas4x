@@ -143,15 +143,12 @@
     .workspace.region-explorer-open .area-inspector {
       display: none;
     }
-    .inspector:has(app-tile-inspector) {
-      block-size: min(21rem, 41dvh);
-
-      // Preserve the reading area for the revealed slip below the pinned tile header.
-      &:has(app-zwentendorf-egg .slip) {
-        block-size: min(26rem, 50dvh);
-      }
+    .inspector:has(app-tile-inspector):not(.riesenrad-drawer) {
+      overflow: auto;
     }
     app-tile-inspector {
+      flex: none;
+      block-size: auto;
       --metric-info-size: 44px;
       --metric-padding-end: 0.5rem;
     }
@@ -173,6 +170,32 @@
       position: absolute;
       inset-block-start: 0;
       inset-inline-end: 0;
+    }
+  }
+
+  @media (max-width: 640px) and (height > 32rem) {
+    .workspace:not(.touring, .explorer-open, .riesenrad-open):has(
+        > .inspector > app-tile-inspector
+      ) {
+      // Reserve space for the controls and a close-zoom hex above the sheet.
+      grid-template-rows: minmax(0, 1fr) min(70dvh, max(0px, calc(100% - 8rem)));
+
+      > .inspector {
+        block-size: auto;
+      }
+
+      .map-meta,
+      .map-tools {
+        inset-block: 0 auto;
+      }
+
+      .legend-sheet {
+        inset-block: calc(100% + 0.4rem) auto;
+      }
+
+      .legend-heading .legend-mini {
+        display: none;
+      }
     }
   }
 

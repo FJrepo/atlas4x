@@ -86,7 +86,8 @@ for (const [width, height, zoom] of [
           ready: true,
           releaseId: alias,
         });
-      await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toBeVisible();
+      const inspector = page.getByRole('complementary', { name: 'Tile inspector' });
+      await expect(inspector.locator('.tile-id')).toHaveText('Map tile 631_639');
       await expect(page.locator('.coverage-totals')).toBeHidden();
 
       const areas = await page.evaluate(() =>
@@ -143,17 +144,29 @@ for (const [width, height, zoom] of [
       };
       const left = free.left + inset;
       const right = free.right - inset;
-      const top = free.top + inset;
       const bottom = free.bottom - inset;
-      // Start vertical swipes on the canvas beside the legend and away from the zoom tools.
+      // Start phone gestures below the controls so they reach the canvas.
       const legend = (await page.locator('.legend').boundingBox())!;
       const tools = width === 390 ? await page.locator('.map-tools').boundingBox() : null;
+      const gestureTop = tools
+        ? Math.max(free.top, legend.y + legend.height, tools.y + tools.height)
+        : free.top;
+      const top = gestureTop + inset;
+      const horizontalY = (top + bottom) / 2;
       const legendRight = legend.x + legend.width;
       const verticalX =
         tools || midX < legendRight ? (legendRight + (tools?.x ?? right)) / 2 : midX;
       for (const y of [top, bottom]) {
         expect(
           await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [verticalX, y]),
+        ).toBe('CANVAS');
+      }
+      for (const x of [left, right]) {
+        expect(
+          await page.evaluate(
+            ([x, y]) => document.elementFromPoint(x, y)?.tagName,
+            [x, horizontalY],
+          ),
         ).toBe('CANVAS');
       }
       const horizontalSwipes = Math.ceil(((east - west) * zoom) / WIDTH / (right - left));
@@ -168,8 +181,8 @@ for (const [width, height, zoom] of [
         const horizontal = edge === 'left' || edge === 'right';
         const swipes = horizontal ? horizontalSwipes : verticalSwipes;
         for (let i = 0; i < swipes; i++) {
-          if (edge === 'left') await drag(left, midY, right, midY);
-          if (edge === 'right') await drag(right, midY, left, midY);
+          if (edge === 'left') await drag(left, horizontalY, right, horizontalY);
+          if (edge === 'right') await drag(right, horizontalY, left, horizontalY);
           if (edge === 'top') await drag(verticalX, top, verticalX, bottom);
           if (edge === 'bottom') await drag(verticalX, bottom, verticalX, top);
         }
@@ -230,7 +243,7 @@ for (const [width, height, zoom] of [
       if (width === 390) {
         const session = await page.context().newCDPSession(page);
         const touches = (radius: number) =>
-          [-radius, radius].map((dx, id) => ({ x: midX + dx, y: midY, id }));
+          [-radius, radius].map((dx, id) => ({ x: midX + dx, y: horizontalY, id }));
         await session.send('Input.dispatchTouchEvent', {
           type: 'touchStart',
           touchPoints: touches(24),

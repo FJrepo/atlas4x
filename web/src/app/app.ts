@@ -25,7 +25,7 @@ import { CityPanel } from './city/city-panel';
 import type { CityTab } from './city/city-tabs';
 import { AtlasLink } from './core/atlas-link';
 import { needsPlaceMembership, type DeepLink } from './core/deep-link';
-import { center } from './core/grid/grid';
+import { center, type Point } from './core/grid/grid';
 import { I18n, type Message } from './core/i18n/i18n';
 import type { ExplorerLevel, ExplorerUnit } from './core/release/explorer-data';
 import {
@@ -140,7 +140,7 @@ export class App {
   protected readonly dialogRequest = signal<AtlasDialogRequest | null>(null);
   private readonly inspector = viewChild('inspector', { read: ElementRef<HTMLElement> });
   private readonly cityPanel = viewChild<ElementRef<HTMLElement>>('cityPanel');
-  private revealSelection = false;
+  private revealSelection: 'tile' | Point | null = null;
   private placeRequest = 0;
   protected readonly region = signal<AreaSelection | undefined>(undefined);
   private readonly areaPanel = viewChild<ElementRef<HTMLElement>>('areaPanel');
@@ -377,7 +377,7 @@ export class App {
           reveal: () => {
             if (this.riesenradEgg.showing() && !this.tour()?.paused())
               this.riesenradEgg.frameHorizon();
-            else if (this.revealSelection) this.revealTile();
+            else this.revealSelected();
           },
         }),
     );
@@ -414,7 +414,7 @@ export class App {
     this.welcomeCancelled = true;
     const tour = this.tour();
     if (!tour || tour.stop() === null) return;
-    this.revealSelection = false;
+    this.revealSelection = null;
     if (this.tourStop() === 4) this.riesenradEgg.close();
     tour.pause();
     // Stop collecting fling velocity before the pointer can move again.
@@ -441,7 +441,7 @@ export class App {
     if (stop === 4) this.scene.wonderMarkersVisible.set(true);
     if (city) {
       this.openCity(city, { tile });
-      this.revealSelection = false;
+      this.revealSelection = null;
     } else this.select(tile, { keepView: true });
     if (fit || station !== undefined) {
       afterNextRender(
@@ -513,7 +513,7 @@ export class App {
       !searchError && !link.city && link.place
         ? inspectedPlace(this.state.places().find(({ id }) => id === link.place))
         : undefined;
-    this.revealSelection = !link.view && place?.level !== 'lake';
+    this.revealSelection = !link.view && place?.level !== 'lake' ? 'tile' : null;
     const selected =
       place && (tile === null || !place.regionTiles.includes(tile)) ? place.tile : tile;
     this.mappedPlace.set(place);
@@ -577,7 +577,7 @@ export class App {
       this.map.measureLayout(false);
       this.map.fit(outline && tileBounds(release.tiles, outline));
       if (link.view) renderer.camera.setView(link.view);
-      else if (this.revealSelection) this.revealTile();
+      else this.revealSelected();
     };
     restoreView();
     afterNextRender({ read: restoreView }, { injector: this.injector });
@@ -860,7 +860,7 @@ export class App {
       this.header().focusTrigger('wonders');
       return;
     }
-    const { id, kind, target, tile } = selection;
+    const { id, kind, target, tile, point } = selection;
     // Curated landmark cards expose their interactions inside the tile inspector.
     const place =
       kind === 'curated' && target === 'detail'
@@ -869,12 +869,16 @@ export class App {
     this.link.visit(() => {
       this.scene.wonderMarkersVisible.set(true);
       if (this.explorerLevel() && this.map.compactWorkspace()) this.hideExplorer();
-      this.select(tile, { place });
+      this.select(tile, { place, wonderPoint: point });
       if (target === 'map' && this.map.shortScreen()) this.shortMap.set(true);
     });
     afterNextRender(
       () => {
-        const focus = target === 'map' ? this.canvas() : this.inspector()?.nativeElement;
+        const panel: HTMLElement | undefined = this.inspector()?.nativeElement;
+        const focus =
+          target === 'map'
+            ? this.canvas()
+            : (panel?.querySelector<HTMLElement>('.inspector-body') ?? panel);
         focus?.focus({ preventScroll: true });
       },
       { injector: this.injector },
@@ -941,11 +945,13 @@ export class App {
       keepExplorerUnit = false,
       keepCity = false,
       keepView = false,
+      wonderPoint,
       place,
     }: {
       keepExplorerUnit?: boolean;
       keepCity?: boolean;
       keepView?: boolean;
+      wonderPoint?: Point;
       place?: InspectedPlace;
     } = {},
   ): void {
@@ -981,11 +987,11 @@ export class App {
       this.map.renderer?.setUnitOutline(place.regionTiles, place.level);
     }
     this.link.sync();
-    this.revealSelection = index !== null && !keepView;
+    this.revealSelection = index !== null && !keepView ? (wonderPoint ?? 'tile') : null;
     if (!this.revealSelection || index === null) return;
     const { q, r } = release.tiles;
     const footprint =
-      place?.level === 'site'
+      !wonderPoint && place?.level === 'site'
         ? this.map.landmarkFootprint(
             center(q[index], r[index]),
             place.id.slice('site:'.length),
@@ -997,16 +1003,20 @@ export class App {
         read: () => {
           if (this.selected() !== index || !this.revealSelection) return;
           this.map.measureLayout(true);
-          this.revealTile(footprint);
+          this.revealSelected(footprint);
         },
       },
       { injector: this.injector },
     );
   }
 
-  private revealTile(footprint?: ScreenArea): void {
+  private revealSelected(footprint?: ScreenArea): void {
     const index = this.selected();
-    if (index === null || this.riesenradEgg.showing()) return;
+    if (index === null || !this.revealSelection || this.riesenradEgg.showing()) return;
+    if (this.revealSelection !== 'tile') {
+      this.map.centreWonder(this.revealSelection, index);
+      return;
+    }
     const { q, r } = this.state.release()!.tiles;
     this.map.reveal(center(q[index], r[index]), footprint);
   }
@@ -1128,6 +1138,7 @@ export class App {
   }
 
   protected focusInspectorBody(event: FocusEvent): void {
+    if (this.map.phoneControls() && !this.riesenradEgg.showing()) return;
     const panel = event.currentTarget as HTMLElement;
     panel.querySelector<HTMLElement>('.inspector-body')?.focus({ preventScroll: true });
   }

@@ -15,6 +15,7 @@ import {
   type ElementRef,
 } from '@angular/core';
 import { I18n, type Message } from '../core/i18n/i18n';
+import type { Point } from '../core/grid/grid';
 import { AtlasSourceStatus } from '../atlas-source-status';
 import type { SourceStatus } from '../map/atlas-startup';
 import { foldPlaceName } from '../core/release/places';
@@ -42,6 +43,7 @@ export interface WonderSelection {
   kind: WonderFeature['kind'];
   target: 'detail' | 'map';
   tile: number;
+  point: Point;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -185,8 +187,11 @@ export class WondersIndex implements OnInit {
   ): void {
     if (!this.sourcesStatus()) this.rememberView();
     this.dialog().nativeElement.close();
+    const site = wonder?.sites.find((site) => site.tile === tile);
     this.closed.emit(
-      wonder && tile !== undefined ? { id: wonder.id, kind: wonder.kind, tile, target } : undefined,
+      wonder && site
+        ? { id: wonder.id, kind: wonder.kind, tile: site.tile, point: [site.x, site.y], target }
+        : undefined,
     );
   }
 

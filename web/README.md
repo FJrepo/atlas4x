@@ -82,6 +82,11 @@ Escape clears the selection or closes the active dialog. Browser Back and Forwar
 revisit selections and changes between view groups. Camera movements update the
 current history entry.
 
+On phones in portrait, selecting a hex opens a sheet that scrolls from the tile
+heading through its actions and categories. The selected tile remains visible
+between the legend and zoom row and the top of the sheet. With focus on the
+sheet, Home and End scroll to its start and end. Use the close button to return to the map.
+
 ## Views, layers and the legend
 
 A map view determines what the hex fill means. Terrain assigns a class to each
@@ -108,6 +113,9 @@ areas outside coverage have separate legend entries. The
 The inspector starts with the active view's reading. Open a topic for related
 metrics, then **Method & sources** for the observation period, method and inputs.
 The address identifies the geographic scope of the reading.
+
+On phones, the header, actions and details scroll together above the map dock.
+The phone scale bar spans 70–105 CSS pixels to leave room for the footer links.
 
 A measured municipal observation can become a modelled tile estimate when the
 pipeline allocates it across hexes. The approximation sign identifies a modelled
@@ -180,6 +188,11 @@ are separate statistics. A lake or glacier area describes the mapped footprint.
 
 Select a feature for its statistic or editorial description, its location and
 its sources. A serial World Heritage property can have several mapped sites.
+Opening the details from Wonders moves keyboard focus to the inspector reading area.
+Choosing a wonder centres its location in the available map area. On portrait phones,
+that is the strip below the legend and zoom row and above the inspector. The map zooms in
+when the coverage edge blocks centring and briefly highlights the tile if it
+still cannot reach the centre. Reduced motion uses a steady highlight.
 The [curation inventory](../docs/landmark-curation.md) links curated points
 and elevations to their source records.
 

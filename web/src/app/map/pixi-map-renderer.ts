@@ -460,6 +460,10 @@ export class PixiMapRenderer implements MapRenderer {
   setSelectionPulse(index: number, opacity: number): void {
     if (!this.destroyed) this.overlays.setSelectionPulse(index, opacity);
   }
+
+  pulseClampedSelection(index: number): void {
+    if (!this.destroyed) this.overlays.pulseClampedSelection(index);
+  }
   setUnitOutline(indices: readonly number[], level?: UnitOutlineLevel) {
     this.overlays.setUnitOutline(indices, level);
   }

@@ -343,11 +343,21 @@
   }
 
   .inspector-head {
+    max-block-size: none;
     padding: 0.45rem 1rem;
+    overflow: visible;
 
     .inspector-close {
       inset-block-start: 0.45rem;
     }
+  }
+
+  .inspector-body {
+    overflow: visible;
+  }
+
+  .inspector-scroll-cue {
+    display: none;
   }
 
   .tile-identity {
@@ -394,20 +404,5 @@
 @media (width <= 640px) {
   .tile-identity-text :is(h2, .tile-admin) {
     overflow-wrap: normal;
-  }
-  :host(:has(.inspector-head > .coverage-note, .inspector-head .metric-more:not([hidden]))) {
-    display: block;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    .inspector-head {
-      max-block-size: none;
-      overflow: visible;
-    }
-    .inspector-body {
-      overflow: visible;
-    }
-    .inspector-scroll-cue {
-      display: none;
-    }
   }
 }

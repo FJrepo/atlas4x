@@ -111,9 +111,11 @@ for (const [width, height] of [
     test('neighbour actions and expanded method details have a single reachable reading area', async ({
       page,
     }) => {
-      const inspector = page.locator('app-tile-inspector');
+      const sheet = page.getByRole('complementary', { name: /Tile inspector|Felddetails/ });
+      const inspector = sheet.locator('app-tile-inspector');
       await page.goto('/?release=at&lang=en&lens=population&tile=586_634');
-      await aboveDock(page, inspector);
+      // The inspector content can be taller than the sheet that clips it.
+      await aboveDock(page, sheet);
       const reach = inspector.locator('.reach-action');
       await expect(reach).toBeInViewport({ ratio: 1 });
       expect(
@@ -126,10 +128,28 @@ for (const [width, height] of [
       await inspector.locator('.inspector-head .metric-info').tap();
       const details = inspector.locator('.inspector-head .metric-more:not([hidden])');
       await expect(details).toBeVisible();
-      await aboveDock(page, inspector);
-      await inspector.evaluate((el) => (el.scrollTop = el.scrollHeight));
-      const end = inspector.locator('.inspector-end');
-      await expect(end).toBeInViewport();
+      await aboveDock(page, sheet);
+      await expect(sheet).toHaveCSS('overflow-y', 'auto');
+      for (const section of [
+        inspector,
+        inspector.locator('.inspector-head'),
+        inspector.locator('.inspector-body'),
+      ]) {
+        await expect(section).toHaveCSS('overflow-y', 'visible');
+      }
+      for (const section of await details.locator(':scope > *').all()) {
+        await section.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(section).toBeInViewport({ ratio: 1 });
+      }
+      await sheet.press('End');
+      await expect
+        .poll(() => sheet.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+        .toBeLessThanOrEqual(1);
+      await expect(inspector.locator('.metric-group > summary').last()).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(inspector.locator('.inspector-end')).toBeInViewport();
+      await aboveDock(page, sheet);
     });
     test('header and legend names remain whole, including the last lens on reopen', async ({
       page,

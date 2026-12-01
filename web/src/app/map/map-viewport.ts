@@ -122,7 +122,7 @@ export class MapViewport {
   });
   readonly mapScale = computed(() => {
     const view = this.view();
-    return view ? scaleBar(view.zoom, this.i18n.language()) : null;
+    return view ? scaleBar(view.zoom, this.i18n.language(), this.phoneControls()) : null;
   });
 
   constructor() {
@@ -270,14 +270,51 @@ export class MapViewport {
     const { left, right } = space;
     const { top, bottom, right: workspaceRight } = workspace.getBoundingClientRect();
     // Short desktop inspectors leave usable canvas below the panel.
-    const area = { left, top, right: Math.max(right, workspaceRight), bottom };
+    const strip = this.phoneInspectorArea(space, this.boxes(map, mapControls));
+    const area = strip ?? { left, top, right: Math.max(right, workspaceRight), bottom };
     const overlays = this.boxes(workspace, `${mapControls}, .inspector, app-explorer-panel`);
-    this.renderer!.camera.reveal(
+    const camera = this.renderer!.camera;
+    camera.reveal(
       point,
       area,
       overlays,
-      footprint ? { area: space, footprint } : undefined,
+      footprint ? { area: strip ?? space, footprint } : undefined,
     );
+
+    // At close zoom a full hex can exceed the strip. Keep its centre clear of the controls.
+    if (strip) {
+      const { zoom } = camera.getView();
+      const [west, north] = camera.screenToWorld(0, 0);
+      const x = ((point[0] - west) * zoom) / WIDTH;
+      const y = ((north - point[1]) * zoom) / WIDTH;
+      if (x < strip.left || x > strip.right || y < strip.top || y > strip.bottom) {
+        camera.frame(point, zoom, strip);
+      }
+    }
+  }
+
+  centreWonder(point: Point, tile: number): void {
+    if (!this.workspace!.checkVisibility({ visibilityProperty: true })) return;
+    const [area, ...overlays] = this.layout;
+    const renderer = this.renderer!;
+    const strip = this.phoneInspectorArea(area, overlays);
+    if (renderer.camera.centreWonder(point, strip ?? area, overlays)) {
+      renderer.pulseClampedSelection(tile);
+    }
+  }
+
+  private phoneInspectorArea(
+    space: ScreenArea,
+    controls: readonly ScreenArea[],
+  ): ScreenArea | undefined {
+    if (!this.phoneControls() || this.shortScreen()) return undefined;
+    const workspace = this.workspace!.parentElement!;
+    if (workspace.matches('.touring, .explorer-open, .riesenrad-open')) return undefined;
+    const sheet = workspace.querySelector('#atlas-inspector:has(> app-tile-inspector)');
+    if (!sheet) return undefined;
+    const top = controls.reduce((edge, control) => Math.max(edge, control.bottom), space.top);
+    const bottom = sheet.getBoundingClientRect().top;
+    return bottom > top ? { left: space.left, right: space.right, top, bottom } : undefined;
   }
 
   private boxes(root: Element, selector: string): DOMRect[] {

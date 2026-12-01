@@ -217,6 +217,42 @@ describe('chunk retries', () => {
     cache.destroy();
   });
 
+  it('gives a fetch retry the available geometry budget without sharing it with another job', async () => {
+    let finishSibling!: () => void;
+    const siblingReady = new Promise<void>((resolve) => (finishSibling = resolve));
+    let finishRetry!: () => void;
+    const retryReady = new Promise<void>((resolve) => (finishRetry = resolve));
+    const load = vi.fn(async ({ path }: LineRequest, budget: number) => {
+      if (path === 'a') {
+        await retryReady;
+        if (budget < 30_000) throw new LineBudgetError(path);
+      }
+      if (path === 'b') await siblingReady;
+      return { value: path, bytes: 1024 };
+    });
+    load.mockRejectedValueOnce(new Error('HTTP 503'));
+    const cache = new LineChunkCache(capacity, load, vi.fn(), vi.fn(), vi.fn());
+    cache.setDemand([request('a'), request('b')], [request('c', 7000)]);
+
+    await cache.loadNext();
+    const sibling = cache.loadNext();
+    await vi.advanceTimersByTimeAsync(250);
+    expect(cache.canStart).toBe(false);
+    finishSibling();
+    await sibling;
+
+    const retry = cache.loadNext();
+    expect(cache.stats.reserved).toBe(capacity - 1024);
+    expect(cache.canStart).toBe(false);
+    finishRetry();
+    await retry;
+    expect(cache.get('a')).toBe('a');
+    expect(load.mock.calls.map(([{ path }]) => path)).toEqual(['a', 'b', 'a']);
+    await cache.loadNext();
+    expect(cache.get('c')).toBe('c');
+    cache.destroy();
+  });
+
   it('settles an invalid file without retrying across visits or geometry windows', async () => {
     const invalid = request(chunkPath('0_0'));
     const error = new ReleaseError('invalid', invalid.path);

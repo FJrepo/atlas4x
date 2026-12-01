@@ -223,12 +223,17 @@ export class LineChunkCache<T> {
     return bytes;
   }
 
+  private loadsAlone(key: string): boolean {
+    // Keep an HTTP retry from fetching again solely because it shared a geometry reservation.
+    return this.exclusive.has(key) || this.failed.has(key);
+  }
+
   private startable(): LineRequest | undefined {
     if (this.destroyed || this.jobs.size >= 2) return;
     const request = this.next();
     if (!request || !this.jobs.size) return request;
     const key = geometryKey(request);
-    if (this.exclusive.has(key) || this.exclusive.has(this.jobs.keys().next().value!)) return;
+    if (this.loadsAlone(key) || this.loadsAlone(this.jobs.keys().next().value!)) return;
     let available = this.capacity - this.used - this.reserved;
     if (this.visible.has(key)) {
       for (const [path, entry] of this.resident) {
@@ -322,8 +327,8 @@ export class LineChunkCache<T> {
       }
     }
     const available = this.capacity - this.used - this.reserved;
-    const next = !this.jobs.size && !this.exclusive.has(key) ? this.next(key) : undefined;
-    const other = next && !this.exclusive.has(geometryKey(next)) ? this.target(next) : 0;
+    const next = !this.jobs.size && !this.loadsAlone(key) ? this.next(key) : undefined;
+    const other = next && !this.loadsAlone(geometryKey(next)) ? this.target(next) : 0;
     const reservation = available >= target + other ? available - other : available;
     const shared = reservation < this.capacity - this.used;
     const controller = new AbortController();

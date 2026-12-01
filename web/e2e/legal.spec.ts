@@ -2,18 +2,45 @@ import { expect, test } from '@playwright/test';
 
 const publicSite = process.env['ATLAS_E2E_PUBLIC'] === '1';
 
-for (const width of [390, 1440]) {
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+  [1440, 900],
+]) {
   for (const [language, title] of [
     ['de', 'Impressum & Datenschutz'],
     ['en', 'Imprint & privacy'],
   ]) {
     test(`footer opens the ${language} legal page at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      const release = publicSite ? 'at-public' : 'mock-0.1';
-      await page.goto(`/?release=${release}&lang=${language}`);
+      await page.setViewportSize({ width, height });
+      const release = publicSite ? 'at-public' : 'mock-0.1-public';
+      // A wide scale bar gives the attribution links less room to wrap.
+      const view = publicSite ? '4785000,2806000,34.9' : '4312000,2680000,34.9';
+      await page.goto(
+        `/?release=${release}&lang=${language}${width <= 640 ? `&view=${view}` : ''}`,
+      );
 
       const link = page.locator('footer.bottom-bar').getByRole('link', { name: title });
       await expect(link).toBeInViewport({ ratio: 1 });
+      if (width <= 640) {
+        const splitWords = await link.locator('span').evaluate(async (label) => {
+          await document.fonts.ready;
+          const text = label.firstChild!;
+          const bounds = label.closest('a')!.getBoundingClientRect();
+          const range = document.createRange();
+          return [...text.textContent!.matchAll(/\S+/g)].flatMap((word) => {
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            const rects = range.getClientRects();
+            return rects.length === 1 &&
+              rects[0].left >= bounds.left - 1 &&
+              rects[0].right <= bounds.right + 1
+              ? []
+              : [word[0]];
+          });
+        });
+        expect(splitWords).toEqual([]);
+      }
       const navigation = page.waitForResponse(
         (response) =>
           response.request().isNavigationRequest() &&

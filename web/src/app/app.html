@@ -233,7 +233,7 @@
         class="inspector panel"
         [class.riesenrad-drawer]="riesenradEgg.showing()"
         [attr.aria-label]="i18n.text('inspector')"
-        tabindex="-1"
+        [attr.tabindex]="map.phoneControls() && !riesenradEgg.showing() ? 0 : -1"
         (focus)="focusInspectorBody($event)"
       >
         @if (startup.sourcesStatus(); as status) {

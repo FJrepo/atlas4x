@@ -67,6 +67,7 @@ export interface MapCamera {
     overlays: readonly ScreenArea[],
     landmark?: LandmarkClearance,
   ): void;
+  centreWonder(world: Point, area: ScreenArea, overlays: readonly ScreenArea[]): boolean;
   setVisibleArea(
     area: ScreenArea,
     overlays: readonly ScreenArea[],
@@ -125,6 +126,7 @@ export interface MapRenderer {
   setStrategyClosure(closure: Closure | null): void;
   setSelection(index: number | null, name?: string, municipality?: string): void;
   setSelectionPulse(index: number, opacity: number): void;
+  pulseClampedSelection(index: number): void;
   setUnitOutline(indices: readonly number[], level?: UnitOutlineLevel): void;
   readonly unitOutline: readonly number[];
   setPlaceLabels(

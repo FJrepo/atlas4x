@@ -4,11 +4,11 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
-import { center, WIDTH } from '../src/app/core/grid/grid';
+import { center, RADIUS, WIDTH } from '../src/app/core/grid/grid';
 import { contrast, mapTheme, type ThemeId } from '../src/app/map/map-theme';
 import { hexColor, rgb } from '../src/app/map/palette';
 import { preserveMapPixels } from './canvas-pixels';
-import { chooseLens, openLayers, openLegendSigns } from './legend';
+import { chooseLens, legendDisclosure, openLayers, openLegendSigns } from './legend';
 
 const releaseRoot = new URL('../../data/releases/', import.meta.url);
 const aliasFile = new URL('aliases.json', releaseRoot);
@@ -82,6 +82,29 @@ async function openGroup(inspector: Locator, name: string) {
     .filter({ has: inspector.page().getByText(name, { exact: true }) });
   await summary.focus();
   if ((await summary.locator('..').getAttribute('open')) === null) await summary.press('Enter');
+}
+
+async function pressAndFinishScroll(container: Locator, key: 'Home' | 'End') {
+  const scroll = await container.evaluateHandle((el, key) => {
+    const atTarget = () =>
+      key === 'Home' ? el.scrollTop === 0 : el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+    const state = { finished: atTarget() };
+    if (!state.finished) {
+      function onScrollEnd() {
+        if (!atTarget()) return;
+        state.finished = true;
+        el.removeEventListener('scrollend', onScrollEnd);
+      }
+      el.addEventListener('scrollend', onScrollEnd);
+    }
+    return state;
+  }, key);
+  try {
+    await container.press(key);
+    await expect.poll(() => scroll.evaluate(({ finished }) => finished)).toBe(true);
+  } finally {
+    await scroll.dispose();
+  }
 }
 
 for (const [theme, width, height, de] of [
@@ -399,7 +422,7 @@ for (const theme of ['dark', 'light'] as const) {
   });
 }
 
-test('keeps phone readings on one line and shows when more is below', async ({ page }) => {
+test('keeps phone readings on one line with 44px information buttons', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?release=mock-0.1&tile=549_616');
   const inspector = page.getByRole('complementary', { name: 'Tile inspector' });
@@ -409,21 +432,152 @@ test('keeps phone readings on one line and shows when more is below', async ({ p
   await expect(info).toHaveCSS('width', '44px');
   await expect(info).toHaveCSS('height', '44px');
   await expect(population.locator('.metric-value')).toHaveCSS('white-space', 'nowrap');
+});
 
-  const cue = inspector.locator('.inspector-scroll-cue');
-  await expect(cue).toBeVisible();
-  const body = inspector.locator('.inspector-body');
-  const [headerBox, bodyBox, cueBox] = await Promise.all([
-    inspector.locator('.inspector-head').boundingBox(),
-    body.boundingBox(),
-    cue.boundingBox(),
-  ]);
-  expect(headerBox!.y + headerBox!.height).toBeLessThanOrEqual(bodyBox!.y);
-  expect(bodyBox!.y + bodyBox!.height).toBeLessThanOrEqual(cueBox!.y);
-  await body.press('End');
-  await expect(cue).toBeHidden();
-  await body.press('Home');
-  await expect(cue).toBeVisible();
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+]) {
+  const { width, height } = viewport;
+  test.describe(`Wien phone sheet · ${width}×${height}`, () => {
+    test.use({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+
+    test('reveals the tapped tile and scrolls the complete inspector', async ({ page }) => {
+      test.skip(!realAustria, 'Requires the published Austria release');
+      const [x, y] = center(633, 648);
+      const zoom = 60;
+      const targetY = Math.round(height * 0.6);
+      const view = [x, y + ((targetY - height / 2) * WIDTH) / zoom, zoom].join(',');
+      await page.goto(`/?release=at&lang=de&lens=terrain&benchmark&view=${view}`);
+      await page.waitForFunction(() => window.__atlas?.ready && window.__atlas.labelIdle);
+
+      const map = page.locator('.map-space');
+      const zoomRow = map.locator('.map-tools');
+      const legendRow = map.locator('.legend');
+      const overview = await map.boundingBox();
+      // Tap open ground within the hex, clear of the neighbouring place label.
+      const camera = (await page.evaluate(() => window.__atlas?.view))!;
+      const tapX = width / 2 + ((x - camera.x) * zoom) / WIDTH - 12;
+      const tapY = height / 2 - ((y - camera.y) * zoom) / WIDTH - 22;
+      await page.touchscreen.tap(tapX, tapY);
+      const sheet = page.getByRole('complementary', { name: 'Felddetails' });
+      await expect(sheet.locator('.tile-id')).toHaveText('Kartenfeld 633_648');
+      const sheetBox = (await sheet.boundingBox())!;
+      expect(sheetBox.y).toBeLessThanOrEqual(height * 0.35);
+      await expect(async () => {
+        const camera = (await page.evaluate(() => window.__atlas?.view))!;
+        const strip = (await map.boundingBox())!;
+        const scale = camera.zoom / WIDTH;
+        const cx = width / 2 + (x - camera.x) * scale;
+        const cy = height / 2 - (y - camera.y) * scale;
+        expect(camera.zoom).toBe(zoom);
+        expect(cx - zoom / 2).toBeGreaterThanOrEqual(strip.x);
+        expect(cx + zoom / 2).toBeLessThanOrEqual(strip.x + strip.width);
+        const [zoomBox, legendBox] = await Promise.all([
+          zoomRow.boundingBox(),
+          legendRow.boundingBox(),
+        ]);
+        expect(cy - RADIUS * scale).toBeGreaterThanOrEqual(
+          Math.max(zoomBox!.y + zoomBox!.height, legendBox!.y + legendBox!.height),
+        );
+        expect(cy + RADIUS * scale).toBeLessThan(sheetBox.y);
+        expect(strip.y + strip.height).toBeLessThan(sheetBox.y);
+      }).toPass({ timeout: 5000 });
+
+      const header = sheet.locator('.inspector-head');
+      const body = sheet.locator('.inspector-body');
+      await expect(header.getByRole('heading', { name: 'Wien' })).toBeInViewport({ ratio: 1 });
+      await expect(header.locator('.active-lens-reading')).toBeInViewport({ ratio: 1 });
+      const actions = header.locator('.tile-actions button');
+      await expect(actions).toHaveCount(2);
+      for (const action of await actions.all()) await expect(action).toBeInViewport({ ratio: 1 });
+      await expect(sheet).toHaveCSS('overflow-y', 'auto');
+      for (const section of [header, body, sheet.locator('app-tile-inspector')]) {
+        await expect(section).toHaveCSS('overflow-y', 'visible');
+      }
+
+      const rows = body.locator('.metric-group > summary');
+      await expect(rows).toHaveCount(8);
+      await expect(body.locator('.metric-group[open] > summary')).toHaveText(/Gelände/);
+      const scrollTop = () => sheet.evaluate((el) => el.scrollTop);
+      const headerTop = (await header.boundingBox())!.y;
+      await page.mouse.move(width / 2, headerTop + 20);
+      await page.mouse.wheel(0, 400);
+      await expect.poll(scrollTop).toBeGreaterThan(0);
+      expect((await header.boundingBox())!.y).toBeCloseTo(headerTop - (await scrollTop()), 0);
+      for (const row of await rows.all()) {
+        await row.scrollIntoViewIfNeeded();
+        await expect(row).toBeInViewport({ ratio: 0.98 });
+      }
+      // Wait for Chromium to finish Home before sending End.
+      await pressAndFinishScroll(sheet, 'Home');
+      await expect(sheet).toBeFocused();
+      await expect.poll(scrollTop).toBe(0);
+      await sheet.press('End');
+      await expect
+        .poll(() => sheet.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+        .toBeLessThanOrEqual(1);
+      await page.locator('.map-canvas').press('ArrowRight');
+      await expect(sheet.locator('.tile-id')).toHaveText('Kartenfeld 634_648');
+      await expect.poll(scrollTop).toBeLessThanOrEqual(4);
+      await expect(header.getByRole('heading', { name: 'Wien' })).toBeInViewport({ ratio: 1 });
+      await header.getByRole('button', { name: 'Felddetails schließen' }).tap();
+      await expect(sheet).toBeHidden();
+      await expect.poll(() => map.boundingBox()).toEqual(overview);
+      await page.getByRole('button', { name: 'Vergrößern' }).click({ trial: true });
+      const legend = legendDisclosure(page);
+      await legend.tap();
+      await expect(legend).toHaveAttribute('aria-expanded', 'true');
+    });
+  });
+}
+
+test.describe('close zoom on the phone sheet', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+
+  test('keeps the selected tile centre clear when the hex exceeds the strip height', async ({
+    page,
+  }) => {
+    test.skip(!realAustria, 'Requires the published Austria release');
+    const [x, y] = center(633, 648);
+    const zoom = 100;
+    await page.goto(`/?release=at&lang=de&benchmark&view=${x},${y + 5000},${zoom}`);
+    await page.waitForFunction(() => window.__atlas?.ready && window.__atlas.labelIdle);
+    const tilePoint = () =>
+      page.evaluate(
+        ({ x, y, tileWidth }) => {
+          const view = window.__atlas!.view!;
+          return {
+            x: innerWidth / 2 + ((x - view.x) * view.zoom) / tileWidth,
+            y: innerHeight / 2 - ((y - view.y) * view.zoom) / tileWidth,
+          };
+        },
+        { x, y, tileWidth: WIDTH },
+      );
+    const before = await tilePoint();
+    await page.touchscreen.tap(before.x - 12, before.y - 22);
+    const sheet = page.getByRole('complementary', { name: 'Felddetails' });
+    await expect(sheet.locator('.tile-id')).toHaveText('Kartenfeld 633_648');
+    await expect(async () => {
+      const { x, y } = await tilePoint();
+      expect(y).toBeLessThan((await sheet.boundingBox())!.y);
+      expect(await page.evaluate(() => window.__atlas?.view?.zoom)).toBe(zoom);
+      expect(
+        await page.evaluate(
+          ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.map-canvas'),
+          {
+            x,
+            y,
+          },
+        ),
+      ).toBe(true);
+    }).toPass({ timeout: 5000 });
+  });
 });
 
 const sidebarScreens =
@@ -483,7 +637,9 @@ for (const [width, height, theme, language] of scenarios) {
       de ? 'Hügelland' : 'Hills',
     );
     await expect(terrain.locator('[id="metric-details-terrain.class"]')).toHaveCount(0);
-    await expect(inspector.locator('.active-lens-reading .metric-info')).toBeVisible();
+    const reading = inspector.locator('.active-lens-reading');
+    await expect(reading).toBeInViewport({ ratio: 1 });
+    await expect(reading.locator('.metric-info')).toBeVisible();
     const stats = terrain.locator('.terrain-statistics');
     await expect(stats).not.toHaveAttribute('open', '');
     const statsSummary = stats.locator('summary');
@@ -496,7 +652,7 @@ for (const [width, height, theme, language] of scenarios) {
     );
     await expect(statsSummary).toBeInViewport({ ratio: 1 });
     await expect(stats.locator('.metric-row').first()).toBeInViewport({ ratio: 1 });
-    await expect(inspector.locator('.active-lens-reading')).toBeInViewport({ ratio: 1 });
+    if (width > 640) await expect(reading).toBeInViewport({ ratio: 1 });
     if (sidebarScreens) {
       await statsSummary.evaluate((node: HTMLElement) => node.blur());
       await page.screenshot({
@@ -517,7 +673,7 @@ for (const [width, height, theme, language] of scenarios) {
       reducedMotion: 'reduce',
     });
 
-    test('keeps context pinned and explains the first exact zero', async ({ page }) => {
+    test('explains the first exact zero and scrolls the facts', async ({ page }) => {
       test.skip(!realAustria, 'Requires the published Austria release');
       if (sidebarScreens) test.setTimeout(60_000);
       const de = language === 'de';
@@ -586,15 +742,23 @@ for (const [width, height, theme, language] of scenarios) {
         ),
       ).toEqual([]);
       const home = (await header.boundingBox())!;
-      await body.press('End');
-      await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
-      await expect(inspector.locator('.inspector-scroll-cue')).toBeHidden();
-      expect((await header.boundingBox())!.y).toBeCloseTo(home.y, 0);
-      await expect(reach).toBeInViewport({ ratio: 1 });
-      await expect(header.locator('.inspector-close')).toBeInViewport({ ratio: 1 });
+      const scrollContainer = width <= 640 ? inspector : body;
+      await pressAndFinishScroll(scrollContainer, 'End');
+      const scrollTop = () => scrollContainer.evaluate((node) => node.scrollTop);
+      await expect.poll(scrollTop).toBeGreaterThan(0);
+      const cue = inspector.locator('.inspector-scroll-cue');
+      await expect(cue).toBeHidden();
+      if (width <= 640) {
+        expect((await header.boundingBox())!.y).toBeLessThan(home.y);
+      } else {
+        expect((await header.boundingBox())!.y).toBeCloseTo(home.y, 0);
+        await expect(reach).toBeInViewport({ ratio: 1 });
+        await expect(header.locator('.inspector-close')).toBeInViewport({ ratio: 1 });
+      }
 
-      await body.press('Home');
-      await expect(inspector.locator('.inspector-scroll-cue')).toBeVisible();
+      await scrollContainer.press('Home');
+      await expect.poll(scrollTop).toBe(0);
+      if (width > 640) await expect(cue).toBeVisible();
       if (!sidebarScreens) return;
       await chooseLens(page, de ? 'Gelände' : 'Terrain');
       await expect(header.locator('.active-lens-reading strong')).toHaveText(

@@ -6,6 +6,8 @@ import type { MapCamera, MapView } from './map-renderer';
 import { mapFit, revealOffset, type LandmarkClearance } from './map-fit';
 import type { ScreenArea } from './place-labels';
 
+const MIN_WONDER_ZOOM = 64;
+
 export const mapPoint = (x: number, y: number): Point => [x / WIDTH, -y / WIDTH];
 
 export function mapBounds([minX, minY, maxX, maxY]: Bbox): ScreenArea {
@@ -258,6 +260,32 @@ export class CameraTransform implements MapCamera {
     this.viewport.position.set(this.viewport.x + dx, this.viewport.y + dy);
     if ('plugins' in this.viewport) this.viewport.dirty = true;
     this.panBounds.retain();
+  }
+
+  /** Centres a Wonder directory selection and reports any remaining pan clamp. */
+  centreWonder(world: Point, area: ScreenArea, overlays: readonly ScreenArea[]): boolean {
+    this.panBounds.stopTransition();
+    this.inertia?.reset();
+    const [x, y] = mapPoint(...world);
+    const centre: Point = [(area.left + area.right) / 2, (area.top + area.bottom) / 2];
+    const target = () => {
+      const zoom = this.viewport.scale.x;
+      const [dx, dy] = revealOffset(centre, zoom, area, overlays);
+      const left = centre[0] + dx - x * zoom;
+      const top = centre[1] + dy - y * zoom;
+      const position = this.panBounds.limit(left, top);
+      return { position, clamped: Math.hypot(position.x - left, position.y - top) > 0.5 };
+    };
+
+    let result = target();
+    if (result.clamped && this.viewport.scale.x < MIN_WONDER_ZOOM) {
+      this.viewport.setZoom(MIN_WONDER_ZOOM);
+      result = target();
+    }
+    this.viewport.position.copyFrom(result.position);
+    if ('plugins' in this.viewport) this.viewport.dirty = true;
+    this.panBounds.retain();
+    return result.clamped;
   }
 
   screenToWorld(screenX: number, screenY: number): Point {

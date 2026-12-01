@@ -76,6 +76,11 @@ The release loader resolves the alias, validates the manifest and opens the colu
 for the initial map. The renderer projects tile centres into screen coordinates and picks a
 tile with the inverse camera transform. Zoom controls which line chunks, labels, artwork
 and relief tiles need to be drawn. Optional downloads can follow the first terrain frame.
+After a transient line-chunk fetch failure, the retry builds alone to give it the
+available geometry budget.
+
+On portrait phones, tile reveal and wonder centring use the map strip between the
+controls and the inspector. A layout resize preserves the selection's camera mode.
 
 The map, Explorer, municipality profiles and Wonders share the edition and selection. Austria
 publishes official status for 2,092 municipalities. The Cities filter includes 15 statutory cities

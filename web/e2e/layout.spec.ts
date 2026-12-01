@@ -170,8 +170,11 @@ for (const viewport of [
 
       // Put the tile near an edge that the drawer will cover, using an explicit camera link.
       // At fit the camera can lock an axis, so zoom in to make this offset reachable.
-      const zoom = fitZoom * 5;
-      const point = mobile ? { x: width / 2, y: height - 200 } : { x: width - 378, y: 240 };
+      // On phones, keep the full hex small enough to fit in the map strip.
+      const zoom = mobile ? 60 : fitZoom * 5;
+      const point = mobile
+        ? { x: width / 2, y: Math.round(height * 0.6) }
+        : { x: width - 378, y: 240 };
       const view = [
         world[0] + ((width / 2 - point.x) * WIDTH) / zoom,
         world[1] - ((height / 2 - point.y) * WIDTH) / zoom,

@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -395,6 +396,15 @@ export class TileInspector {
   });
 
   constructor() {
+    afterRenderEffect({
+      write: () => {
+        this.index();
+        const sheet = this.inspectorBody().nativeElement.closest('aside');
+        if (sheet?.ownerDocument.defaultView?.matchMedia?.('(width <= 640px)').matches) {
+          sheet.scrollTop = 0;
+        }
+      },
+    });
     effect(() => {
       // One representative per group provides the summary without loading its remaining rows.
       const ids = new Set(this.metricGroups().map(({ preview }) => preview.id));

@@ -25,6 +25,8 @@ const UNIT_OUTLINE_WIDTHS = {
   state: [3.5, 7.5],
 } as const;
 const SELECTION_EMPHASIS_MS = 180;
+const CLAMPED_SELECTION_MS = 1000;
+const CLAMPED_SELECTION_OPACITY = 0.42;
 const MIN_SELECTION_WIDTH = 15;
 const SELECTION_TAG_MAX_ZOOM = 24;
 const TAG_HEIGHT = 22;
@@ -52,6 +54,7 @@ export class PixiMapOverlays {
   });
   private tagWidth = 0;
   private emphasisUntil = 0;
+  private clampedSelection = false;
   private tiles?: TileIndex;
   private horizonTiles: readonly number[] = [];
   private theme = LIGHT_THEME;
@@ -298,6 +301,7 @@ export class PixiMapOverlays {
     this.selection.visible = index !== null;
     this.selectionEmphasis.visible = animate && index !== null;
     this.selectionEmphasis.alpha = 0.22;
+    this.clampedSelection = false;
     this.emphasisUntil = this.selectionEmphasis.visible
       ? performance.now() + SELECTION_EMPHASIS_MS
       : 0;
@@ -310,6 +314,7 @@ export class PixiMapOverlays {
     if (index !== this.selected) return;
     const wasVisible = this.selectionEmphasis.visible;
     this.emphasisUntil = 0;
+    this.clampedSelection = false;
     this.selectionEmphasis.visible = opacity > 0;
     this.selectionEmphasis.alpha = opacity;
     if (this.selectionEmphasis.visible && !wasVisible)
@@ -317,9 +322,26 @@ export class PixiMapOverlays {
     this.changed();
   }
 
+  pulseClampedSelection(index: number): void {
+    if (index !== this.selected) return;
+    this.setSelectionPulse(index, CLAMPED_SELECTION_OPACITY);
+    this.clampedSelection = true;
+    this.emphasisUntil = performance.now() + CLAMPED_SELECTION_MS;
+  }
+
   fadeSelection(reducedMotion: boolean): boolean {
     if (!this.selectionEmphasis.visible || !this.emphasisUntil) return false;
     const remaining = this.emphasisUntil - performance.now();
+    if (this.clampedSelection) {
+      this.selectionEmphasis.visible = remaining > 0;
+      const progress = 1 - remaining / CLAMPED_SELECTION_MS;
+      const opacity = reducedMotion
+        ? CLAMPED_SELECTION_OPACITY
+        : CLAMPED_SELECTION_OPACITY * (0.5 + 0.5 * Math.cos(Math.PI * progress));
+      const changed = !this.selectionEmphasis.visible || opacity !== this.selectionEmphasis.alpha;
+      this.selectionEmphasis.alpha = opacity;
+      return changed;
+    }
     this.selectionEmphasis.visible = !reducedMotion && remaining > 0;
     this.selectionEmphasis.alpha = 0.22 * Math.max(0, remaining / SELECTION_EMPHASIS_MS);
     return true;

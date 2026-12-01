@@ -128,6 +128,8 @@ test.describe('advisor portraits and voices', () => {
     expect(requested).toHaveLength(1);
     await first.locator('> summary').click();
     const play = first.locator('button.voice');
+    await expect(play).toBeVisible();
+    await expect(play).toHaveAttribute('aria-pressed', 'false');
     await expect(play.locator('.ai')).toHaveText('AI voice');
     await expect(play).toHaveAccessibleName(/^Read aloud \(.+\)$/);
     await expect(play).toHaveAccessibleDescription('AI voice');
