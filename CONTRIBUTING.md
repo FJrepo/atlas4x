@@ -18,7 +18,7 @@ Report vulnerabilities using [SECURITY.md](SECURITY.md).
 | Any change | `make check` |
 | Java, SQL or pipeline | `./mvnw -B verify`. For database tests, run `make setup && make up` followed by `make test-java` |
 | Angular, TypeScript or CSS | `npm --prefix web ci`, `npm --prefix web run format`, `npm --prefix web test` |
-| Browser behavior | Run `npx playwright install chromium` from `web/` once, then `make e2e` from the root |
+| Browser behavior | Run `npx playwright install chromium` from `web/` once, then `make e2e-smoke` from the root |
 
 Publishing regression tests run locally with a mock GitHub destination and disposable source snapshots:
 
@@ -31,6 +31,8 @@ node --test web/scripts/assemble-site.test.mjs web/scripts/share-previews.test.m
 ```
 
 Install web dependencies before `make check` to make Prettier available. The check also uses Docker for repository guards. Java integration tests report skips when the database or real fixture inputs are absent. State those skips in the pull request. The browser suite uses synthetic releases on a fresh checkout and exercises installed editions when available.
+
+GitHub Actions runs the web unit tests, grid parity tests, production build and mock Playwright smoke tests. On local hardware, run the full `make e2e` with the required editions installed before release. After assembling the public site with `scripts/build-site.sh`, run `ATLAS_E2E_PUBLIC=1 make e2e` as part of the same [local release gate](docs/development.md#local-browser-release-gate).
 
 Run `make clean-procs` to recover an interrupted local build or test.
 

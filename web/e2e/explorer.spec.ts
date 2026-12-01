@@ -222,44 +222,46 @@ test('opens lazily, sorts, filters, and links the table and map in both directio
   await expect(panel.locator('.result')).toHaveText('2 Bezirke · Österreich');
 });
 
-test('restores a district deep link and supports keyboard selection on mobile', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const [districts, tiles] = await Promise.all([
-    data<Units>(page, 'explorer/district/units.json'),
-    data<TileIndex>(page, 'tiles/index.json'),
-  ]);
-  const linked = districts.id[0];
-  await page.goto(`${release}&explorer=district&unit=${encodeURIComponent(linked)}`);
-  const panel = page.getByRole('region', { name: 'Explorer', exact: true });
-  const grid = panel.getByRole('grid');
-  const label = districts.labelTile[0];
-  const area = page.locator('.area-inspector');
-  await expect(area.getByRole('heading')).toHaveText(districts.name[0]);
-  await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toHaveCount(0);
-  await expect
-    .poll(() => page.evaluate(() => window.__atlas?.explorerTiles))
-    .toEqual(districts.tiles[0]);
-  await area.getByRole('button', { name: 'Inspect a tile' }).click();
-  await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toBeVisible();
-  await expect
-    .poll(() => page.evaluate(() => window.__atlas?.selected))
-    .toBe(tileKey(tiles.q[label], tiles.r[label]));
-  await page.getByRole('button', { name: 'Explorer' }).click();
-  await panel.getByRole('combobox', { name: 'Administrative level' }).selectOption('district');
-  const first = grid.locator('#explorer-row-0');
-  await expect(first).toBeInViewport();
-  await grid.focus();
-  await page.keyboard.press('Home');
-  await expect(first).toHaveClass(/\bcursor\b/);
-  await page.keyboard.press('Enter');
-  const firstByName = districts.name.indexOf(
-    districts.name.toSorted((a, b) => a.localeCompare(b))[0],
-  );
-  await expect.poll(() => query(page.url(), 'unit')).toBe(districts.id[firstByName]);
-  await expect(area.getByRole('heading')).toHaveText(districts.name[firstByName]);
-});
+test(
+  'restores a district deep link and supports keyboard selection on mobile',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const [districts, tiles] = await Promise.all([
+      data<Units>(page, 'explorer/district/units.json'),
+      data<TileIndex>(page, 'tiles/index.json'),
+    ]);
+    const linked = districts.id[0];
+    await page.goto(`${release}&explorer=district&unit=${encodeURIComponent(linked)}`);
+    const panel = page.getByRole('region', { name: 'Explorer', exact: true });
+    const grid = panel.getByRole('grid');
+    const label = districts.labelTile[0];
+    const area = page.locator('.area-inspector');
+    await expect(area.getByRole('heading')).toHaveText(districts.name[0]);
+    await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => window.__atlas?.explorerTiles))
+      .toEqual(districts.tiles[0]);
+    await area.getByRole('button', { name: 'Inspect a tile' }).click();
+    await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => window.__atlas?.selected))
+      .toBe(tileKey(tiles.q[label], tiles.r[label]));
+    await page.getByRole('button', { name: 'Explorer' }).click();
+    await panel.getByRole('combobox', { name: 'Administrative level' }).selectOption('district');
+    const first = grid.locator('#explorer-row-0');
+    await expect(first).toBeInViewport();
+    await grid.focus();
+    await page.keyboard.press('Home');
+    await expect(first).toHaveClass(/\bcursor\b/);
+    await page.keyboard.press('Enter');
+    const firstByName = districts.name.indexOf(
+      districts.name.toSorted((a, b) => a.localeCompare(b))[0],
+    );
+    await expect.poll(() => query(page.url(), 'unit')).toBe(districts.id[firstByName]);
+    await expect(area.getByRole('heading')).toHaveText(districts.name[firstByName]);
+  },
+);
 
 test('keeps the rendered row count bounded with 2,092 municipalities', async ({ page }) => {
   const count = 2092;

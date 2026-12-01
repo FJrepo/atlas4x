@@ -1,4 +1,4 @@
-import { openPhoneSearch } from './masthead';
+import { openPhoneSearch, setHeaderLanguage } from './masthead';
 import { legendDisclosure } from './legend';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -380,9 +380,13 @@ test('the desktop dock stays in place during zoom, pan and inspector changes', a
 
   await page.setViewportSize({ width: 641, height: 900 });
   await expect(page.locator('.dock-legend')).toHaveCount(0);
-  for (const selector of ['.map-scale', '.map-credit a', '.dock-help', '.zoom-tools button']) {
-    for (const target of await dock.locator(selector).all()) {
-      await expect(target).toBeInViewport({ ratio: 1 });
+  for (const language of ['en', 'de'] as const) {
+    if (language === 'de') await setHeaderLanguage(page, language);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    for (const selector of ['.map-scale', '.map-credit a', '.dock-help', '.zoom-tools button']) {
+      for (const target of await dock.locator(selector).all()) {
+        await expect(target).toBeInViewport({ ratio: 1 });
+      }
     }
   }
 });

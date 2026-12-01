@@ -286,11 +286,29 @@ the same release and place selection as the map.
 
 ## Checks
 
-From the repository root, run `npm --prefix web test` for the unit suite and
-`make e2e` for browser tests. Install Chromium from the web directory with
-`npx playwright install chromium` before the first browser run.
+GitHub Actions runs the web unit tests, grid parity tests, production build and the mock
+browser tests tagged `@smoke`. From the repository root, run `make test-web` for the
+unit suite and `make e2e-smoke` for the smoke tier. Install Chromium
+from the web directory with `npx playwright install chromium` before the first browser run.
 
-Browser tests exercise synthetic releases and installed editions when available.
+Use a fresh worktree with no installed editions to reproduce the GitHub Actions
+web job locally. From `web/`, with the Node version from the CI workflow, run
+
+```bash
+export CI=true PLAYWRIGHT_HTML_OPEN=never
+npm ci
+npm run mock-release
+ATLAS_GRID_VECTORS="$PWD/../fixtures/grid/eu3035-hex5k-v1.vectors.json" npm test
+npm run build
+npx playwright install chromium
+npm run e2e-smoke -- --reporter=line,html
+```
+
+The smoke command also builds the public mock edition. The full browser suite and
+the public-site suite are release checks on local hardware. Run `make e2e`
+with the required editions installed. After assembling the site with `scripts/build-site.sh`,
+run `ATLAS_E2E_PUBLIC=1 make e2e`. See the [local release gate](../docs/development.md#local-browser-release-gate).
+
 The accessibility suite covers both themes and languages, wide and phone
 viewports, keyboard focus and dialog behaviour. The [contribution guide](../CONTRIBUTING.md)
 lists the checks for each kind of change.

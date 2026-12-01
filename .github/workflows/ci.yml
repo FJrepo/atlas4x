@@ -127,7 +127,7 @@ jobs:
   web:
     name: Web build and tests
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: web
@@ -162,11 +162,11 @@ jobs:
       - name: Install Playwright Chromium and dependencies
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright tests
+      - name: Run Playwright smoke tests
         id: e2e
         env:
           PLAYWRIGHT_HTML_OPEN: never
-        run: npm run e2e -- --reporter=line,html
+        run: npm run e2e-smoke -- --reporter=line,html
 
       - name: Upload Playwright report
         if: failure() && steps.e2e.outcome == 'failure'

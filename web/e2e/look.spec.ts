@@ -291,59 +291,63 @@ test.describe('night atlas theme', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
-  test('top bar: data vintage, help with shortcuts, share link', async ({ page, context }) => {
-    await page.setViewportSize({ width: 1600, height: 900 });
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await ready(page, 'release=mock-0.1&campaign=private#incoming');
-    await page.getByRole('button', { name: 'Data & edition' }).click();
-    const details = page.locator('#vintage-details:popover-open');
-    await expect(
-      details.getByRole('heading', { name: /Data vintage \d{4}(–\d{4})?/ }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(details).toHaveCount(0);
+  test(
+    'top bar: data vintage, help with shortcuts, share link',
+    { tag: '@smoke' },
+    async ({ page, context }) => {
+      await page.setViewportSize({ width: 1600, height: 900 });
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await ready(page, 'release=mock-0.1&campaign=private#incoming');
+      await page.getByRole('button', { name: 'Data & edition' }).click();
+      const details = page.locator('#vintage-details:popover-open');
+      await expect(
+        details.getByRole('heading', { name: /Data vintage \d{4}(–\d{4})?/ }),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(details).toHaveCount(0);
 
-    const map = page.getByRole('region', { name: 'Map', exact: true });
-    await map.press('?');
-    const help = page.getByRole('dialog', { name: 'Help' });
-    await expect(help).toBeVisible();
-    await expect(help.locator('.help-pitch')).toHaveText(
-      'Austria in 5 km map tiles, built from real public data and presented in a game style.',
-    );
-    await expect(help.locator('dt')).toHaveText([
-      'Map tile',
-      'Map view',
-      'Yields and yield pips',
-      '≈ Modelled value',
-      'n/r Not reported',
-      '— Missing value',
-    ]);
-    await expect(help.getByText(/address on the grid/)).toBeVisible();
-    await expect(help.getByText('Search places', { exact: true })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(help).toBeHidden();
-    const shortcuts = page.getByRole('button', { name: 'Open keyboard shortcut help' });
-    await expect(shortcuts).toHaveAttribute('title', 'Open keyboard shortcut help');
-    await shortcuts.click();
-    await expect(help).toBeVisible();
-    await page.keyboard.press('Escape');
+      const map = page.getByRole('region', { name: 'Map', exact: true });
+      await map.press('?');
+      const help = page.getByRole('dialog', { name: 'Help' });
+      await expect(help).toBeVisible();
+      await expect(help.locator('.help-pitch')).toHaveText(
+        'Austria in 5 km map tiles, built from real public data and presented in a game style.',
+      );
+      await expect(help.locator('dt')).toHaveText([
+        'Map tile',
+        'Map view',
+        'Yields and yield pips',
+        '≈ Modelled value',
+        'n/r Not reported',
+        '— Missing value',
+      ]);
+      await expect(help.getByText(/address on the grid/)).toBeVisible();
+      await expect(help.getByText('Search places', { exact: true })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(help).toBeHidden();
+      const shortcuts = page.getByRole('button', { name: 'Open keyboard shortcut help' });
+      await expect(shortcuts).toHaveAttribute('title', 'Open keyboard shortcut help');
+      await shortcuts.click();
+      await expect(help).toBeVisible();
+      await page.keyboard.press('Escape');
 
-    await map.press('/');
-    await expect(page.getByRole('combobox', { name: 'Search places' })).toBeFocused();
+      await map.press('/');
+      await expect(page.getByRole('combobox', { name: 'Search places' })).toBeFocused();
 
-    await page.evaluate(() => navigator.clipboard.writeText(''));
-    await page.getByRole('button', { name: 'Share' }).click();
-    await expect(page.locator('.share-toast')).toHaveText(/copied/i);
-    const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
-    const expected = new URL(page.url());
-    expected.searchParams.delete('campaign');
-    expected.hash = '';
-    expected.searchParams.set('lang', 'en');
-    shared.searchParams.sort();
-    expected.searchParams.sort();
-    expect(shared.href).toBe(expected.href);
-    expect(shared.searchParams.get('view')).toBeTruthy();
-  });
+      await page.evaluate(() => navigator.clipboard.writeText(''));
+      await page.getByRole('button', { name: 'Share' }).click();
+      await expect(page.locator('.share-toast')).toHaveText(/copied/i);
+      const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+      const expected = new URL(page.url());
+      expected.searchParams.delete('campaign');
+      expected.hash = '';
+      expected.searchParams.set('lang', 'en');
+      shared.searchParams.sort();
+      expected.searchParams.sort();
+      expect(shared.href).toBe(expected.href);
+      expect(shared.searchParams.get('view')).toBeTruthy();
+    },
+  );
 });
 
 test.describe('Austria look', () => {

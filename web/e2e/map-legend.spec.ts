@@ -68,49 +68,53 @@ test('the desktop strip exposes classes and keeps the signs sheet out of the fit
   await expect(strip.locator('.ramp li').first()).toHaveText(/^below .+ people per tile$/u);
 });
 
-test('the phone legend opens a wide scrollable sheet and Escape restores the trigger', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?release=mock-0.1&lens=terrain&lang=de');
-  const trigger = page.getByRole('button', { name: 'Legende: Gelände' });
-  const sheet = page.locator('.legend-sheet');
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  await expect(trigger.locator('.legend-mini')).toHaveAttribute('aria-hidden', 'true');
-  expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await trigger.press('Enter');
-  await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('heading', { name: 'Gelände' })).toBeVisible();
-  const box = (await sheet.boundingBox())!;
-  expect(box.x).toBe(7);
-  expect(box.width).toBe(376);
-  expect(box.height).toBeLessThanOrEqual(844 * 0.4);
-  await expect(sheet.locator('.legend-handle')).toBeVisible();
-  const close = sheet.getByRole('button', { name: 'Legende ausblenden' });
-  await close.click();
-  await expect(sheet).toBeHidden();
-  await expect(trigger).toBeFocused();
-  await trigger.press('Enter');
-  expect(box.y + box.height).toBeLessThan((await trigger.boundingBox())!.y);
-  await sheet.locator('.legend-notes summary').press('Enter');
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
+test(
+  'the phone legend opens a wide scrollable sheet and Escape restores the trigger',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?release=mock-0.1&lens=terrain&lang=de');
+    const trigger = page.getByRole('button', { name: 'Legende: Gelände' });
+    const sheet = page.locator('.legend-sheet');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger.locator('.legend-mini')).toHaveAttribute('aria-hidden', 'true');
+    expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await trigger.press('Enter');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('heading', { name: 'Gelände' })).toBeVisible();
+    const box = (await sheet.boundingBox())!;
+    expect(box.x).toBe(7);
+    expect(box.width).toBe(376);
+    expect(box.height).toBeLessThanOrEqual(844 * 0.4);
+    await expect(sheet.locator('.legend-handle')).toBeVisible();
+    const close = sheet.getByRole('button', { name: 'Legende ausblenden' });
+    await close.click();
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    expect(box.y + box.height).toBeLessThan((await trigger.boundingBox())!.y);
+    await sheet.locator('.legend-notes summary').press('Enter');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+  },
+);
 
 for (const width of [390, 1440]) {
-  test(`shows the grouped lens in the dock with the legend closed at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto('/?release=mock-0.1&lang=en&lens=terrain');
-    const legend = legendDisclosure(page);
-    await expect(legend).toBeVisible();
-    if ((await legend.getAttribute('aria-expanded')) === 'true') await legend.click();
-    const label = 'Built-up per capita';
-    await chooseLens(page, label);
-    const trigger = page.locator('.lens-menu-trigger');
-    await expect(trigger.locator('span:visible').first()).toHaveText(label);
-    await expect(legend).toHaveAttribute('aria-expanded', 'false');
-  });
+  test(
+    `shows the grouped lens in the dock with the legend closed at ${width}px`,
+    { tag: width === 390 ? '@smoke' : [] },
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/?release=mock-0.1&lang=en&lens=terrain');
+      const legend = legendDisclosure(page);
+      await expect(legend).toBeVisible();
+      if ((await legend.getAttribute('aria-expanded')) === 'true') await legend.click();
+      const label = 'Built-up per capita';
+      await chooseLens(page, label);
+      const trigger = page.locator('.lens-menu-trigger');
+      await expect(trigger.locator('span:visible').first()).toHaveText(label);
+      await expect(legend).toHaveAttribute('aria-expanded', 'false');
+    },
+  );
 }

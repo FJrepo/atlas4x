@@ -24,29 +24,31 @@ async function expectTarget(target: Locator): Promise<void> {
   expect(height).toBeGreaterThanOrEqual(24);
 }
 
-test('stores the chosen language and gives a valid link language precedence for that visit', async ({
-  page,
-}) => {
-  const url = '/?release=mock-0.1';
-  await page.goto(url);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: /Deutsch/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await page.goto(url + '&lang=invalid');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await page.goto(url + '&lang=en');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.goto(url);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await page.goto(url + '&lang=en');
-  await page.getByRole('button', { name: /Deutsch/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  expect(new URL(page.url()).searchParams.get('lang')).toBe('de');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-});
+test(
+  'stores the chosen language and gives a valid link language precedence for that visit',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    const url = '/?release=mock-0.1';
+    await page.goto(url);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('button', { name: /Deutsch/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto(url + '&lang=invalid');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto(url + '&lang=en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto(url);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto(url + '&lang=en');
+    await page.getByRole('button', { name: /Deutsch/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    expect(new URL(page.url()).searchParams.get('lang')).toBe('de');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  },
+);
 
 test('map notes expose the metric method through a keyboard disclosure', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

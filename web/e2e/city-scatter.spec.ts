@@ -332,53 +332,49 @@ for (const release of ['mock-0.1', 'at']) {
       await expect(note).toContainText('1 selected');
       const filtered = await count();
       const activeId = await active.getAttribute('data-unit');
-      const hasHighlight = (rgb: number[]) =>
-        canvas.evaluate((element: HTMLCanvasElement, [r, g, b]) => {
-          const pixels = element
-            .getContext('2d')!
-            .getImageData(0, 0, element.width, element.height).data;
-          return pixels.some(
-            (value, i) =>
-              i % 4 === 0 &&
-              value === r &&
-              pixels[i + 1] === g &&
-              pixels[i + 2] === b &&
-              pixels[i + 3] === 255,
-          );
-        }, rgb);
-      await expect.poll(() => hasHighlight([178, 78, 40])).toBe(true);
+      async function waitForHighlight(rgb: [number, number, number]) {
+        // Wait in the page for the chart to paint the exact, opaque selection colour.
+        const handle = await page.waitForFunction(
+          ([r, g, b]) => {
+            const element = document.querySelector<HTMLCanvasElement>('.chart canvas');
+            if (!element?.width || !element.height) return null;
+            const { width, height } = element;
+            const { data } = element.getContext('2d')!.getImageData(0, 0, width, height);
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i] === r && data[i + 1] === g && data[i + 2] === b && data[i + 3] === 255) {
+                const pixel = i / 4;
+                const box = element.getBoundingClientRect();
+                return {
+                  x: box.left + (((pixel % width) + 0.5) / width) * box.width,
+                  y: box.top + ((Math.floor(pixel / width) + 0.5) / height) * box.height,
+                };
+              }
+            }
+            return null;
+          },
+          rgb,
+          { polling: 100, timeout: 5_000 },
+        );
+        const point = await handle.jsonValue();
+        await handle.dispose();
+        return point!;
+      }
+
       // Hover the selected mark explicitly, independent of where the brush capture ended.
       await page.mouse.move(0, 0);
-      const marker = await canvas.evaluate((element: HTMLCanvasElement) => {
-        const { width, height } = element;
-        const pixels = element.getContext('2d')!.getImageData(0, 0, width, height).data;
-        const offset =
-          pixels.findIndex(
-            (value, i) =>
-              i % 4 === 0 &&
-              value === 178 &&
-              pixels[i + 1] === 78 &&
-              pixels[i + 2] === 40 &&
-              pixels[i + 3] === 255,
-          ) / 4;
-        const box = element.getBoundingClientRect();
-        return {
-          x: box.left + (((offset % width) + 0.5) / width) * box.width,
-          y: box.top + ((Math.floor(offset / width) + 0.5) / height) * box.height,
-        };
-      });
+      const marker = await waitForHighlight([178, 78, 40]);
       await page.mouse.move(marker.x, marker.y);
       await expect(tooltip).toBeVisible();
       await expect(tooltip).toContainText(units.name[units.id.indexOf(activeId!)]);
       await expect(tooltip).toContainText('In selected area');
-      await expect.poll(() => hasHighlight([178, 78, 40])).toBe(true);
+      await waitForHighlight([178, 78, 40]);
       await page.getByRole('button', { name: 'Night atlas' }).click();
-      await expect.poll(() => hasHighlight([255, 138, 92])).toBe(true);
+      await waitForHighlight([255, 138, 92]);
       await expect(panel.getByRole('button', { name: 'Clear selection' })).toBeVisible();
       await expect.poll(count).toBe(filtered);
       await page.getByRole('button', { name: 'Deutsch' }).click();
       await expect(panel.getByRole('button', { name: 'Markierung löschen' })).toBeVisible();
-      await expect.poll(() => hasHighlight([255, 138, 92])).toBe(true);
+      await waitForHighlight([255, 138, 92]);
       await expect.poll(count).toBe(filtered);
       await expect(active).toHaveAttribute('data-unit', activeId!);
       await page.getByRole('button', { name: 'English' }).click();
@@ -536,16 +532,37 @@ test('City View labels the actual fixture comparison country and coverage in bot
   ).toBeVisible();
 });
 
-test('opens mock City View from a deep link and reports an unknown ID', async ({ page }) => {
-  const [units, tiles] = await Promise.all([
-    get<Units>(page, 'mock-0.1', 'explorer/municipality/units.json'),
-    get<Tiles>(page, 'mock-0.1', 'tiles/index.json'),
-  ]);
-  await go(page, 'mock-0.1', `&city=${encodeURIComponent(units.id[0])}`);
-  await checkSelection(page, units, tiles, units.id[0]);
-  await go(page, 'mock-0.1', '&city=unknown');
-  await expect(city(page).getByRole('status')).toContainText('no municipality profile data');
-});
+test(
+  'opens mock City View from a deep link and reports an unknown ID',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    const [units, tiles] = await Promise.all([
+      get<Units>(page, 'mock-0.1', 'explorer/municipality/units.json'),
+      get<Tiles>(page, 'mock-0.1', 'tiles/index.json'),
+    ]);
+    await go(page, 'mock-0.1', `&city=${encodeURIComponent(units.id[0])}`);
+    await checkSelection(page, units, tiles, units.id[0]);
+    await go(page, 'mock-0.1', '&city=unknown');
+    await expect(city(page).getByRole('status')).toContainText('no municipality profile data');
+  },
+);
+
+test(
+  'opens a mock municipality from keyboard place search',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await go(page, 'mock-0.1');
+    const search = page.getByRole('combobox', { name: 'Search places' });
+    await search.fill('Fálkenried');
+    await expect(page.getByRole('option', { name: /Falkenried/ })).toBeVisible();
+    await search.press('ArrowDown');
+    await expect(search).toHaveAttribute('aria-activedescendant', 'place-match-0');
+    await search.press('Enter');
+    await expect(
+      city(page).getByRole('heading', { name: 'Falkenried', exact: true }),
+    ).toBeVisible();
+  },
+);
 
 for (const [width, height] of [
   [1600, 1000],

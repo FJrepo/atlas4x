@@ -16,76 +16,71 @@ const read = <T>(path: string): T =>
   JSON.parse(readFileSync(new URL(path, manifestUrl), 'utf8')) as T;
 const query = (url: string, key: string) => new URL(url).searchParams.get(key);
 
-test('the map keeps rendering after zoom without requestIdleCallback', async ({ page }) => {
-  await page.addInitScript(() => Reflect.deleteProperty(window, 'requestIdleCallback'));
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?release=mock-0.1');
-  await expect
-    .poll(() => page.evaluate(() => window.__atlas?.renderedFrames ?? 0))
-    .toBeGreaterThan(0);
-  expect(await page.evaluate(() => typeof window.requestIdleCallback)).toBe('undefined');
-  const before = await page.evaluate(() => window.__atlas!.renderedFrames);
-  const zoom = await page.evaluate(() => window.__atlas!.view!.zoom);
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect.poll(() => page.evaluate(() => window.__atlas!.view!.zoom)).toBeGreaterThan(zoom);
-  await expect
-    .poll(() => page.evaluate(() => window.__atlas!.renderedFrames))
-    .toBeGreaterThan(before);
-  expect(errors).toEqual([]);
-});
+test(
+  'the map keeps rendering after zoom without requestIdleCallback',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.addInitScript(() => Reflect.deleteProperty(window, 'requestIdleCallback'));
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/?release=mock-0.1');
+    await expect
+      .poll(() => page.evaluate(() => window.__atlas?.renderedFrames ?? 0))
+      .toBeGreaterThan(0);
+    expect(await page.evaluate(() => typeof window.requestIdleCallback)).toBe('undefined');
+    const before = await page.evaluate(() => window.__atlas!.renderedFrames);
+    const zoom = await page.evaluate(() => window.__atlas!.view!.zoom);
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(() => page.evaluate(() => window.__atlas!.view!.zoom)).toBeGreaterThan(zoom);
+    await expect
+      .poll(() => page.evaluate(() => window.__atlas!.renderedFrames))
+      .toBeGreaterThan(before);
+    expect(errors).toEqual([]);
+  },
+);
 
-test('shows linked OSM credit on the public map and complete attribution in About', async ({
-  page,
-}) => {
-  await page.goto('/?release=mock-0.1-public');
-  await expect.poll(() => page.evaluate(() => window.__atlas?.ready)).toBe(true);
-  const credit = page.getByRole('link', { name: '© OpenStreetMap contributors' });
-  await expect(credit).toBeInViewport();
-  await expect(credit).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
-  await expect(page.getByRole('dialog')).toBeHidden();
+test(
+  'shows linked OSM credit on the public map and complete attribution in About',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.goto('/?release=mock-0.1-public');
+    await expect.poll(() => page.evaluate(() => window.__atlas?.ready)).toBe(true);
+    const credit = page.getByRole('link', { name: '© OpenStreetMap contributors' });
+    await expect(credit).toBeInViewport();
+    await expect(credit).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+    await expect(page.getByRole('dialog')).toBeHidden();
 
-  await chooseLens(page, 'Elevation');
-  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('elevation');
-  await page.setViewportSize({ width: 360, height: 800 });
-  await openHeaderOptions(page);
-  await page.getByRole('button', { name: 'Help', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  const sources = page.getByRole('link', { name: 'About & sources' });
-  await expect(credit).toBeInViewport();
-  await sources.click();
+    await chooseLens(page, 'Elevation');
+    await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('elevation');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openHeaderOptions(page);
+    await page.getByRole('button', { name: 'Help', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    const sources = page.getByRole('link', { name: 'About & sources' });
+    await expect(credit).toBeInViewport();
+    await sources.click();
 
-  const about = page.getByRole('dialog', { name: 'About & sources' });
-  const osmSource = about.locator('#source-osm');
-  await expect(about).toBeVisible();
-  await expect(osmSource.getByText('© OpenStreetMap contributors')).toBeVisible();
-  await expect(osmSource.getByRole('link', { name: 'ODbL-1.0' })).toHaveAttribute(
-    'href',
-    'https://opendatacommons.org/licenses/odbl/1-0/',
-  );
-  await expect(
-    about.getByText('Synthetic public fixture. No OpenStreetMap data is included.'),
-  ).toBeVisible();
-  await expect(
-    about.getByText('Example change note: clipped, reprojected and aggregated by Atlas4X.'),
-  ).toBeVisible();
-  await about.getByRole('button', { name: 'Close' }).click();
-  await expect(sources).toBeFocused();
-});
+    const about = page.getByRole('dialog', { name: 'About & sources' });
+    const osmSource = about.locator('#source-osm');
+    await expect(about).toBeVisible();
+    await expect(osmSource.getByText('© OpenStreetMap contributors')).toBeVisible();
+    await expect(osmSource.getByRole('link', { name: 'ODbL-1.0' })).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/odbl/1-0/',
+    );
+    await expect(
+      about.getByText('Synthetic public fixture. No OpenStreetMap data is included.'),
+    ).toBeVisible();
+    await expect(
+      about.getByText('Example change note: clipped, reprojected and aggregated by Atlas4X.'),
+    ).toBeVisible();
+    await about.getByRole('button', { name: 'Close' }).click();
+    await expect(sources).toBeFocused();
+  },
+);
 
-test('opens a deep-linked tile, navigates the map, switches lenses and follows sources', async ({
-  page,
-}) => {
-  // Checks the CLI palette (light theme) fills; the night palette is covered by look.spec.ts.
-  await page.addInitScript(() => localStorage.setItem('atlas4x.theme', 'light'));
-  const errors: string[] = [];
-  const metricRequests: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('request', (request) => {
-    const metric = new URL(request.url()).pathname.match(/\/tiles\/(.+\..+)\.json$/)?.[1];
-    if (metric) metricRequests.push(metric);
-  });
+function mockTileWithEasternNeighbour() {
   const tiles = read<{
     q: number[];
     r: number[];
@@ -104,11 +99,112 @@ test('opens a deep-linked tile, navigates the map, switches lenses and follows s
   );
   expect(tile).toBeGreaterThanOrEqual(0);
   const key = tileKey(tiles.q[tile], tiles.r[tile]);
+  return { tiles, populations, tile, key };
+}
+
+test(
+  'loads deep-linked inspector metrics on demand and follows their sources',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    const { tile, key, populations } = mockTileWithEasternNeighbour();
+    const metrics = read<Metric[]>('metrics.json');
+    const errors: string[] = [];
+    const metricRequests: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (request) => {
+      const metric = new URL(request.url()).pathname.match(/\/tiles\/(.+\..+)\.json$/)?.[1];
+      if (metric) metricRequests.push(metric);
+    });
+
+    await page.goto(`/?release=mock-0.1&tile=${key}`, { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => window.__atlas?.selected)).toBe(key);
+    const inspector = page.getByRole('complementary', { name: 'Tile inspector' });
+    await expect(inspector.getByText('Austria (AT)', { exact: true })).toHaveCount(0);
+    const groups = inspector.locator('.metric-group > summary > span:first-child');
+    await expect(groups).toHaveText(['Terrain', 'Population', 'Economy']);
+    // Load the active terrain rows, collapsed previews and the field badge's built-up share.
+    await expect
+      .poll(() => metricRequests.toSorted())
+      .toEqual([
+        'built.share',
+        'forest.share',
+        'gdp.total',
+        'glacier.share',
+        'lowland.share',
+        'pop.total',
+        'terrain.class',
+        'terrain.relief',
+        'water.share',
+      ]);
+    await groups
+      .filter({ hasText: /^Population$/ })
+      .locator('..')
+      .focus();
+    await page.keyboard.press('Enter');
+    await expect(inspector.getByText('Under 18', { exact: true })).toBeVisible();
+    await expect(groups.filter({ hasText: /^Terrain$/ }).locator('../..')).toHaveAttribute(
+      'open',
+      '',
+    );
+    await expect(inspector.getByText('Mean elevation', { exact: true })).toBeHidden();
+    expect(metricRequests).not.toContain('elev.mean');
+    await inspector.getByText('Elevation and slope', { exact: true }).click();
+    await expect(inspector.getByText('Mean elevation', { exact: true })).toBeVisible();
+    await expect
+      .poll(() => metricRequests.filter((id) => id === 'elev.mean'))
+      .toEqual(['elev.mean']);
+    const population = inspector
+      .locator('.metric-row')
+      .filter({ has: page.getByText('Population', { exact: true }) });
+    // Tile populations are allocated by area: whole numbers marked with "≈".
+    await expect(population.locator('.metric-value')).toHaveText(
+      `≈ ${Math.round(populations[tile]!).toLocaleString('en')} people`,
+    );
+    await expect(inspector.locator('.metric-row')).toHaveCount(metrics.length - 1);
+    await expect(
+      inspector.getByRole('button', { name: 'Method & sources: Terrain class', exact: true }),
+    ).toHaveAttribute('aria-controls', 'metric-details-terrain.class');
+    expect(metricRequests).toContain('pop.under18');
+    expect(metricRequests.filter((id) => id === 'terrain.class')).toEqual(['terrain.class']);
+    expect(metricRequests).not.toContain('gdp.industry');
+    await groups.filter({ hasText: /^Economy$/ }).click();
+    await expect(inspector.getByText('GDP', { exact: true })).toBeVisible();
+    // The row label renders before its column is fetched.
+    await expect
+      .poll(() => metricRequests.filter((id) => id === 'gdp.industry'))
+      .toEqual(['gdp.industry']);
+    expect(metricRequests.filter((id) => id === 'built.area')).toEqual(['built.area']);
+
+    // Method and sources sit behind a per-value disclosure (progressive disclosure).
+    await inspector
+      .getByRole('button', { name: 'Method & sources: Population', exact: true })
+      .click();
+    const source = inspector.getByRole('link', { name: 'Atlas4X Synthetic Fixture' }).first();
+    await source.click();
+    const credits = page.getByRole('dialog', { name: 'About & sources' });
+    await expect(credits.getByText('CC0-1.0')).toBeVisible();
+    await expect(credits.locator('#source-synthetic')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(source).toBeFocused();
+    await page.getByRole('button', { name: 'About & sources' }).click();
+    await expect(credits.getByRole('link', { name: 'Atlas4X Synthetic Fixture' })).toBeVisible();
+    expect(errors).toEqual([]);
+  },
+);
+
+test('opens a deep-linked tile, navigates the map and restores the selected lens and view', async ({
+  page,
+}) => {
+  // Checks the CLI palette (light theme) fills; the night palette is covered by look.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('atlas4x.theme', 'light'));
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const { tiles, tile, key } = mockTileWithEasternNeighbour();
   const east = tileKey(tiles.q[tile] + 1, tiles.r[tile]);
   const crossingCount = read<{ tile: number[] }>('edges/crossings.json').tile.length;
   expect(crossingCount).toBeGreaterThan(0);
 
-  await page.goto(`/?release=mock-0.1&tile=${key}`);
+  await page.goto(`/?release=mock-0.1&tile=${key}`, { waitUntil: 'domcontentloaded' });
   await expect
     .poll(() => page.evaluate(() => window.__atlas))
     .toMatchObject({
@@ -132,59 +228,11 @@ test('opens a deep-linked tile, navigates the map, switches lenses and follows s
     .poll(() => page.evaluate((index) => window.__atlas?.debugFill(index), fogTile))
     .toBe(foggedFill(tiles, fogTile, categoryColor, LIGHT_THEME));
   const inspector = page.getByRole('complementary', { name: 'Tile inspector' });
-  await expect(inspector.getByText('Austria (AT)', { exact: true })).toHaveCount(0);
-  const groups = inspector.locator('.metric-group > summary > span:first-child');
-  await expect(groups).toHaveText(['Terrain', 'Population', 'Economy']);
-  // Load the active terrain rows, collapsed previews and the field badge's built-up share.
-  await expect
-    .poll(() => metricRequests.toSorted())
-    .toEqual([
-      'built.share',
-      'forest.share',
-      'gdp.total',
-      'glacier.share',
-      'lowland.share',
-      'pop.total',
-      'terrain.class',
-      'terrain.relief',
-      'water.share',
-    ]);
-  await groups
-    .filter({ hasText: /^Population$/ })
-    .locator('..')
-    .focus();
-  await page.keyboard.press('Enter');
-  await expect(inspector.getByText('Under 18', { exact: true })).toBeVisible();
-  await expect(groups.filter({ hasText: /^Terrain$/ }).locator('../..')).toHaveAttribute(
-    'open',
-    '',
-  );
-  await expect(inspector.getByText('Mean elevation', { exact: true })).toBeHidden();
-  expect(metricRequests).not.toContain('elev.mean');
-  await inspector.getByText('Elevation and slope', { exact: true }).click();
-  await expect(inspector.getByText('Mean elevation', { exact: true })).toBeVisible();
-  await expect.poll(() => metricRequests.filter((id) => id === 'elev.mean')).toEqual(['elev.mean']);
-  const population = inspector
-    .locator('.metric-row')
-    .filter({ has: page.getByText('Population', { exact: true }) });
-  // Tile populations are allocated by area: whole numbers marked with "≈".
-  await expect(population.locator('.metric-value')).toHaveText(
-    `≈ ${Math.round(populations[tile]!).toLocaleString('en')} people`,
-  );
-  await expect(inspector.locator('.metric-row')).toHaveCount(metrics.length - 1);
-  await expect(
-    inspector.getByRole('button', { name: 'Method & sources: Terrain class', exact: true }),
-  ).toHaveAttribute('aria-controls', 'metric-details-terrain.class');
-  expect(metricRequests).toContain('pop.under18');
-  expect(metricRequests.filter((id) => id === 'terrain.class')).toEqual(['terrain.class']);
-  expect(metricRequests).not.toContain('gdp.industry');
-  await groups.filter({ hasText: /^Economy$/ }).click();
-  await expect(inspector.getByText('GDP', { exact: true })).toBeVisible();
-  // The row label renders before its column is fetched.
-  await expect
-    .poll(() => metricRequests.filter((id) => id === 'gdp.industry'))
-    .toEqual(['gdp.industry']);
-  expect(metricRequests.filter((id) => id === 'built.area')).toEqual(['built.area']);
+  const populationGroup = inspector.locator('.metric-group').filter({
+    has: page.getByText('Population', { exact: true }),
+  });
+  await populationGroup.locator('summary').press('Enter');
+  await expect(populationGroup).toHaveAttribute('open', '');
 
   const legend = page.getByRole('region', { name: 'Map legend' });
   const canvas = page.locator('.map-canvas canvas');
@@ -256,26 +304,10 @@ test('opens a deep-linked tile, navigates the map, switches lenses and follows s
   ).toBeVisible();
   await page.getByRole('button', { name: 'English' }).click();
 
-  await expect(groups.filter({ hasText: /^Population$/ }).locator('../..')).toHaveAttribute(
-    'open',
-    '',
-  );
-  // Method and sources sit behind a per-value disclosure (progressive disclosure).
-  await inspector
-    .getByRole('button', { name: 'Method & sources: Population', exact: true })
-    .click();
-  const source = inspector.getByRole('link', { name: 'Atlas4X Synthetic Fixture' }).first();
-  await source.click();
-  const credits = page.getByRole('dialog', { name: 'About & sources' });
-  await expect(credits.getByText('CC0-1.0')).toBeVisible();
-  await expect(credits.locator('#source-synthetic')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(source).toBeFocused();
-  await page.getByRole('button', { name: 'About & sources' }).click();
-  await expect(credits.getByRole('link', { name: 'Atlas4X Synthetic Fixture' })).toBeVisible();
+  await expect(populationGroup).toHaveAttribute('open', '');
 
   const linkedView = query(page.url(), 'view');
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect
     .poll(() => page.evaluate(() => window.__atlas))
     .toMatchObject({
@@ -283,6 +315,9 @@ test('opens a deep-linked tile, navigates the map, switches lenses and follows s
       lens: 'built-per-capita',
       selected: key,
     });
+  await expect
+    .poll(() => page.evaluate(() => window.__atlas?.renderedFrames ?? 0))
+    .toBeGreaterThan(0);
   await expect.poll(() => query(page.url(), 'view')).toBe(linkedView);
   expect(errors).toEqual([]);
 });

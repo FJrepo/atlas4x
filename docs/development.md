@@ -49,6 +49,28 @@ and lists classes with skipped tests at the end. For the real-fixture checks, ru
 default ruleset before running `ExplorerWriterTest.fixtureMatchesDatabaseAndIsDeterministic`.
 Those two checks require downloaded source data and are outside the CI PostGIS job.
 
+## Web CI
+
+The GitHub Actions web job runs unit tests, checks TypeScript grid parity against the shared
+vectors, builds the production app and runs only the Playwright tests tagged `@smoke` with
+synthetic editions and `CI=true`. Run `make e2e-smoke` for the browser tier.
+The [web README](../web/README.md#checks) shows how to reproduce the full web job locally.
+
+## Local browser release gate
+
+Run the full browser suite on local hardware with the required editions installed.
+
+```bash
+make e2e
+```
+
+After assembling the site with `scripts/build-site.sh` as described under [Publishing](#publishing),
+run the public-site browser suite against the assembled `data/site` as part of the same release gate.
+
+```bash
+ATLAS_E2E_PUBLIC=1 make e2e
+```
+
 ## Inspect a release
 
 Use the alias for the installed default rules edition. An immutable edition ID works in its place.

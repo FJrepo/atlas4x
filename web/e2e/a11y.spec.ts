@@ -194,13 +194,16 @@ for (const viewport of [
   for (const theme of ['dark', 'light']) {
     for (const language of ['de', 'en'] as const) {
       const variant = `${viewport.width}x${viewport.height}-${theme}-${language}`;
+      const wondersOptions = { tag: theme === 'dark' && language === 'en' ? '@smoke' : [] };
       test.describe(variant, () => {
         test.use({
           viewport,
           locale: language === 'de' ? 'de-AT' : 'en-US',
           reducedMotion: 'reduce',
         });
-        test('Wonders dialog WCAG 2.2 AA', async ({ page }) => {
+        test('Wonders dialog WCAG 2.2 AA', wondersOptions, async ({ page }) => {
+          // Several axe scans of the full dialog exceed 30 s on hosted CI runners (2 vCPU, software WebGL).
+          test.slow(!!process.env['CI'], 'repeated axe scans on hosted runners');
           await page.addInitScript((value) => localStorage.setItem('atlas4x.theme', value), theme);
           if (!useAustria) await supplementMockRelease(page);
           await page.goto('/?release=' + release);
@@ -551,7 +554,23 @@ for (const viewport of [
             .first();
           await expect(card).toBeVisible();
           await expectFocus(inspector.locator('.inspector-body'));
-          await activate(card.locator('summary'));
+          const sources = card.locator('details');
+          await activate(sources.locator('summary'));
+          await expect(sources).toHaveAttribute('open', '');
+          if (viewport.width === 390) {
+            const links = sources.getByRole('link');
+            await expect(links.first()).toBeVisible();
+            for (const link of await links.all()) {
+              await expect.soft
+                .poll(() =>
+                  link.evaluate((element) => {
+                    const { width, height } = element.getBoundingClientRect();
+                    return Math.min(width, height);
+                  }),
+                )
+                .toBeGreaterThanOrEqual(24);
+            }
+          }
           await scan('wonder-card');
           await activate(button('closeInspector'));
 

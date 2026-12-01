@@ -6,7 +6,7 @@ SHELL := /usr/bin/env bash
 MVNW := ./mvnw -B
 NPM_WEB := npm --prefix web
 
-.PHONY: help setup doctor start stop status up down psql build test test-java test-web web mock e2e check shellcheck clean fixture at \
+.PHONY: help setup doctor start stop status up down psql build test test-java test-web web mock e2e e2e-smoke check shellcheck clean fixture at \
 	web-deps clean-procs first-map-site first-map-bench first-map-screens
 
 help: ## Show this help
@@ -94,6 +94,9 @@ mock: web-deps ## Generate the mock release for the web app (npm run mock-releas
 
 e2e: web-deps ## Playwright end-to-end tests (npm run e2e)
 	$(NPM_WEB) run e2e
+
+e2e-smoke: web-deps ## Playwright smoke tests with mock editions (npm run e2e-smoke)
+	$(NPM_WEB) run e2e-smoke
 
 clean-procs: ## Stop owned test and build processes for this worktree
 	@scripts/test-run.sh clean

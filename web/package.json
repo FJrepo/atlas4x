@@ -7,6 +7,7 @@
     "build": "ng build",
     "test": "ng test --watch=false",
     "e2e": "../scripts/test-run.sh e2e ../scripts/e2e.sh",
+    "e2e-smoke": "ATLAS_E2E_PUBLIC=0 ATLAS_A11Y_MOCK=1 npm run e2e -- --grep @smoke",
     "build:e2e": "npm run mock-release && npm run mock-release -- --public && ng build --configuration e2e",
     "mock-release": "node scripts/mock-release.mjs",
     "perf": "node scripts/perf.mjs",
