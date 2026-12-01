@@ -1,0 +1,211 @@
+<dialog
+  #dialog
+  aria-labelledby="cities-heading"
+  (close)="onClose()"
+  (keydown.escape)="$event.stopPropagation()"
+>
+  <header>
+    <h2 id="cities-heading">{{ i18n.text('cities') }}</h2>
+    <button
+      type="button"
+      class="close"
+      [attr.aria-label]="i18n.text('closeCities')"
+      (click)="dialog.close()"
+      (keydown.shift.tab)="wrapToLastResult($event)"
+    >
+      ×
+    </button>
+  </header>
+  @if (records().length) {
+    @let map = locator();
+    <section class="city-records" aria-labelledby="city-records-heading">
+      <h3 id="city-records-heading" class="visually-hidden">{{ i18n.text('cityRecords') }}</h3>
+      @if (map) {
+        <svg class="locator-definition" aria-hidden="true">
+          <defs><path id="city-record-austria" [attr.d]="map.path" /></defs>
+        </svg>
+      }
+      <ul #strip class="records" role="list" (scroll)="updateRecordIndex(strip)">
+        @for (record of records(); track record.kind) {
+          <li>
+            <button
+              type="button"
+              class="record"
+              [attr.data-city-record]="record.kind"
+              (click)="choose(record.row, 'city')"
+            >
+              <span class="record-label">
+                {{ recordLabel(record.kind) }} <span class="open-cue" aria-hidden="true"></span>
+              </span>
+              <span class="record-body">
+                <span class="record-reading">
+                  <span class="record-value">{{ recordValue(record) }}</span>
+                  @if (recordUnit(record.kind); as unit) {
+                    <span class="record-unit">{{ unit }}</span>
+                  }
+                </span>
+                @if (map && recordPoint(record.row); as point) {
+                  <svg
+                    appRecordLocator
+                    class="locator"
+                    [map]="map"
+                    [point]="point"
+                    outline="city-record-austria"
+                  ></svg>
+                }
+                <span class="record-place">
+                  <strong>{{ record.row.name }}</strong>
+                  <span class="place">{{ placeLine(record.row) }}</span>
+                </span>
+                @if (recordNote(record.kind); as note) {
+                  <span class="record-note">{{ note }}</span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (records().length > 1) {
+        <p class="record-position">
+          {{
+            i18n
+              .text('cityRecordPosition')
+              .replace('{current}', i18n.number(recordIndex() + 1))
+              .replace('{total}', i18n.number(records().length))
+          }}
+        </p>
+      }
+    </section>
+  }
+  <div class="intro">
+    <input
+      #search
+      type="search"
+      [attr.aria-label]="i18n.text('citySearch')"
+      [attr.aria-describedby]="!loading() && !error() ? 'city-search-scope' : null"
+      [placeholder]="i18n.text('citySearch')"
+      (input)="searchFor(search.value)"
+    />
+    @if (!loading() && !error()) {
+      <label class="browse-filter">
+        {{ i18n.text('cityFilterLabel') }}
+        <select
+          #category
+          [attr.aria-label]="i18n.text('cityFilter')"
+          [attr.aria-describedby]="searching() ? 'city-filter-paused' : null"
+          [disabled]="searching()"
+          (change)="browse(filters()[category.selectedIndex])"
+        >
+          @for (choice of filters(); track choice) {
+            <option [value]="choice" [selected]="shownFilter() === choice">
+              {{ i18n.text(`cityFilter-${choice}`) }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @if (loading()) {
+      <p role="status">{{ i18n.text('loading') }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ i18n.text('invalidError') }}</p>
+      <button type="button" (click)="load()">{{ i18n.text('retry') }}</button>
+    } @else {
+      <p id="city-search-scope" role="status">
+        {{ resultCount() }} · {{ searchScope() }}
+        @if (searching()) {
+          <span id="city-filter-paused">· {{ i18n.text('cityFilterPaused') }}</span>
+        }
+      </p>
+    }
+  </div>
+  @if (map.phoneControls() && !loading() && !error() && !filtered().length) {
+    <div class="filter-empty">
+      <p role="status">
+        {{ i18n.text('noPlaces') }}
+        @if (searching()) {
+          · {{ query() }}
+        }
+      </p>
+      <button type="button" (click)="resetFilters()">
+        {{ i18n.text('resetFilters') }}
+      </button>
+    </div>
+  }
+  @if (filtered().length) {
+    <div class="city-list-heading">
+      <span>{{ i18n.text('cityRecordResidents') }}</span>
+    </div>
+  }
+  @if (virtualize()) {
+    <cdk-virtual-scroll-viewport
+      #viewport
+      class="cities virtual-cities"
+      [itemSize]="rowHeight()"
+      [style.--city-row-height.px]="rowHeight()"
+      [style.--city-list-height.px]="rowHeight() * filtered().length"
+      [minBufferPx]="rowHeight() * 3"
+      [maxBufferPx]="rowHeight() * 6"
+      (scroll)="readListPosition(viewport)"
+      (keydown)="continueTab($event, viewport)"
+    >
+      <ul role="list">
+        <li
+          *cdkVirtualFor="
+            let city of filtered();
+            let i = index;
+            trackBy: trackRow;
+            templateCacheSize: 0
+          "
+          [attr.data-city-index]="i"
+          [attr.aria-posinset]="i + 1"
+          [attr.aria-setsize]="filtered().length"
+        >
+          <ng-container
+            [ngTemplateOutlet]="result"
+            [ngTemplateOutletContext]="{ $implicit: city }"
+          />
+        </li>
+      </ul>
+    </cdk-virtual-scroll-viewport>
+    <p class="city-list-continuation" [class.at-end]="!moreResults()">
+      <span aria-hidden="true">↕</span> {{ i18n.text('cityListContinuation') }}
+    </p>
+  } @else {
+    <ul class="cities" role="list">
+      @for (city of filtered(); track city.row.id) {
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="result"
+            [ngTemplateOutletContext]="{ $implicit: city }"
+          />
+        </li>
+      }
+    </ul>
+  }
+</dialog>
+
+<ng-template #result let-city>
+  <button type="button" class="city-row" (click)="choose(city.row, 'city')">
+    <span class="city-row-place">
+      <strong>
+        {{ searching() ? searchPlaceName(city.row) : city.row.name }}
+        <span class="open-cue" aria-hidden="true"></span>
+      </strong>
+      <span class="city-row-meta">
+        @if (city.row.status && city.row.status !== 'municipality') {
+          <span class="status-chip">{{ i18n.municipalityStatus(city.row.status) }}</span>
+        }
+        <small>{{ placeLine(city.row) }}</small>
+      </span>
+    </span>
+    @if (city.population !== null) {
+      <span class="city-badge" [title]="i18n.number(city.population) + ' ' + i18n.text('people')">
+        <span class="badge-value" aria-hidden="true">{{ displayPopulation(city.population) }}</span>
+        <span class="visually-hidden"
+          >{{ i18n.number(city.population) }} {{ i18n.text('people') }}</span
+        >
+      </span>
+    }
+  </button>
+  <button class="row-pin" [appRowMapPin]="city.row.name" (click)="choose(city.row, 'map')"></button>
+</ng-template>

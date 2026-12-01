@@ -1,0 +1,213 @@
+# Canaries (golden facts) for the fixture world, schema 1. Evaluated by `atlas verify` (one check per canary);
+# see docs/ruleset.md "Canaries" for the types. Canaries that need terrain are skipped on facts-only releases.
+#
+# Places are resolved like `atlas inspect --place` (admin units, case- and diacritics-insensitive). `pick: populous`
+# takes the tile with most of the municipality's allocated population, i.e. the town rather than the unit's point on
+# surface, which for large Alpine municipalities (Bludenz, Dornbirn, St. Anton) lies in the mountains.
+# Coordinates are EPSG:3035 metres (x = easting): summits from the staged Wikidata mountains (stg_wikidata), other
+# points from WGS84 via PostGIS ST_Transform (noted per point).
+schemaVersion: 1
+world: fixture
+canaries:
+  # --- Towns and valley floors are land, not mountains/glacier/water ------------------------------------------
+  - {id: feldkirch-land, type: category, at: {place: Feldkirch, pick: populous}, notIn: [mountains, glacier, water]}
+  - {id: dornbirn-land, type: category, at: {place: Dornbirn, pick: populous}, notIn: [mountains, glacier, water]}
+  - id: bregenz-land
+    description: Bregenz lies on the lake shore (58 % of its tile is lake) but its land is built up → stays land.
+    type: category
+    at: {place: Bregenz, pick: populous}
+    notIn: [mountains, glacier, water]
+  - {id: bludenz-land, type: category, at: {place: Bludenz, pick: populous}, notIn: [mountains, glacier, water]}
+  - {id: schruns-land, type: category, at: {place: Schruns, pick: populous}, notIn: [mountains, glacier, water]}
+  - {id: kloesterle-land, type: category, at: {place: Klösterle, pick: populous}, notIn: [mountains, glacier, water]}
+  - id: st-anton-land
+    type: category
+    at: {place: St. Anton am Arlberg, pick: populous}
+    notIn: [mountains, glacier, water]
+  - {id: vaduz-land, type: category, at: {place: Vaduz, pick: populous}, notIn: [mountains, glacier, water]}
+
+  # --- The valleys are visible as valleys --------------------------------------------------------------------
+  - id: walgau-valley
+    description: Walgau (Nenzing, Ludesch) between Feldkirch and Bludenz.
+    type: category
+    at: {place: Ludesch, pick: populous}
+    in: [valley]
+  - {id: montafon-valley-schruns, type: category, at: {place: Schruns, pick: populous}, in: [valley]}
+  - {id: montafon-valley-gaschurn, type: category, at: {place: Gaschurn, pick: populous}, in: [valley]}
+  - {id: klostertal-valley-dalaas, type: category, at: {place: Dalaas, pick: populous}, in: [valley]}
+  - {id: klostertal-valley-kloesterle, type: category, at: {place: Klösterle, pick: populous}, in: [valley]}
+  - {id: stanzertal-valley-st-anton, type: category, at: {place: St. Anton am Arlberg, pick: populous}, in: [valley]}
+  - id: rhine-valley-plains
+    description: The Rhine valley floor at Lustenau is plains (flat, no relief), not a valley inside mountains.
+    type: category
+    at: {place: Lustenau, pick: populous}
+    in: [plains]
+
+  # --- Negative terrain assertions ---------------------------------------------------------------------------
+  - id: arlberg-pass-mountains
+    description: The Arlberg pass tile (St. Christoph/Stuben, floor 1,720 m) is mountains; only corridors cross it.
+    type: category
+    at: {xy: [4337075, 2668483]}   # Arlberg pass 47.1297 N, 10.2117 E
+    in: [mountains]
+  - id: bodensee-water
+    type: category
+    at: {xy: [4281840, 2716402]}   # Lake Constance (Obersee) 47.56 N, 9.48 E
+    in: [water]
+  - id: bregenz-bay-water
+    type: category
+    at: {xy: [4296883, 2711873]}   # Bay of Bregenz off Hard 47.52 N, 9.68 E
+    in: [water]
+  - id: bodensee-impassable
+    type: category
+    metric: terrain.passable
+    at: {xy: [4281840, 2716402]}
+    in: ["no"]
+  - id: piz-buin-impassable
+    type: category
+    metric: terrain.passable
+    at: {xy: [4330077, 2636747]}   # Großer Piz Buin, Wikidata Q16588
+    in: ["no"]
+
+  # --- Connectivity -------------------------------------------------------------------------------------------
+  - id: vorarlberg-tyrol-liechtenstein-connected
+    description: Bregenz, Bludenz, Schruns, St. Anton (Tyrol, across the Arlberg) and Vaduz in one passable component.
+    type: connected
+    places:
+      - {place: Bregenz, pick: populous}
+      - {place: Bludenz, pick: populous}
+      - {place: Schruns, pick: populous}
+      - {place: St. Anton am Arlberg, pick: populous}
+      - {place: Vaduz, pick: populous}
+  - id: walgau-montafon-klostertal-connected
+    type: connected
+    places:
+      - {place: Feldkirch, pick: populous}
+      - {place: Nenzing, pick: populous}
+      - {place: Gaschurn, pick: populous}
+      - {place: Klösterle, pick: populous}
+      - {place: Dornbirn, pick: populous}
+  - id: arlberg-needs-corridors
+    description: Without corridors the Arlberg is a barrier (Klösterle and St. Anton are not connected by terrain
+      alone); the road/rail tunnels and the pass road make the link (canary above).
+    type: connected
+    corridors: false
+    expect: false
+    places:
+      - {place: Klösterle, pick: populous}
+      - {place: St. Anton am Arlberg, pick: populous}
+  - id: arlberg-corridor-west
+    description: The western Arlberg corridor edge (Klostertal → Arlberg pass tile, road tunnel/pass road and the
+      Arlberg railway) is a road+rail corridor itself, so losing it fails even when another path still connects.
+    type: edge
+    places: [{tile: 558_616}, {tile: 559_616}]
+    in: [road+rail]
+  - id: arlberg-corridor-east
+    description: The eastern Arlberg corridor edge (Arlberg pass tile → Stanzertal/St. Anton) is road+rail.
+    type: edge
+    places: [{tile: 559_616}, {tile: 560_616}]
+    in: [road+rail]
+  - id: kleinwalsertal-connected
+    description: Mittelberg (Kleinwalsertal) is reachable only via Germany; tiles outside known countries stay land.
+    type: connected
+    places:
+      - {place: Mittelberg, pick: populous}
+      - {place: Bregenz, pick: populous}
+
+  # --- Superlatives and glaciers -----------------------------------------------------------------------------
+  - id: highest-tile-piz-linard
+    description: The highest elev.max is the Piz Linard tile (3,411 m, highest summit of the fixture, CH). The
+      surface model underestimates sharp summits by ~50–100 m.
+    type: maxNear
+    metric: elev.max
+    point: [4326455, 2631719]   # Piz Linard, Wikidata Q675543
+    withinKm: 3
+  - id: highest-at-tile-silvretta
+    description: The highest Austrian tile lies in the Silvretta, within 10 km of Piz Buin (3,312 m, Q16588).
+    type: maxNear
+    metric: elev.max
+    country: AT
+    point: [4330077, 2636747]
+    withinKm: 10
+  - id: piz-buin-tile-high
+    description: The tile containing Piz Buin reaches above 3,150 m.
+    type: range
+    metric: elev.max
+    at: {xy: [4330077, 2636747]}
+    min: 3150
+  - id: silvretta-glacier
+    description: At least one glacier tile within 8 km of Piz Buin.
+    type: countNear
+    in: [glacier]
+    point: [4330077, 2636747]
+    withinKm: 8
+    min: 1
+
+  # --- Countries and population ------------------------------------------------------------------------------
+  - id: vaduz-country
+    description: The Vaduz tile is shared with Buchs (SG) across the Rhine (CH 56 % by area), so its majority
+      country is CH; Liechtenstein must still hold a substantial share. Eschen's tile is Liechtenstein's.
+    type: country
+    at: {place: Vaduz, pick: populous}
+    iso: LI
+    min: 0.3
+  - {id: eschen-country, type: country, at: {place: Eschen, pick: populous}, iso: LI}
+  - {id: dornbirn-country, type: country, at: {place: Dornbirn, pick: populous}, iso: AT}
+  - {id: st-anton-country, type: country, at: {place: St. Anton am Arlberg, pick: populous}, iso: AT}
+  - id: bregenz-population
+    description: The Bregenz town tile (Bregenz ~30,000 inhabitants plus parts of neighbours).
+    type: range
+    metric: pop.total
+    at: {place: Bregenz, pick: populous}
+    min: 20000
+    max: 45000
+  - id: population-total
+    description: Every municipality's population is allocated completely (tiles + outside), and the release's tile
+      values sum to the facts schema's tile allocations.
+    type: populationTotal
+    metric: pop.total
+
+  # --- Distinct states (docs/pipeline.md#compare) --------------------------------------------------------------
+  # A border settlement, unassigned water, a missing source and a genuine zero must give four different
+  # (value, status) results; the `distinct` canary checks that the four `state` canaries pass and differ.
+  - id: state-border-settlement
+    description: Lustenau (AT) and Au (SG) share a tile across the Rhine. Both countries have area and population
+      on it, and pop.total is their sum.
+    type: state
+    at: {place: Lustenau, pick: populous}
+    metric: pop.total
+    value: positive
+    status: none
+    shares: {AT: 0.2, CH: 0.2}
+    popFrom: [AT, CH]
+  - id: state-unassigned-water
+    description: Open water of Lake Constance's Obersee off Lindau, which no country's units cover (no agreed
+      border). Its share is "undetermined", its terrain water, and pop.total has no value (no country reports it).
+    type: state
+    at: {xy: [4292500, 2714990]}   # 47.548 N, 9.622 E (tile centre 545_627)
+    metric: pop.total
+    value: "null"
+    status: outside
+    shares: {undetermined: 0.5}
+    in: [water]
+  - id: state-missing-source
+    description: A purely Swiss tile (St. Gallen) has a population, but Swiss GDP is not loaded (Austria only).
+    type: state
+    at: {xy: [4275000, 2701999]}   # 47.430 N, 9.391 E, St. Gallen (tile centre 543_624)
+    metric: gdp.total
+    value: "null"
+    status: not_reported
+    shares: {CH: 0.9999}
+  - id: state-genuine-zero
+    description: A high-alpine Silvretta tile (Jamtal/Dreiländerspitze, mean elevation ~2,600 m) with an Austrian
+      part. No inhabitants on either side, so pop.total is exactly 0 with no status (not missing, not suppressed).
+      The fixture has no majority-Austrian tile with exactly 0, as GHSL spreads a few persons over every alpine tile.
+    type: state
+    at: {xy: [4337500, 2637047]}   # 46.847 N, 10.216 E (tile centre 563_609)
+    metric: pop.total
+    value: zero
+    status: none
+    shares: {AT: 0.02}
+  - id: distinct-states
+    description: The four states above give four different (value, status) results.
+    type: distinct
+    of: [state-border-settlement, state-unassigned-water, state-missing-source, state-genuine-zero]

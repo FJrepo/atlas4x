@@ -1,0 +1,67 @@
+[
+  {
+    "id": "AT:unit:Tie",
+    "iso": "AT",
+    "level": "municipality",
+    "name": "Tie",
+    "code": "Tie",
+    "parents": [],
+    "centroid": [
+      10000,
+      0
+    ],
+    "tile": 2
+  },
+  {
+    "id": "AT:unit:Zero",
+    "iso": "AT",
+    "level": "municipality",
+    "name": "Zero",
+    "code": "Zero",
+    "parents": [],
+    "centroid": [
+      10000,
+      0
+    ],
+    "tile": 2
+  },
+  {
+    "id": "AT:unit:More",
+    "iso": "AT",
+    "level": "municipality",
+    "name": "More",
+    "code": "More",
+    "parents": [],
+    "centroid": [
+      20000,
+      0
+    ],
+    "tile": null
+  },
+  {
+    "id": "AT:unit:Fallback",
+    "iso": "AT",
+    "level": "municipality",
+    "name": "Fallback",
+    "code": "Fallback",
+    "parents": [],
+    "centroid": [
+      25000,
+      0
+    ],
+    "tile": 5
+  },
+  {
+    "id": "AT:unit:District",
+    "iso": "AT",
+    "level": "district",
+    "name": "District",
+    "code": "District",
+    "parents": [],
+    "centroid": [
+      0,
+      0
+    ],
+    "tile": 0
+  }
+]

@@ -1,0 +1,1 @@
+SELECT ?item ?id ?coord WHERE { ?item wdt:P9154 ?id; wdt:P625 ?coord. }

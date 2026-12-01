@@ -1,0 +1,178 @@
+@let current = signs();
+@if (current.base.length || current.hints.length) {
+  <h3>{{ i18n.text('legendOnMap') }}</h3>
+  @if (current.base.length) {
+    <ul class="map-symbols sign-grid">
+      @for (sign of current.base; track sign) {
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="symbol"
+            [ngTemplateOutletContext]="{ $implicit: sign }"
+          />
+        </li>
+      }
+    </ul>
+  }
+  @if (current.hints.length) {
+    <p class="legend-zoom-hint">
+      <svg viewBox="0 0 14 14" aria-hidden="true">
+        <circle cx="6" cy="6" r="4" />
+        <path d="m9 9 3.3 3.3M4.3 6h3.4M6 4.3v3.4" />
+      </svg>
+      {{ i18n.text('legendZoomHint').replace('{signs}', zoomHints()) }}
+    </p>
+  }
+}
+@if (current.optional.length) {
+  <h3>{{ i18n.text('layers') }}</h3>
+  <ul class="map-symbols sign-grid">
+    @for (sign of current.optional; track sign) {
+      <li>
+        @if (sign === 'states') {
+          <details class="state-legend">
+            <summary>
+              <span class="state-strip" aria-hidden="true">
+                @for (state of scene.stateLegend(); track state.name) {
+                  <i [style.background-color]="state.color"></i>
+                }
+              </span>
+              {{ i18n.text('stateBorders') }}
+            </summary>
+            <ul class="map-symbols">
+              @for (state of scene.stateLegend(); track state.name) {
+                <li>
+                  <span
+                    class="state-symbol"
+                    [style.--state-color]="state.color"
+                    aria-hidden="true"
+                  ></span>
+                  {{ state.name }}
+                </li>
+              }
+            </ul>
+            <p class="legend-note">{{ i18n.text('stateBordersNote') }}</p>
+          </details>
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="symbol"
+            [ngTemplateOutletContext]="{ $implicit: sign }"
+          />
+        }
+      </li>
+    }
+  </ul>
+}
+@if (
+  scene.activeMetric() ||
+  scene.hasPlaceLabels() ||
+  scene.landmarksShown() ||
+  scene.hasFog() ||
+  scene.reliefShown() ||
+  scene.activeYield()
+) {
+  <details class="legend-notes">
+    <summary>{{ i18n.text('legendNotes') }}</summary>
+    @if (scene.activeMetric(); as metric) {
+      <p class="legend-note">
+        {{ i18n.text('legendMethod') }} ·
+        {{ metric.methodText ? i18n.label(metric.methodText) : i18n.method(metric.method) }}
+      </p>
+    }
+    @if (scene.activeYield(); as current) {
+      <p class="legend-note">
+        {{ i18n.text('yieldScoreDefinition') }}
+        {{ i18n.text(current === 'total' ? 'yieldTotalLegendNote' : 'yieldLegendNote') }}
+      </p>
+    }
+    @if (scene.corridorsVisible() && scene.hasFog()) {
+      <p class="legend-note">{{ i18n.text('crossingFog') }}</p>
+    }
+    @if (scene.hasPlaceLabels()) {
+      <p class="legend-note">{{ i18n.text('labelDotsHint') }} {{ i18n.text('bannerHint') }}</p>
+    }
+    @if (scene.landmarksShown()) {
+      <p class="legend-note">{{ i18n.text('landmarkHint') }}</p>
+    }
+    @if (scene.hasFog()) {
+      <p class="legend-note">{{ i18n.text('fogLegend') }}</p>
+    }
+    @if (scene.reliefShown()) {
+      <p class="legend-note relief-note">{{ reliefNote() }}</p>
+    }
+  </details>
+}
+
+<ng-template #symbol let-sign>
+  <span class="sign-slot" aria-hidden="true">
+    @switch (sign) {
+      @case ('place') {
+        <span class="place-dot-symbol"></span>
+      }
+      @case ('population') {
+        <span class="banner-symbol"></span>
+      }
+      @case ('wonder') {
+        <span class="landmark-symbol"></span>
+      }
+      @case ('park') {
+        <span class="park-symbol"></span>
+      }
+      @case ('river') {
+        <span class="river-symbol"></span>
+      }
+      @case ('water') {
+        <span class="water-symbol" [style.background-color]="scene.mapTheme().lakeMuted"></span>
+      }
+      @case ('border') {
+        <span class="border-symbol"></span>
+      }
+      @case ('unesco') {
+        <span class="unesco-symbol"></span>
+      }
+      @case ('lake') {
+        <span class="lake-symbol"></span>
+      }
+      @case ('jobs') {
+        <span class="sign-chip">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1.8" y="4.6" width="10.4" height="6.9" rx="1.2" />
+            <path d="M5 4.6V3.3c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v1.3M1.8 8h10.4" />
+          </svg>
+        </span>
+      }
+      @case ('tertiary') {
+        <span class="sign-chip">
+          <svg viewBox="0 0 14 14" fill="currentColor">
+            <path
+              d="m7 2.3 6.2 2.9L7 8.1.8 5.2zM3.4 7.3v2.2C4.4 10.5 5.6 11 7 11s2.6-.5 3.6-1.5V7.3L7 9z"
+            />
+          </svg>
+        </span>
+      }
+      @case ('trees') {
+        <svg viewBox="0 0 14 14">
+          <path d="M6.3 8.2h1.5v4.3H6.3z" fill="#7a5a3a" />
+          <circle cx="7" cy="5.4" r="4.1" fill="#3f9a52" stroke="#0b1424" stroke-width=".6" />
+        </svg>
+      }
+      @case ('houses') {
+        <svg viewBox="0 0 14 14" stroke="#0b1424" stroke-width=".6">
+          <path d="M3 6.8h8V12H3z" fill="#f3ead8" />
+          <path d="M1.7 7.1 7 2.3l5.3 4.8z" fill="#c4553d" stroke-linejoin="round" />
+        </svg>
+      }
+      @default {
+        <span
+          class="route-symbol"
+          [class.road-symbol]="sign === 'road'"
+          [class.highway-symbol]="sign === 'highway'"
+          [class.dashed]="sign === 'railCorridor'"
+          [class.dotted]="sign === 'tunnel'"
+          [style.--route-color]="routeColor(sign)"
+          [style.--route-casing]="highwayCasing(sign)"
+        ></span>
+      }
+    }
+  </span>
+  <span class="sign-label" [attr.title]="signTitle(sign)">{{ signLabel(sign) }}</span>
+</ng-template>

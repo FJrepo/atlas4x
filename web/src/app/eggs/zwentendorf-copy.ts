@@ -1,0 +1,38 @@
+export const zwentendorfCopy = {
+  de: {
+    switchOn: 'Einschalten',
+    sound: 'Ton',
+    power: 'Simulierte Leistung',
+    stamp: 'Abgeschaltet · 1978',
+    referendum: 'Volksabstimmung vom 5. November 1978:',
+    result: '50,47 % Nein',
+    votes: '(1.606.777 zu 1.576.709 Stimmen).',
+    electricity: 'Strom seit 1978: 0 kWh (gemessen).',
+    status: 'Status: schlafendes Weltwunder – Führungen möglich.',
+    voteDetails: '49,53 % Ja · 30.068 Stimmen Unterschied · 64,1 % Beteiligung.',
+    voteSource: 'Amtliches Endergebnis (BMI), Land Niederösterreich',
+    plantDetails:
+      'Fertig gebaut, nie in Betrieb. Siedewasserreaktor mit 692 MW geplanter Nettoleistung (723 MW Nennleistung).',
+    plantSource: 'Wikipedia · Kraftwerk',
+    capacitySource: 'Kernkraftwerk Zwentendorf · Technische Daten (PDF)',
+    toursSource: 'EVN · Führungen',
+  },
+  en: {
+    switchOn: 'Switch on',
+    sound: 'Sound',
+    power: 'Simulated output',
+    stamp: 'Tripped · 1978',
+    referendum: 'Referendum of 5 November 1978:',
+    result: '50.47% No',
+    votes: '(1,606,777 to 1,576,709 votes).',
+    electricity: 'Electricity generated since 1978: 0 kWh (measured).',
+    status: 'Status: dormant wonder — guided tours available.',
+    voteDetails: '49.53% Yes · 30,068-vote margin · 64.1% turnout.',
+    voteSource: 'Official final result (BMI), State of Lower Austria',
+    plantDetails:
+      'Completed and never operated. Boiling water reactor with 692 MW net design capacity (723 MW nameplate).',
+    plantSource: 'Wikipedia · Power plant',
+    capacitySource: 'Zwentendorf plant · Technical data (PDF)',
+    toursSource: 'EVN · Guided tours',
+  },
+};

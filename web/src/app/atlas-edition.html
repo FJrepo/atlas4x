@@ -1,0 +1,95 @@
+@let current = release();
+<div class="vintage-title">
+  <h2>{{ i18n.text('releaseDetails') }}</h2>
+  <button
+    type="button"
+    class="vintage-close"
+    [attr.aria-label]="i18n.text('closeReleaseDetails')"
+    (click)="closed.emit()"
+  >
+    ×
+  </button>
+</div>
+<div class="release-totals">
+  <dl class="release-tiles">
+    <dt>{{ i18n.text('releaseTileCount') }}</dt>
+    <dd>
+      {{ i18n.number(current.tiles.count) }}
+    </dd>
+  </dl>
+  @if (state.totals(); as published) {
+    @if (published.population !== null || published.gdp !== null) {
+      <div class="coverage-totals" [title]="coverageDescription()">
+        <span class="coverage-label">{{ coverageLabel() }}:</span>
+        <dl>
+          @if (published.population !== null) {
+            <div>
+              <dt class="visually-hidden">{{ i18n.text('population') }}</dt>
+              <dd>
+                {{ i18n.number(published.population) }} <span>{{ i18n.text('people') }}</span>
+                @if (published.populationPartial) {
+                  <span> ({{ i18n.text('partialTotal') }})</span>
+                }
+              </dd>
+            </div>
+          }
+          @if (headerGdp(); as gdp) {
+            <div>
+              <dt>{{ i18n.text('gdp') }}</dt>
+              <dd [title]="gdp.exact">
+                {{ gdp.display }}
+                @if (gdp.partial) {
+                  <span> ({{ i18n.text('partialTotal') }})</span>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+    }
+  }
+</div>
+@if (vintage(); as data) {
+  <h3>
+    {{ i18n.text('dataVintageLabel') }}
+    @if (data.from !== null) {
+      {{ data.from === data.to ? data.to : data.from + '–' + data.to }}
+    }
+  </h3>
+  @for (group of data.groups; track group.id) {
+    <details class="vintage-topic" name="atlas-vintage-topic">
+      <summary>
+        <span>{{ i18n.text(group.id) }}</span>
+        <span class="topic-period"> · {{ group.summary }}</span>
+      </summary>
+      <dl class="vintage-periods">
+        @for (row of group.rows; track row.id) {
+          <div>
+            <dt>{{ i18n.label(row.label) }}</dt>
+            <dd>{{ row.period }}</dd>
+          </div>
+        }
+      </dl>
+    </details>
+  }
+}
+<details class="technical-edition">
+  <summary>{{ i18n.text('releaseTechnicalDetails') }}</summary>
+  <dl class="current-edition">
+    <dt>{{ i18n.text('releaseIdentifier') }}</dt>
+    <dd>{{ current.manifest.releaseId }}</dd>
+  </dl>
+</details>
+@if (state.showEditionPicker && choices().length) {
+  <select
+    #picker
+    class="release-select"
+    [attr.aria-label]="i18n.text('changeEdition')"
+    (change)="state.switchRelease(picker.value)"
+  >
+    <option value="" selected disabled>{{ i18n.text('changeEdition') }}</option>
+    @for (choice of choices(); track choice.id) {
+      <option [value]="choice.id">{{ choice.label }}</option>
+    }
+  </select>
+}

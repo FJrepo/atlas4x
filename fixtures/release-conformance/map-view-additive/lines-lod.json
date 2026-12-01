@@ -1,0 +1,28 @@
+{
+  "levels": [
+    {
+      "id": "overview",
+      "minPxPerHex": 0,
+      "tolerance": 300,
+      "layers": {
+        "rivers": "lines-lod/overview/rivers.json"
+      }
+    },
+    {
+      "id": "regional",
+      "minPxPerHex": 24,
+      "tolerance": 100,
+      "layers": {
+        "rivers": "lines-lod/regional/rivers.json"
+      }
+    },
+    {
+      "id": "detail",
+      "minPxPerHex": 64,
+      "tolerance": 25,
+      "layers": {
+        "rivers": "lines/rivers.json"
+      }
+    }
+  ]
+}

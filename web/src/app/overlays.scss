@@ -1,0 +1,234 @@
+:where(app-root) {
+  & {
+    --edge: clamp(0.45rem, 1.2vw, 1rem);
+    --dock-height: 3rem;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    inline-size: 100dvw;
+    block-size: 100dvh;
+    overflow: clip;
+    background: var(--map-background);
+    isolation: isolate;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+
+  .atlas {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0.52rem var(--edge) var(--edge);
+    pointer-events: none;
+  }
+  .map-frame {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .map-canvas {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
+    }
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+  .workspace {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-block-size: 0;
+    &:not(.drawer-open) {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    &.explorer-open {
+      grid-template-rows: minmax(0, 1fr) min(33rem, 56dvh);
+    }
+
+    app-explorer-panel {
+      grid-column: 1 / -1;
+    }
+  }
+  .map-space {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .inspector {
+    inline-size: clamp(22.5rem, 27vw, 25rem);
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+  .inspector.riesenrad-drawer {
+    align-self: start;
+    max-block-size: 100%;
+    overflow: auto;
+  }
+  // Desktop: the tile and area inspectors are only as tall as their content (they grow as sections open and scroll once
+  // they reach the bottom), so the map stays visible below a short panel.
+  @media (min-width: 64rem) {
+    .inspector:has(app-tile-inspector) {
+      align-self: start;
+      max-block-size: 100%;
+    }
+    // The tile inspector scrolls inside its body: let the host shrink to the capped panel height.
+    .inspector:has(app-tile-inspector) {
+      display: flex;
+      flex-direction: column;
+    }
+    app-tile-inspector {
+      flex: 0 1 auto;
+      block-size: auto;
+      min-block-size: 0;
+    }
+  }
+
+  @media (min-width: 76rem) {
+    .atlas:has(> .bottom-bar) {
+      // Match the gap below the masthead so the dock does not crowd the panel or legend.
+      row-gap: 0.52rem;
+      padding-block-end: 0;
+
+      // Preserve full-window camera coordinates while clipping the map at the dock.
+      > .map-frame {
+        clip-path: inset(0 0 var(--dock-height) 0);
+      }
+    }
+  }
+
+  @media (max-width: 640px) {
+    .map-space {
+      margin-inline: calc(-1 * var(--edge));
+    }
+    .map-tools {
+      inset-inline-end: var(--edge);
+    }
+    .workspace {
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+
+      &.explorer-open {
+        grid-template-rows: minmax(0, 1fr) min(27rem, 51dvh);
+      }
+      &.explorer-open:has(.sheet-peek) {
+        grid-template-rows: minmax(0, 1fr) 2.75rem;
+      }
+      &.explorer-open:has(.sheet-full) {
+        grid-template-rows: minmax(0, 1fr) min(38rem, 65dvh);
+      }
+    }
+    .workspace.explorer-open .inspector {
+      display: none;
+    }
+    .inspector {
+      inline-size: 100%;
+      block-size: min(18rem, 36dvh);
+    }
+    .workspace.riesenrad-open {
+      grid-template-rows: minmax(0, 1fr) fit-content(min(48dvh, max(0px, calc(100% - 8.5rem))));
+
+      .inspector.riesenrad-drawer {
+        block-size: auto;
+        align-self: stretch;
+      }
+    }
+  }
+  @media (max-height: 32rem) {
+    .atlas:has(> .workspace.panel-only) {
+      grid-template-rows: minmax(0, 1fr);
+
+      &.has-edition-notice {
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      > .bottom-bar {
+        display: none;
+      }
+      > .map-frame {
+        // Keep the full-window camera dimensions while the panel has the foreground.
+        visibility: hidden;
+      }
+    }
+    .atlas > .workspace.workspace[data-short-panel] {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      gap: 0;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+      > :is(.inspector, app-explorer-panel) {
+        display: none;
+        inline-size: 100%;
+        block-size: auto;
+      }
+      &.panel-only > .map-space {
+        visibility: hidden;
+      }
+      &.panel-only[data-short-panel='region'] > .area-inspector,
+      &.panel-only[data-short-panel='inspector'] > .inspector,
+      &.panel-only[data-short-panel='explorer'] > app-explorer-panel {
+        display: block;
+      }
+      &.panel-only[data-short-panel='city'] > .city-drawer.inspector,
+      &.panel-only[data-short-panel='inspector'] > .inspector:has(.feature-inspect) {
+        display: flex;
+      }
+    }
+    .workspace.panel-only[data-short-panel='explorer'] app-explorer-panel {
+      // Share one toolbar row between the result count and the column sets.
+      .explorer:has(.explorer-table):not(:has(.with-scatter)) {
+        display: grid;
+        grid-template:
+          'head head' auto
+          'pinned pinned' auto
+          'results columns' auto
+          'grid grid' minmax(0, 1fr)
+          'legend legend' auto
+          / auto minmax(0, 1fr);
+
+        > header {
+          grid-area: head;
+        }
+        .pinned-place {
+          grid-area: pinned;
+        }
+        .results-bar {
+          grid-area: results;
+          max-inline-size: min(39vw, 20rem);
+        }
+        .grid {
+          grid-area: grid;
+        }
+        .table-legend {
+          grid-area: legend;
+        }
+      }
+    }
+  }
+}
+
+@media (width <= 640px) {
+  :where(app-root) .atlas {
+    padding-block-end: max(var(--edge), env(safe-area-inset-bottom));
+  }
+}

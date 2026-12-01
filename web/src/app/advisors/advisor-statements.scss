@@ -1,0 +1,490 @@
+// The advisor council: a large portrait per advisor with the statements as speech bubbles. The layout follows the
+// width of the component (container queries), so the Advisors dialog and the narrow City View column share it.
+:host {
+  display: block;
+  container: council / inline-size;
+  // The speech bubbles sit a step above the card in both themes.
+  --bubble: var(--surface);
+  --bubble-line: var(--line);
+  --card: var(--surface-head);
+  --portrait: 7rem;
+  // Secondary text (advisor title, chips, disclosure, sources): the muted tone a step towards the ink, so small text
+  // reads clearly (≥ 7:1 on the bubbles in both themes) without leaving the palette.
+  --muted-strong: color-mix(in srgb, var(--text-muted) 60%, var(--ink));
+  --tail: 0.95rem;
+}
+
+:host-context(html[data-theme='light']) {
+  --bubble-line: color-mix(in srgb, var(--line) 70%, var(--forest-border));
+}
+
+:host-context(html[data-theme='dark']) {
+  --bubble: var(--surface-hover);
+  --bubble-line: color-mix(in srgb, var(--forest-border) 75%, var(--text-muted));
+  --muted-strong: color-mix(in srgb, var(--text-muted) 45%, var(--ink));
+}
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin-block-end: 0.75rem;
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+}
+
+.scope-area {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.council,
+.column {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.brief {
+  display: grid;
+  grid-template-columns: var(--portrait) minmax(0, 1fr);
+  grid-template-areas:
+    'portrait who'
+    'bubbles bubbles';
+  align-items: center;
+  gap: 0.7rem 0.85rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.portrait {
+  grid-area: portrait;
+  align-self: start;
+  inline-size: var(--portrait);
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  // The portraits are painted on the night-atlas navy; the tile keeps that ground in both themes.
+  background: #0b1424;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 0.2rem 0.7rem #0000002e;
+}
+
+.portrait img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.avatar img {
+  transform: scale(var(--face-zoom, 1))
+    translate(calc(50% - var(--face-x, 50%)), calc(50% - var(--face-y, 50%)));
+}
+
+.who {
+  grid-area: who;
+  min-inline-size: 0;
+}
+
+// City View styles its headings globally (small caps); the advisor's role keeps the serif heading here.
+h3 {
+  display: block;
+  margin: 0 0 0.15rem;
+  color: var(--ink);
+  font: 600 1.2rem / 1.2 var(--font-heading);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.name .title {
+  color: var(--muted-strong);
+  font-size: 0.86rem;
+}
+
+.bubbles {
+  grid-area: bubbles;
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.bubble {
+  position: relative;
+  container: statement / inline-size;
+  padding: 0.55rem 0.65rem 0.5rem;
+  border: 1px solid var(--bubble-line);
+  border-radius: 0.75rem;
+  background: var(--bubble);
+}
+
+// The first bubble points at the portrait: upwards when stacked, to the left beside it.
+.bubble:first-child::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(-0.5 * var(--tail) - 0.05rem);
+  inset-inline-start: calc(0.5 * var(--portrait) - 0.5 * var(--tail));
+  inline-size: var(--tail);
+  block-size: var(--tail);
+  background: var(--bubble);
+  border-block-start: 1px solid var(--bubble-line);
+  border-inline-start: 1px solid var(--bubble-line);
+  transform: rotate(45deg);
+}
+
+.said {
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.said strong {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.35rem;
+  margin-block-start: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--chip);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rank-phone {
+  display: none;
+}
+
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 1.75rem;
+  padding: 0 0.45rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--bubble-line);
+  border-radius: 999px;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.voice .icon {
+  color: var(--muted-strong);
+  font-size: 0.62rem;
+}
+
+.voice .ai {
+  padding-inline-start: 0.3rem;
+  border-inline-start: 1px solid var(--bubble-line);
+  color: var(--muted-strong);
+  font-size: 0.76rem;
+}
+
+.voice:hover {
+  border-color: var(--muted-strong);
+}
+
+.voice.primary {
+  min-block-size: 2.5rem;
+  background: #edc761;
+  color: #211c12;
+  border-color: #826519;
+  font-weight: 700;
+
+  :is(.icon, .ai) {
+    color: inherit;
+  }
+}
+
+.voice.playing {
+  border-color: var(--accent);
+}
+
+.voice.playing .icon {
+  color: var(--accent);
+}
+
+.more-slot {
+  display: flex;
+  flex: 1 0 4.5rem;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+  min-block-size: 1.75rem;
+  min-inline-size: 1.5rem;
+  padding: 0 0.25rem;
+  color: var(--muted-strong);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.more:hover,
+.more[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.caret {
+  flex: none;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-0.1rem) rotate(45deg);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s;
+  }
+}
+
+.more[aria-expanded='true'] .caret {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+
+@container statement (max-width: 24rem) {
+  .meta {
+    column-gap: 0.2rem;
+  }
+
+  .voice {
+    gap: 0.25rem;
+    padding-inline: 0.3rem;
+  }
+
+  .more {
+    gap: 0.3rem;
+    padding-inline: 0.125rem;
+  }
+}
+
+@container statement (max-width: 20rem) {
+  .meta {
+    font-size: 0.8rem;
+  }
+
+  .chip {
+    padding-inline: 0.3rem;
+  }
+
+  .voice {
+    gap: 0.2rem;
+  }
+
+  .voice .ai {
+    padding-inline-start: 0.2rem;
+  }
+
+  .more-slot {
+    flex-basis: 4rem;
+  }
+
+  .more {
+    gap: 0.2rem;
+  }
+
+  .caret {
+    inline-size: 0.38rem;
+    block-size: 0.38rem;
+  }
+}
+
+@container statement (min-width: 16.5rem) and (max-width: 24rem) {
+  // Give a long rank room inside its chip while keeping the actions beside it.
+  .meta {
+    flex-wrap: nowrap;
+  }
+
+  .chip {
+    white-space: normal;
+  }
+}
+
+.voice:focus-visible,
+.more:focus-visible,
+.place-link:focus-visible,
+.details a:focus-visible,
+.further-sources summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.details {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--bubble-line);
+  font-size: 0.84rem;
+  color: var(--muted-strong);
+}
+
+.details[hidden] {
+  display: none;
+}
+
+.details .metric {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.place-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  margin-block-start: 0.3rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  padding-inline: 0;
+
+  @media (max-width: 40rem) {
+    min-block-size: 44px;
+  }
+}
+
+.details .metric::after {
+  content: ' ·';
+  font-weight: 400;
+  color: var(--muted-strong);
+}
+
+.details a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  text-underline-offset: 0.18em;
+}
+
+.primary a {
+  font-weight: 600;
+}
+
+.method {
+  padding-block-start: 0.15rem;
+}
+
+.method p {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.method ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.65rem;
+}
+
+.method a {
+  color: var(--muted-strong);
+}
+
+.further-sources summary {
+  width: fit-content;
+  padding-block: 0.25rem;
+  font-weight: 600;
+}
+
+.fiction {
+  margin-block: 0.35rem 0.7rem;
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+// Beside the portrait: the bubbles take the column next to it, the first one points left.
+@container council (min-width: 34rem) {
+  .brief {
+    --portrait: 9rem;
+    grid-template-areas:
+      'portrait who'
+      'portrait bubbles';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0.45rem 1rem;
+    padding: 0.9rem;
+  }
+
+  .bubble {
+    padding: 0.6rem 0.75rem 0.55rem;
+  }
+
+  .bubble:first-child::before {
+    inset-block-start: 0.9rem;
+    inset-inline-start: calc(-0.5 * var(--tail) - 0.05rem);
+    border-block-start: 0;
+    border-block-end: 1px solid var(--bubble-line);
+  }
+}
+
+// Wide dialogs: two balanced columns, split in advisor order (councilColumns); reading order runs down each column.
+@container council (min-width: 62rem) {
+  .council {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.9rem;
+  }
+
+  .column {
+    gap: 0.9rem;
+  }
+
+  .brief {
+    --portrait: clamp(8rem, 11.2cqi, 9.5rem);
+  }
+}
+
+@media (width <= 640px) {
+  .voice:not(.primary) {
+    background: var(--accent-strong);
+    color: var(--on-accent);
+    border-color: var(--accent-strong);
+    font-weight: 650;
+    .icon,
+    .ai {
+      color: inherit;
+    }
+  }
+}

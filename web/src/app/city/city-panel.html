@@ -1,0 +1,350 @@
+<header class="city-head">
+  @if (profile.populationValue() !== null) {
+    <div
+      class="city-badge"
+      [title]="i18n.text('cityRankPopulation') + ' · ' + profile.count('pop.total')"
+    >
+      <span class="badge-value" aria-hidden="true">{{ profile.badge() }}</span>
+      <span class="badge-unit" aria-hidden="true">{{ i18n.text('cityPopulationBadge') }}</span>
+      <span class="visually-hidden"
+        >{{ i18n.text('cityRankPopulation') }} {{ profile.count('pop.total') }}</span
+      >
+    </div>
+  }
+  <div class="city-title">
+    <p id="city-heading" class="view-name">{{ i18n.text('cityView') }}</p>
+    @if (profile.city(); as place) {
+      <h2>{{ place.name }}</h2>
+      <dl class="hierarchy">
+        @for (district of place.districts; track district.id) {
+          @if (
+            districtName(district.name) !== place.name &&
+            !repeatsCityStateDistrict(place, district.name)
+          ) {
+            <div class="district-chip">
+              <dt>{{ i18n.text('cityDistrict') }}</dt>
+              <dd>{{ districtName(district.name) }}</dd>
+            </div>
+          }
+        }
+        @for (state of place.states; track state.id) {
+          @if (state.name !== place.name) {
+            <div>
+              <dt class="visually-hidden">{{ i18n.text('cityState') }}</dt>
+              <dd class="state" [title]="i18n.text('cityState')">{{ state.name }}</dd>
+            </div>
+          }
+        }
+        @if (place.iso; as iso) {
+          <div>
+            <dt class="visually-hidden">{{ i18n.text('country') }}</dt>
+            <dd [title]="i18n.text('country')">{{ i18n.country(iso) }}</dd>
+          </div>
+        }
+        @if (place.status && place.status !== 'municipality') {
+          <div>
+            <dt class="visually-hidden">{{ i18n.text('municipalityStatus') }}</dt>
+            <dd>{{ i18n.municipalityStatus(place.status) }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </div>
+  @if (mapControls()) {
+    <button
+      #mapToggle
+      type="button"
+      class="city-map-toggle"
+      aria-controls="city-map-controls"
+      [attr.aria-label]="i18n.text('cityMapControls')"
+      [attr.aria-expanded]="mapControlsOpen()"
+      (click)="mapControlsOpen.set(!mapControlsOpen())"
+      (keydown.escape)="closeMapControls($event)"
+    >
+      <b class="options-label">{{ i18n.text('cityMapOptions') }}</b>
+      <svg
+        class="options-icon"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="M2 5h7m4 0h5M2 10h2m4 0h10M2 15h9m4 0h3" />
+        <circle cx="11" cy="5" r="2" />
+        <circle cx="6" cy="10" r="2" />
+        <circle cx="13" cy="15" r="2" />
+      </svg>
+      <span aria-hidden="true"></span>
+    </button>
+  }
+  <button
+    type="button"
+    class="close"
+    [attr.aria-label]="i18n.text('closeCity')"
+    (click)="closed.emit()"
+  >
+    ×
+  </button>
+</header>
+
+@if (mapControls(); as controls) {
+  <div
+    id="city-map-controls"
+    class="city-map-controls"
+    [hidden]="!mapControlsOpen()"
+    (keydown.escape)="closeMapControls($event)"
+  >
+    @if (mapControlsOpen()) {
+      <select appPhoneCityLens></select>
+      <ng-container [ngTemplateOutlet]="controls" />
+    }
+  </div>
+}
+
+@if (jungholz()) {
+  @defer (on idle) {
+    <app-strategy-road-note message="strategyJungholz" style="--road-note-margin: 0.45rem 0.8rem" />
+  }
+}
+
+<ng-template #creditsList let-ids>
+  <ul class="credits">
+    @for (id of ids; track id) {
+      <li>
+        <a [attr.href]="'#source-' + id" (click)="source.emit({ event: $event, id })">{{
+          profile.credits().get(id) ?? id
+        }}</a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #ranks let-metric>
+  @if (metric.national || metric.states.length) {
+    <ul class="ranks">
+      @if (metric.national; as rank) {
+        <li>
+          <span>{{ profile.nationalRankLabel() }}</span>
+          <strong>{{ i18n.number(rank.rank) }}&#8239;/&#8239;{{ i18n.number(rank.count) }}</strong>
+        </li>
+      }
+      @for (state of metric.states; track $index) {
+        @if (state.rank; as rank) {
+          <li>
+            <span>{{ i18n.text('cityStateRank').replace('{state}', state.name) }}</span>
+            <strong
+              >{{ i18n.number(rank.rank) }}&#8239;/&#8239;{{ i18n.number(rank.count) }}</strong
+            >
+          </li>
+        }
+      }
+    </ul>
+  }
+</ng-template>
+
+<ng-template #sourceLink let-columns let-label="label">
+  <button
+    type="button"
+    class="source-link"
+    [attr.aria-label]="i18n.text('citySourcesFor') + ' ' + label"
+    [title]="i18n.text('sources')"
+    (click)="showSources(columns)"
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.2" />
+      <path d="M8 7.2v4.2M8 4.6v.1" />
+    </svg>
+  </button>
+</ng-template>
+
+<ng-template #comparison let-entry>
+  @if (entry) {
+    <div class="compare-row" [attr.data-compare]="entry.id">
+      <div class="compare-head">
+        <span class="compare-label">{{ entry.label }}</span>
+        <strong>{{ entry.text }}</strong>
+        <ng-container
+          *ngTemplateOutlet="sourceLink; context: { $implicit: entry.columns, label: entry.label }"
+        />
+      </div>
+      @if (entry.value !== null && entry.national !== null) {
+        <p class="compare-national">
+          {{ entry.comparisonLabel }} {{ entry.nationalText }} · {{ entry.coverage }}
+          @if (entry.standout === 'high') {
+            <span class="flag up">▲ {{ comparisons.ratioText(entry) }}</span>
+          } @else if (entry.standout === 'low') {
+            <span class="flag down">▼ {{ comparisons.ratioText(entry) }}</span>
+          }
+        </p>
+      }
+    </div>
+  }
+</ng-template>
+
+@if (profile.loading()) {
+  <p class="feedback" role="status">{{ i18n.text('loading') }}</p>
+} @else if (profile.error()) {
+  <p class="feedback" role="alert">{{ errorText(profile.error()) }}</p>
+  <button class="action" type="button" (click)="profile.load()">{{ i18n.text('retry') }}</button>
+} @else if (profile.city(); as place) {
+  <div class="tabs" role="tablist" [attr.aria-label]="i18n.text('cityTabs')">
+    @for (item of tabs(); track item) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'city-tab-' + item"
+        [attr.aria-selected]="tab() === item"
+        [attr.aria-controls]="tab() === item ? 'city-panel-' + item : null"
+        [attr.tabindex]="tab() === item ? 0 : -1"
+        (click)="activeTab.set(item)"
+        (keydown)="tabKey($event)"
+      >
+        {{ tabLabel(item) }}
+      </button>
+    }
+  </div>
+  <div
+    #cityBody
+    class="city-body"
+    tabindex="0"
+    role="tabpanel"
+    [id]="'city-panel-' + tab()"
+    [attr.aria-labelledby]="'city-tab-' + tab()"
+  >
+    @if (profile.isTabLoading(tab())) {
+      <p class="visually-hidden" role="status">{{ i18n.text('loading') }}</p>
+    } @else if (profile.tabError(tab()); as error) {
+      <p class="feedback" role="alert">{{ errorText(error) }}</p>
+      <button class="action" type="button" (click)="profile.loadTab(tab())">
+        {{ i18n.text('retry') }}
+      </button>
+    }
+    @let tabHasError = !!profile.tabError(tab());
+    @let unavailable = tabHasError ? null : profile.topicUnavailable(tab());
+    @if (
+      !profile.isTabLoading(tab()) && unavailable && profile.structureFor(tab()).every(unreported)
+    ) {
+      <p class="feedback">{{ unavailable }}</p>
+    } @else if (tab() === 'overview' || tab() === 'people' || tab() === 'work') {
+      <app-city-demographics
+        [tab]="tab()"
+        [profile]="profile"
+        [comparisons]="comparisons"
+        [sourceLink]="sourceLink"
+        [ranks]="ranks"
+        [creditsList]="creditsList"
+        [comparison]="comparison"
+        (showOnMap)="showOnMap.emit()"
+        (inspect)="inspect.emit()"
+      />
+    } @else if (tab() === 'environment' || tab() === 'heritage') {
+      <app-city-landscape
+        [tab]="tab()"
+        [profile]="profile"
+        [comparisons]="comparisons"
+        [sourceLink]="sourceLink"
+        [comparison]="comparison"
+        [creditsList]="creditsList"
+        [selectedTile]="selectedTile()"
+        (focusTile)="focusTile.emit($event)"
+      />
+    } @else {
+      @switch (tab()) {
+        @case ('advisors') {
+          <app-advisor-statements
+            [briefs]="profile.advisorBriefs()"
+            [credits]="release().credits"
+            [showScope]="false"
+          />
+        }
+        @case ('sources') {
+          @for (group of profile.sourceGroups(); track group.publisher) {
+            <section class="city-source-group">
+              <div class="source-publisher">
+                <h3>{{ group.publisher }}</h3>
+                @if (group.originalTitles) {
+                  <span class="source-wording">{{ i18n.text('cityOriginalTitle') }}</span>
+                }
+              </div>
+              <ul>
+                @for (dataset of group.datasets; track dataset.credit.source) {
+                  <li [attr.data-source]="dataset.credit.source" tabindex="-1">
+                    <a
+                      [attr.href]="'#source-' + dataset.credit.source"
+                      (click)="source.emit({ event: $event, id: dataset.credit.source })"
+                      >{{ dataset.credit.name }}</a
+                    >
+                    <p class="source-licence">{{ dataset.credit.licence }}</p>
+                    @if (dataset.periods.length) {
+                      <details class="source-periods">
+                        <summary>{{ i18n.text('citySourceReferencePeriods') }}</summary>
+                        <dl>
+                          @for (entry of dataset.periods; track entry.period) {
+                            <div>
+                              <dt>{{ entry.period }}</dt>
+                              <dd>{{ entry.indicators.join(' · ') }}</dd>
+                            </div>
+                          }
+                        </dl>
+                      </details>
+                    } @else {
+                      <p>{{ i18n.text('citySourcePeriodUnavailable') }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          } @empty {
+            <p>{{ i18n.text('inspectorNoData') }}</p>
+          }
+          <details class="observations">
+            <summary>{{ i18n.text('cityMetrics') }}</summary>
+            <p class="rank-note">{{ i18n.text('cityRankNote') }}</p>
+            @for (metric of profile.metrics(); track metric.column.id) {
+              <article [attr.data-metric]="metric.column.id" tabindex="-1">
+                <div class="metric-line">
+                  <h4>{{ i18n.label(metric.column.label) }}</h4>
+                  <p>
+                    @if (metric.value === null) {
+                      {{ profile.statusText(metric.status) }}
+                    } @else if (typeof metric.value === 'number') {
+                      {{ profile.display(metric.column, metric.value) }}
+                      @if (metric.column.unit !== 'share') {
+                        <small>{{ i18n.unit(metric.column.unit) }}</small>
+                      }
+                    } @else {
+                      {{
+                        metric.column.id === 'terrain.dominant'
+                          ? profile.category(metric.value)
+                          : metric.value
+                      }}
+                    }
+                  </p>
+                </div>
+                <p class="note observation-method">
+                  {{ i18n.text('legendMethod') }} · {{ i18n.method(metric.column.method) }}
+                  @if (metric.column.referencePeriod; as period) {
+                    · <time [attr.datetime]="period">{{ period }}</time>
+                  }
+                </p>
+                @if (metric.column.methodText; as method) {
+                  <p class="note observation-method">{{ i18n.label(method) }}</p>
+                }
+                @if (metric.column.coverageByCountry?.['AT']; as austria) {
+                  <p class="note observation-method">
+                    {{ i18n.country('AT') }} · {{ coverage(austria) }}
+                  </p>
+                }
+                <ng-container *ngTemplateOutlet="ranks; context: { $implicit: metric }" />
+              </article>
+            }
+            <p class="note">{{ i18n.text('cityDerivedNote') }}</p>
+          </details>
+        }
+      }
+    }
+  </div>
+} @else {
+  <p class="feedback" role="status">{{ i18n.text('cityUnavailable') }}</p>
+}

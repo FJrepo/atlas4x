@@ -1,0 +1,5 @@
+schemaVersion: 1
+world: at
+# Provenance update with the same landmark positions and measurements.
+includes: [at-2026.8.yaml]
+canaries: []

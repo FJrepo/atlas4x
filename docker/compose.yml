@@ -1,0 +1,77 @@
+# Atlas4X local dev stack.
+#
+# One stack for all git worktrees: the project name is fixed, so `make up` in any worktree reuses the same
+# PostGIS container and volume. Each worktree gets its own database inside it (scripts/worktree-env.sh).
+#
+# Only `postgis` runs in the background. The other services are pinned tool images (profile "tools"); the
+# wrappers in scripts/ run them with `docker run --rm` and read the image tags from this file, so a version
+# bump happens here and nowhere else.
+#
+# Credentials come from ../.env (created by `make setup`, never committed).
+# Image tags checked 2026-11-26 (see README "Pinned tool versions"). Every image is pinned to its registry digest
+# (name:tag@sha256:<OCI index digest>, verified with `docker buildx imagetools inspect name:tag` on 2026-11-26), so a
+# moved tag cannot change a build; `atlas reconcile` records the postgis/gdal/osmium references in manifest.toolchain.
+# Bump the tag and the digest together.
+name: atlas4x
+
+services:
+  postgis:
+    # PostgreSQL 19.0 + PostGIS 3.7.0. Most specific stable tag published (there is no 19.0-3.7.0 tag).
+    # Fallback if 19 misbehaves: postgis/postgis:18-3.7 (needs a fresh volume).
+    image: postgis/postgis:19-3.7@sha256:fb3b0686833282d392a6af200c6c5234ed2d671ef372fa245106ec39b5c95945
+    env_file:
+      - path: ../.env
+        required: false
+    ports:
+      - "127.0.0.1:47321:5432"
+    volumes:
+      # PostgreSQL 18+ images keep PGDATA in a versioned subdirectory of /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    shm_size: 1g
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - work_mem=256MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - max_wal_size=4GB
+    healthcheck:
+      # TCP (not the socket): during first init the entrypoint runs a socket-only temporary server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  # GDAL 3.13.3 (latest stable; ubuntu-small-latest is a 3.14 dev build). Wrapper: scripts/gdal.sh.
+  # ubuntu-small has PostgreSQL, GPKG, GeoTIFF, OSM and Shapefile drivers. Switch to ubuntu-full-3.13.3 only
+  # if a driver such as Parquet/Arrow is needed.
+  gdal:
+    image: ghcr.io/osgeo/gdal:ubuntu-small-3.13.3@sha256:64250faf833c06d4b21afce4c27190039ba7ab58d70f0eebc87cf77d929c0b40
+    profiles: ["tools"]
+
+  # osmium-tool 1.19.0 (libosmium 2.23.1), rebuilt by the maintainer on 2026-11-11. Wrapper: scripts/osmium.sh.
+  osmium:
+    image: iboates/osmium:1.19.0@sha256:ce46c6bc52b42899ae53a46b1a9e05c0f5fce964bf4974ed5c07a90f4d2b7679
+    profiles: ["tools"]
+
+  # Secret scanning for scripts/check-repo.sh and the pre-commit hook.
+  gitleaks:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    profiles: ["tools"]
+
+  # Shell linting for scripts/shellcheck.sh.
+  shellcheck:
+    image: koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
+    profiles: ["tools"]
+
+volumes:
+  pgdata:
+
+networks:
+  default:
+    name: atlas4x

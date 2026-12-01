@@ -1,0 +1,202 @@
+:host {
+  display: grid;
+  gap: 0.4rem;
+}
+
+h3 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sign-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--legend-sign-columns, 2), minmax(0, 1fr));
+  gap: 0.28rem var(--legend-sign-column-gap, 0.8rem);
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: inherit;
+  list-style: none;
+
+  > li {
+    min-inline-size: 0;
+    gap: var(--legend-sign-item-gap, 0.42rem);
+  }
+
+  > li:has(.state-legend[open]) {
+    grid-column: 1 / -1;
+  }
+}
+
+.sign-label {
+  overflow-wrap: anywhere;
+}
+
+.sign-slot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--legend-sign-icon-width, 1.5rem);
+
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}
+
+.sign-slot :is(.river-symbol, .border-symbol) {
+  inline-size: 1.2rem;
+}
+
+.sign-slot .place-dot-symbol {
+  margin: 0;
+}
+
+.sign-slot .sign-chip {
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 0.95rem;
+  border: 1px solid #5e7ba3;
+  border-radius: 0.28rem;
+  background: #0b1424;
+  color: white;
+
+  svg {
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
+  }
+}
+
+.sign-slot .route-symbol {
+  --route-mark: linear-gradient(var(--route-color), var(--route-color));
+  display: block;
+  inline-size: 1.2rem;
+  block-size: 0.8rem;
+  border: 1px solid var(--swatch-border);
+  border-radius: 0.17rem;
+  background:
+    var(--route-mark) center / 100% 2px no-repeat,
+    #a7d17c;
+
+  &.road-symbol {
+    background-color: #276c36;
+  }
+
+  &.highway-symbol {
+    background:
+      var(--route-mark) center / 100% 2px no-repeat,
+      linear-gradient(var(--route-casing), var(--route-casing)) center / 100% 4px no-repeat,
+      #276c36;
+  }
+
+  &.dashed {
+    --route-mark: repeating-linear-gradient(90deg, var(--route-color) 0 4px, transparent 4px 6px);
+  }
+
+  &.dotted {
+    --route-mark: repeating-linear-gradient(90deg, var(--route-color) 0 2px, transparent 2px 4px);
+  }
+}
+
+.sign-slot .unesco-symbol {
+  inline-size: 0.62rem;
+  block-size: 0.62rem;
+  border-color: #532a13;
+  border-radius: 0.08rem;
+  background: #ffe6a0;
+  transform: rotate(45deg);
+}
+
+.sign-slot .lake-symbol {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background: #216483;
+}
+
+.sign-slot .water-symbol {
+  inline-size: 1.1rem;
+  block-size: 0.65rem;
+  border-radius: 45% 55% 35% 55%;
+}
+
+.state-legend {
+  min-inline-size: 0;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+
+    &::after {
+      content: '▸';
+    }
+  }
+
+  &[open] summary::after {
+    content: '▾';
+  }
+}
+
+.state-legend .state-strip {
+  display: flex;
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 0.5rem;
+  margin-inline: 0.15rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+
+  i {
+    flex: 1;
+  }
+}
+
+.legend-zoom-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+
+  svg {
+    flex: none;
+    inline-size: 0.85rem;
+    block-size: 0.85rem;
+    margin-inline: 0.325rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+}
+
+details summary {
+  min-block-size: 24px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.legend-notes {
+  border-block-start: 1px solid var(--line);
+  color: var(--text-muted);
+}
+
+.legend-note {
+  margin: 0.35rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 640px) {
+  .sign-label {
+    overflow-wrap: normal;
+  }
+}

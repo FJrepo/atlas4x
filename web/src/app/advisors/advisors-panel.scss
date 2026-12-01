@@ -1,0 +1,178 @@
+dialog {
+  --muted-strong: color-mix(in srgb, var(--text-muted) 45%, var(--ink));
+  inline-size: min(66rem, calc(100dvw - 3rem));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 3rem);
+}
+
+// The shared backdrop dims the atlas; a light blur keeps map, labels and the inspector from competing with the cards.
+dialog::backdrop {
+  backdrop-filter: blur(3px);
+}
+
+header {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.6rem 1.75rem;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+
+.close {
+  inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  border-color: var(--forest-border);
+  color: var(--ink);
+  font-size: 1.5rem;
+}
+
+// Each layout shows the control in its reading order.
+.close.phone-close {
+  display: none;
+}
+
+.close:hover {
+  background: var(--surface-hover);
+}
+
+// The area is the council's one real control: next to the title, larger, and clearly a choice.
+.intro {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+}
+
+.intro label {
+  color: var(--muted-strong);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+select {
+  inline-size: 15rem;
+  min-block-size: 2.5rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--forest-border);
+  border-radius: 0.45rem;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.reading-help {
+  border-block-end: 1px solid var(--line);
+  color: var(--muted-strong);
+  font-size: 0.9rem;
+}
+.reading-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+.reading-help summary strong {
+  color: var(--accent);
+}
+.reading-help summary strong::after {
+  content: ' +';
+}
+.reading-help[open] summary strong::after {
+  content: ' −';
+}
+.reading-note {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem 0.8rem;
+}
+.yield-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  --yield-icon-size: 1.3rem;
+}
+.yield-legend li {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+.reading-note button {
+  color: var(--accent);
+  text-align: start;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.advisor-content {
+  padding: 0 1.4rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fiction {
+  padding: 0.5rem 1.4rem;
+  color: var(--muted-strong);
+  border-block-start: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.reading-help summary:focus-visible,
+.reading-note button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+@media (max-width: 40rem) {
+  dialog {
+    inline-size: calc(100dvw - 1rem);
+    max-block-size: calc(100dvh - 1rem);
+  }
+  header {
+    padding: 0.55rem 0.8rem;
+    row-gap: 0.35rem;
+  }
+  .close:not(.phone-close) {
+    display: none;
+  }
+  .close.phone-close {
+    display: block;
+    margin-inline-start: auto;
+  }
+  .intro {
+    flex-basis: 100%;
+  }
+  select {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+  }
+  .advisor-content {
+    padding-inline: 0.65rem;
+  }
+  .reading-help summary,
+  .reading-note button {
+    min-block-size: 44px;
+  }
+  .reading-help summary {
+    padding-inline: 0.2rem;
+    font-size: 0.8rem;
+  }
+  .fiction {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.72rem;
+  }
+}

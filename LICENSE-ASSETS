@@ -1,0 +1,24 @@
+Atlas4X asset and content licences
+
+Copyright (c) 2026 The Atlas4X contributors for original artwork and prose.
+
+CC BY 4.0 applies to the original art in web/src/assets/terrain-art/,
+web/src/assets/iso-art/, web/src/assets/landmarks/, web/src/assets/wonders/, and docs/brand/ and its
+exports in web/public/, as well as the original wonder descriptions in
+curation/wonders.yaml, advisor prose and UI text. Credit "Atlas4X contributors", link to
+https://creativecommons.org/licenses/by/4.0/ and indicate any changes.
+See LICENSES/CC-BY-4.0.txt and THIRD-PARTY-NOTICES.md.
+
+The AI-generated portraits in web/src/assets/advisors/*.webp are dedicated
+under CC0 1.0 where rights exist. AI-generated output may lack copyright
+protection. See LICENSES/CC0-1.0.txt.
+
+Advisor voice recordings are AI-generated using Google Gemini TTS through OpenRouter.
+The contributors dedicate the recordings under CC0 1.0 where rights exist.
+Provider terms apply (https://ai.google.dev/gemini-api/terms and https://openrouter.ai/terms).
+The spoken script text is licensed under CC BY 4.0 as above.
+
+The code and hand-authored synthetic fixtures are MIT (see LICENSE).
+Published data releases are distributed separately. The derivative atlas
+database is offered under ODbL 1.0 with the source terms and attributions
+listed in each release's credits.json.

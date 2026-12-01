@@ -1,0 +1,193 @@
+# Nationwide canaries for the default ruleset (rules-0.2.0). Rebuild verification also checks conservation per source zone.
+schemaVersion: 1
+world: at
+canaries:
+  - id: population-conservation
+    type: populationTotal
+    metric: pop.total
+    description: Conservation from the municipal observations, including Vienna once as 90001.
+  - id: gdp-conservation
+    type: populationTotal
+    metric: gdp.total
+    description: Conservation from the 35 Austrian NUTS-3 observations for 2023.
+  - id: vienna-population
+    type: range
+    metric: pop.total
+    at: {place: Wien, pick: populous}
+    min: 100000
+    max: 500000
+  # Summit coordinates from the pinned Wikidata mountain snapshot (Q3388, Q679277), projected to EPSG:3035.
+  # The 30 m Copernicus surface model smooths sharp summits. Check measured tile values and the high Alpine area.
+  - id: grossglockner-elevation
+    type: range
+    metric: elev.max
+    at: {xy: [4525717, 2666051]}
+    min: 3600
+  - id: wildspitze-elevation
+    type: range
+    metric: elev.max
+    at: {xy: [4387156, 2641698]}
+    min: 3650
+  - id: highest-at-near-summits
+    type: maxNear
+    metric: elev.max
+    country: AT
+    places:
+      - {xy: [4525717, 2666051]}
+      - {xy: [4387156, 2641698]}
+    withinKm: 15
+  - id: neusiedler-see-north
+    type: range
+    metric: water.share
+    at: {xy: [4825694, 2775459]}
+    min: 0.6
+  - id: neusiedler-see-south
+    type: range
+    metric: water.share
+    at: {xy: [4825968, 2763090]}
+    min: 0.6
+  - id: bodensee-water
+    type: category
+    at: {xy: [4281840, 2716402]}
+    in: [water]
+  - id: bregenz-shore-land
+    type: category
+    at: {place: Bregenz, pick: populous}
+    notIn: [mountains, glacier, water]
+  - id: bregenz-bay-water
+    type: category
+    at: {xy: [4296883, 2711873]}
+    in: [water]
+  - id: bodensee-impassable
+    type: category
+    metric: terrain.passable
+    at: {xy: [4281840, 2716402]}
+    in: ["no"]
+  - id: bodensee-unassigned-water
+    type: state
+    at: {xy: [4292500, 2714990]}
+    metric: pop.total
+    value: "null"
+    status: outside
+    shares: {undetermined: 0.5}
+    in: [water]
+
+  # --- Terrain, rules-0.2.0. Coordinates EPSG:3035 from WGS84 via PostGIS ST_Transform, summits from
+  # --- the staged Wikidata mountains where present. Towns use `pick: populous` (the town, not the unit's centroid).
+  # Inn valley: a continuous valley/plains floor from Landeck to Kufstein.
+  - {id: inn-landeck-floor, type: category, at: {place: Landeck, pick: populous}, in: [valley, plains]}
+  - {id: inn-imst-floor, type: category, at: {place: Imst, pick: populous}, in: [valley, plains]}
+  - {id: inn-telfs-floor, type: category, at: {place: Telfs, pick: populous}, in: [valley, plains]}
+  - {id: inn-innsbruck-floor, type: category, at: {place: Innsbruck, pick: populous}, in: [valley, plains]}
+  - {id: inn-hall-floor, type: category, at: {place: Hall in Tirol, pick: populous}, in: [valley, plains]}
+  - {id: inn-schwaz-floor, type: category, at: {place: Schwaz, pick: populous}, in: [valley, plains]}
+  - {id: inn-woergl-floor, type: category, at: {place: Wörgl, pick: populous}, in: [valley, plains]}
+  - {id: inn-kufstein-floor, type: category, at: {place: Kufstein, pick: populous}, in: [valley, plains]}
+  - id: inn-valley-by-terrain
+    description: Each Inn valley leg follows passable terrain through the named towns.
+    type: route
+    withinKm: 5
+    max: 2 # extra hex steps beyond the direct grid distance, per leg
+    places:
+      - {place: Landeck, pick: populous}
+      - {place: Imst, pick: populous}
+      - {place: Telfs, pick: populous}
+      - {place: Innsbruck, pick: populous}
+      - {place: Schwaz, pick: populous}
+      - {place: Wörgl, pick: populous}
+      - {place: Kufstein, pick: populous}
+  # Wipptal and the Brenner: the valley towns are land, the pass tile is mountains crossed by the A13 and the
+  # Brenner railway (canonical edges (581_613, NW) from Steinach's side and (580_613, E) towards Italy).
+  - {id: wipptal-steinach-land, type: category, at: {place: Steinach am Brenner, pick: populous}, notIn: [mountains, glacier, water]}
+  - {id: wipptal-matrei-land, type: category, at: {place: Matrei am Brenner, pick: populous}, notIn: [mountains, glacier, water]}
+  - id: brenner-corridor-north
+    description: A13 motorway and Brenner railway from the Wipptal (580_614) onto the Brenner pass tile (581_613).
+    type: edge
+    places: [{tile: 580_614}, {tile: 581_613}]
+    in: [road+rail]
+  - id: brenner-corridor-south
+    description: A13/A22 and the Brenner railway from the pass tile (581_613) towards Sterzing (580_613).
+    type: edge
+    places: [{tile: 581_613}, {tile: 580_613}]
+    in: [road+rail]
+  # Arlberg: road and rail tunnels / pass road across the mountain pass tile 559_616 (as in the fixture).
+  - {id: arlberg-corridor-west-at, type: edge, places: [{tile: 558_616}, {tile: 559_616}], in: [road+rail]}
+  - {id: arlberg-corridor-east-at, type: edge, places: [{tile: 559_616}, {tile: 560_616}], in: [road+rail]}
+  # Tauern crossings: impassable mountain tiles crossed only by corridors (tunnels included).
+  - id: tauern-railway-tunnel
+    description: The Tauern railway tunnel (Böckstein–Mallnitz) between 604_616 and 605_615.
+    type: edge
+    places: [{tile: 604_616}, {tile: 605_615}]
+    in: [rail, road+rail]
+  - id: tauern-motorway-tunnel
+    description: The A10 Tauern motorway (Tauern road tunnel, Flachau–Zederhaus) between 606_620 and 607_619.
+    type: edge
+    places: [{tile: 606_620}, {tile: 607_619}]
+    in: [road, road+rail]
+  - id: felbertauern-road-tunnel
+    description: The Felbertauern road (B108, Felbertauern tunnel, Mittersill–Matrei in Osttirol), 594_617–594_618.
+    type: edge
+    places: [{tile: 594_617}, {tile: 594_618}]
+    in: [road, road+rail]
+  # Major valleys and basins: floors are valley/plains (grassland where the floor is broad but has no relief).
+  - {id: salzach-bischofshofen-valley, type: category, at: {place: Bischofshofen, pick: populous}, in: [valley, plains]}
+  - {id: salzach-zell-am-see-valley, type: category, at: {place: Zell am See, pick: populous}, in: [valley, plains]}
+  - {id: enns-admont-valley, type: category, at: {place: Admont, pick: populous}, in: [valley, plains]}
+  - {id: mur-leoben-valley, type: category, at: {place: Leoben, pick: populous}, in: [valley, plains]}
+  - {id: mur-bruck-valley, type: category, at: {place: Bruck an der Mur, pick: populous}, in: [valley, plains]}
+  - {id: drau-lienz-valley, type: category, at: {place: Lienz, pick: populous}, in: [valley, plains]}
+  - {id: drau-spittal-valley, type: category, at: {place: Spittal an der Drau, pick: populous}, in: [valley, plains]}
+  - {id: gail-hermagor-valley, type: category, at: {place: Hermagor-Pressegger See, pick: populous}, in: [valley, plains]}
+  - {id: klagenfurt-basin-plains, type: category, at: {place: Klagenfurt am Wörthersee, pick: populous}, in: [plains, grassland, valley]}
+  - {id: graz-basin-plains, type: category, at: {place: Graz, pick: populous}, in: [plains, grassland, valley]}
+  - {id: wachau-spitz-valley, type: category, at: {place: Spitz, pick: populous}, in: [valley]}
+  - {id: wachau-duernstein-valley, type: category, at: {place: Dürnstein, pick: populous}, in: [valley]}
+  - {id: vienna-plains, type: category, at: {place: Wien, pick: populous}, in: [plains]}
+  - {id: marchfeld-plains, type: category, at: {place: Gänserndorf, pick: populous}, in: [plains]}
+  - {id: seewinkel-illmitz-plains, type: category, at: {place: Illmitz, pick: populous}, in: [plains]}
+  - id: neusiedler-see-water
+    type: category
+    at: {xy: [4826609, 2769402]}   # 47.83 N, 16.76 E (tile 645_640)
+    in: [water]
+  # Limestone Alps (and the Karwendel, Kaisergebirge, Karawanken): steep or high massifs are mountains.
+  - {id: karwendel-mountains, type: category, at: {xy: [4429558, 2700807]}, in: [mountains]}         # Birkkarspitze
+  - {id: kaisergebirge-mountains, type: category, at: {xy: [4494536, 2719523]}, in: [mountains]}     # Ellmauer Halt
+  - {id: hochkoenig-mountains, type: category, at: {xy: [4552226, 2705583]}, in: [mountains]}        # Hochkönig
+  - {id: dachstein-mountains, type: category, at: {xy: [4592863, 2713461]}, in: [mountains]}         # Dachstein
+  - {id: totes-gebirge-mountains, type: category, at: {xy: [4625895, 2742080]}, in: [mountains]}     # Großer Priel
+  - {id: gesaeuse-mountains, type: category, at: {xy: [4669238, 2727346]}, in: [mountains]}          # Hochtor, 47.5617 N 14.6278 E
+  - {id: hochschwab-mountains, type: category, at: {xy: [4707479, 2736157]}, in: [mountains]}        # Hochschwab, 47.6181 N 15.1425 E
+  - {id: rax-mountains, type: category, at: {xy: [4752987, 2750096]}, in: [mountains]}               # Rax plateau, 47.713 N 15.760 E
+  - {id: schneeberg-mountains, type: category, at: {xy: [4756060, 2756380]}, in: [mountains]}        # Klosterwappen, 47.7672 N 15.8072 E
+  - {id: karawanken-mountains, type: category, at: {xy: [4641775, 2600536]}, in: [mountains]}       # Hochstuhl, 46.437 N 14.172 E
+  # Glaciers: the large glacier areas show glacier tiles.
+  - {id: oetztal-glaciers, type: countNear, in: [glacier], point: [4387156, 2641698], withinKm: 8, min: 3}   # Wildspitze
+  - {id: stubai-glaciers, type: countNear, in: [glacier], point: [4408870, 2650787], withinKm: 8, min: 1}    # Zuckerhütl
+  - {id: zillertal-glaciers, type: countNear, in: [glacier], point: [4447137, 2661358], withinKm: 10, min: 1} # Olperer
+  - {id: venediger-glaciers, type: countNear, in: [glacier], point: [4499206, 2668969], withinKm: 8, min: 3} # Großvenediger
+  # Connectivity across Austria (corridors included).
+  - id: austria-connected
+    description: The state capitals and Lienz are in one passable component (with corridors).
+    type: connected
+    places:
+      - {place: Bregenz, pick: populous}
+      - {place: Innsbruck, pick: populous}
+      - {place: Salzburg, pick: populous}
+      - {place: Linz, pick: populous}
+      - {place: Wien, pick: populous}
+      - {place: Graz, pick: populous}
+      - {place: Klagenfurt am Wörthersee, pick: populous}
+      - {place: Lienz, pick: populous}
+
+  # B2: the paired ranges guarantee the Hohe Tauern tile is colder and the Vienna basin drier.
+  - {id: national-park-shares, type: range, metric: protected.nationalpark, min: 0, max: 1}
+  - {id: grossglockner-national-park, type: range, metric: protected.nationalpark, at: {xy: [4525717, 2666051]}, min: 0.90}
+  - {id: vienna-centre-outside-parks, type: state, metric: protected.nationalpark, at: {place: Wien, pick: populous}, value: zero, status: none}
+  - {id: temperature-bounds, type: range, metric: climate.temperature, min: -12, max: 15}
+  - {id: precipitation-bounds, type: range, metric: climate.precipitation, min: 350, max: 4000}
+  - {id: sunshine-bounds, type: range, metric: climate.sunshine, min: 800, max: 2700}
+  - {id: hohe-tauern-temperature, type: range, metric: climate.temperature, at: {xy: [4525717, 2666051]}, max: 1}
+  - {id: vienna-temperature, type: range, metric: climate.temperature, at: {place: Wien, pick: populous}, min: 9}
+  - {id: vienna-precipitation, type: range, metric: climate.precipitation, at: {place: Wien, pick: populous}, max: 850}
+  - {id: bregenzerwald-precipitation, type: range, metric: climate.precipitation, at: {place: Bezau, pick: populous}, min: 1400}
+  - {id: climate-outside-austria, type: state, metric: climate.temperature, at: {xy: [4275000, 2586000]}, value: "null", status: outside}

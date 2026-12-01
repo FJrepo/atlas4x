@@ -1,0 +1,13 @@
+# gitleaks configuration for scripts/check-repo.sh (passed via GITLEAKS_CONFIG_TOML).
+# Default rules plus project-specific ones.
+title = "Atlas4X gitleaks config"
+
+[extend]
+useDefault = true
+
+# OpenRouter keys used by the advisor tools.
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key"
+regex = '''sk-or-v1-[A-Za-z0-9]{20,}'''
+keywords = ["sk-or-v1-"]

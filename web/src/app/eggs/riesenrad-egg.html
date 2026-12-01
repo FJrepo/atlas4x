@@ -1,0 +1,75 @@
+<section
+  #slip
+  class="slip"
+  tabindex="-1"
+  aria-labelledby="riesenrad-result-title"
+  aria-describedby="riesenrad-result-summary"
+  (keydown.escape)="close($event)"
+>
+  <header>
+    <h2 id="riesenrad-result-title">{{ copy().title }}</h2>
+    <button type="button" class="close" [attr.aria-label]="copy().close" (click)="close($event)">
+      <span aria-hidden="true">×</span>
+    </button>
+  </header>
+  @if (result(); as view) {
+    <p id="riesenrad-result-summary" class="distance">
+      {{ headline(view.farthest) }}
+    </p>
+    <div class="sight-lists">
+      @if (view.highPoints.length) {
+        <div class="high-points">
+          <h3 id="riesenrad-high-points">{{ copy().highPoints }}</h3>
+          <ul aria-labelledby="riesenrad-high-points">
+            @for (tile of view.highPoints; track tile.tile; let i = $index) {
+              <li>
+                <span
+                  ><b class="mark peak" aria-hidden="true">{{ i + 1 }}</b>
+                  {{ highPoint(tile) }}</span
+                >
+                <span
+                  >≈ {{ i18n.number(tile.height, { maximumFractionDigits: 0 }) }} m ·
+                  {{ km(tile.distance) }} km</span
+                >
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      @if (view.places.length) {
+        <div>
+          <h3 id="riesenrad-places">{{ copy().places }}</h3>
+          <ul aria-labelledby="riesenrad-places">
+            @for (place of view.places; track $index; let i = $index) {
+              <li>
+                <span
+                  ><b class="mark" aria-hidden="true">{{ i + 1 }}</b>
+                  {{ i18n.label(place.name) }}</span
+                >
+                <span>{{ km(place.distance) }} km</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    @if (view.places.length) {
+      <p>
+        {{
+          copy()
+            .municipalities.replace('{shown}', i18n.number(view.places.length))
+            .replace('{count}', i18n.number(view.municipalities))
+        }}
+      </p>
+    } @else {
+      <p>{{ copy().noMunicipalities }}</p>
+    }
+    <p class="horizon-key"><span aria-hidden="true"></span>{{ copy().highlighted }}</p>
+    <details class="method">
+      <summary>{{ copy().methodTitle }}</summary>
+      <p>{{ copy().method }}</p>
+    </details>
+  } @else {
+    <p id="riesenrad-result-summary">{{ copy().unavailable }}</p>
+  }
+</section>

@@ -1,0 +1,52 @@
+{
+  "tile": [
+    5,
+    0,
+    3,
+    5,
+    4,
+    2,
+    4,
+    0
+  ],
+  "unit": [
+    "AT:unit:Tie",
+    "AT:unit:Tie",
+    "AT:unit:Zero",
+    "AT:unit:More",
+    "AT:unit:More",
+    "AT:unit:More",
+    "AT:unit:Fallback",
+    "AT:unit:District"
+  ],
+  "areaShare": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "popWeight": [
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "pop": [
+    20,
+    20,
+    0,
+    16,
+    16,
+    16,
+    null,
+    1000
+  ]
+}

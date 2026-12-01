@@ -1,0 +1,38 @@
+{
+  "scheme": "relief-rect-v1",
+  "crs": "EPSG:3035",
+  "coverage": [-8000, -8000, 8000, 8000],
+  "tileSize": 4,
+  "format": "webp-lossless-grey",
+  "neutral": 128,
+  "levels": [
+    {
+      "level": 0,
+      "pixelSize": 2000,
+      "path": "relief/0/{tx}_{ty}.webp",
+      "bounds": [-1, -1, 0, 0],
+      "tiles": ["-1_-1", "-1_0", "0_-1", "0_0"]
+    },
+    {
+      "level": 1,
+      "pixelSize": 4000,
+      "path": "relief/1/{tx}_{ty}.webp",
+      "bounds": [-1, -1, 0, 0],
+      "tiles": ["-1_-1", "-1_0", "0_-1", "0_0"]
+    }
+  ],
+  "sources": ["copernicus-dem-glo30"],
+  "input": {
+    "source": "copernicus-dem-glo30",
+    "product": "dem_25m.tif",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "grid": "synthetic conformance fixture"
+  },
+  "generator": {
+    "tool": "hand-made",
+    "version": "1",
+    "parameters": {
+      "note": "synthetic gradient"
+    }
+  }
+}

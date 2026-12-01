@@ -1,0 +1,34 @@
+@if (scene.strategyAvailable() && choke() && (corridors().length || score() > 0)) {
+  <div class="strategy-actions">
+    <select
+      #choices
+      [attr.aria-label]="text('strategyBlockTarget')"
+      [value]="target()"
+      (change)="target.set(choices.value)"
+    >
+      @for (option of corridors(); track option.key) {
+        <option [value]="option.key" [selected]="target() === option.key">
+          {{
+            text(
+              option.kind === 1
+                ? 'strategyRoad'
+                : option.kind === 2
+                  ? 'strategyRail'
+                  : 'strategyRoadRail'
+            )
+          }}
+          · {{ option.toward }} ·
+          {{ sharePercent(option.share, i18n.language()) }}
+        </option>
+      }
+      @if (score() > 0) {
+        <option value="tile" [selected]="target() === 'tile'">
+          {{ text('strategyBlockTile') }}
+        </option>
+      }
+    </select>
+    <button type="button" [disabled]="!selected()" (click)="toggle()">
+      {{ text(selectedClosed() ? 'strategyReopen' : 'strategyBlock') }}
+    </button>
+  </div>
+}

@@ -1,0 +1,402 @@
+<header
+  appAtlasHeader
+  [firstFrame]="startup.firstFrame()"
+  class="masthead"
+  [location]="headerLocation()"
+  [cityProfileOpen]="
+    cityId() !== null && !(map.compactWorkspace() && explorerLevel()) && !shortMap()
+  "
+  [explorerOpen]="explorerLevel() !== null && !shortMap()"
+  [panelToggle]="panelToggle()"
+  (panelToggled)="shortMap.set(!shortMap())"
+  [citiesOpen]="citiesOpen()"
+  (place)="pauseTour(); selectSearchPlace($event)"
+  (explorerToggle)="pauseTour(); toggleExplorer()"
+  (wonders)="pauseTour(); wondersOpen.set(true)"
+  (advisors)="pauseTour(); advisorsOpen.set(true)"
+  (cities)="pauseTour(); citiesOpen.set(true)"
+  (help)="dialogRequest.set({ kind: 'help', trigger: $event })"
+  (sources)="dialogRequest.set({ kind: 'sources', trigger: $event })"
+></header>
+
+<main class="atlas" [class.has-edition-notice]="state.earlierEdition() !== null">
+  @if (state.earlierEdition(); as edition) {
+    <p class="edition-notice panel">
+      {{ i18n.text('editionNotice').replace('{edition}', edition.releaseId) }}
+      <span aria-hidden="true"> · </span>
+      <a [href]="link.defaultReleaseHref()">{{ i18n.text('switchToCurrentEdition') }}</a>
+    </p>
+  }
+  <div
+    appMapHost
+    id="atlas-map"
+    class="map-frame"
+    [inert]="panelOnly()"
+    [selection]="selection()"
+    [selected]="selected()"
+    (pointerdown)="pauseTour()"
+    (wheel)="pauseTour()"
+    (picked)="pauseTour(); pickHex($event.index, $event.repeat)"
+    (riesenradPicked)="pickRiesenrad($event, true)"
+  ></div>
+  @if (riesenradEgg.showing()) {
+    @defer (on immediate) {
+      <app-riesenrad-map />
+    }
+  }
+  <p class="visually-hidden" role="status">
+    @if (tourStop(); as step) {
+      @if (!tour()?.paused()) {
+        {{ i18n.text('tourProgress').replace('{n}', '' + step) }}
+        @if (step === 4 && riesenradEgg.showing()) {
+          {{ i18n.text(tourViewReady() ? 'tourLit' : 'tourMissing') }}
+        }
+      }
+    }
+  </p>
+  <p class="visually-hidden" role="status">
+    @if (riesenradEgg.state() === 'running') {
+      {{ i18n.text('riesenradLoading') }} …
+    }
+  </p>
+
+  <div
+    class="workspace"
+    [attr.data-short-panel]="shortPanel()"
+    [class.panel-only]="panelOnly()"
+    [class.tour-facts-hidden]="tour()?.factsHidden()"
+    [class.touring]="tourStop() !== null && !tour()?.paused()"
+    [class.drawer-open]="tour()?.story() || selected() !== null || cityId() !== null || !!region()"
+    [class.riesenrad-open]="riesenradEgg.showing()"
+    [class.explorer-open]="explorerLevel() !== null"
+    [class.scatter-open]="explorerLevel() !== null && explorerScatter()"
+    [class.city-open]="cityId() !== null"
+    [class.area-open]="!!region()"
+    [class.region-explorer-open]="!!region() && explorerLevel() === 'municipality'"
+  >
+    <div class="map-space" #mapSpace>
+      @if (
+        startup.firstFrame() && state.release() && tourStop() !== null && tour();
+        as activeTour
+      ) {
+        @defer (on immediate) {
+          <app-tour-guide
+            #tourGuide
+            [tour]="activeTour"
+            [sourcesStatus]="startup.sourcesStatus()"
+            (navigate)="goToStop($event)"
+            (resumed)="focusTour()"
+            (ended)="endTour($event)"
+            (calculate)="calculateView()"
+          />
+        }
+      }
+      @if (state.release()) {
+        <!-- Decorative compass rose (the map is always north-up); hidden on phones. -->
+        <svg
+          class="compass-rose"
+          viewBox="-50 -50 100 100"
+          role="img"
+          [attr.aria-label]="i18n.text('north')"
+        >
+          <circle class="rose-ring" r="34" />
+          <circle class="rose-ring rose-ring-inner" r="27" />
+          <path class="rose-minor" d="M0,-30 L5,0 L0,30 L-5,0 Z" transform="rotate(45)" />
+          <path class="rose-minor" d="M0,-30 L5,0 L0,30 L-5,0 Z" transform="rotate(-45)" />
+          <path class="rose-east-west" d="M-38,0 L0,-6 L38,0 L0,6 Z" />
+          <path class="rose-south" d="M0,0 L7,0 L0,38 L-7,0 Z" />
+          <path class="rose-north" d="M0,-40 L7,0 L0,0 L-7,0 Z" />
+          <path class="rose-north-shade" d="M0,-40 L0,0 L7,0 Z" />
+          <circle class="rose-hub" r="3" />
+          <text class="rose-label" x="0" y="-41" text-anchor="middle">N</text>
+        </svg>
+        @if (map.phoneControls()) {
+          <div class="map-tools">
+            <ng-container [ngTemplateOutlet]="zoomControls" />
+          </div>
+        }
+        @if (!phoneCityControls()) {
+          <div
+            id="map-legend"
+            (click)="pauseTour()"
+            class="map-meta"
+            [hidden]="map.desktopDock() && !scene.legendOpen()"
+          >
+            <ng-container [ngTemplateOutlet]="mapLegend" />
+          </div>
+        }
+        @if (placeNotice(); as notice) {
+          <div class="lens-feedback panel">
+            <span role="alert">{{ state.errorText(notice.error) }}</span>
+            <button type="button" (click)="retryLinkedPlace()">{{ i18n.text('retry') }}</button>
+          </div>
+        } @else if (startup.retrySources(); as retry) {
+          <div class="lens-feedback panel">
+            <span role="status">{{ i18n.text('sourceLoadFailed') }}</span>
+            <button type="button" (click)="retry()">{{ i18n.text('retry') }}</button>
+          </div>
+        } @else if (scene.pendingLens(); as lens) {
+          <p class="lens-feedback panel" role="status">
+            {{ i18n.text('loadingMetric') }} {{ i18n.label(lens.label) }}
+          </p>
+        } @else if (scene.lensError() ?? scene.layerError(); as error) {
+          <p class="lens-feedback panel" role="alert">{{ state.errorText(error) }}</p>
+        }
+      } @else if (state.releaseNotFound()) {
+        <div class="map-message panel release-recovery">
+          <p role="alert">{{ i18n.text('releaseNotFound') }}</p>
+          <a [href]="link.defaultReleaseHref()">{{ i18n.text('openDefaultEdition') }}</a>
+          @if (state.showEditionPicker && state.editionOptions().length) {
+            <select
+              #picker
+              [attr.aria-label]="i18n.text('changeEdition')"
+              (change)="state.switchRelease(picker.value)"
+            >
+              <option value="" selected disabled>{{ i18n.text('changeEdition') }}</option>
+              @for (choice of state.editionOptions(); track choice.id) {
+                <option [value]="choice.id">{{ choice.label }}</option>
+              }
+            </select>
+          }
+        </div>
+      } @else if (state.error()) {
+        <div class="map-message panel">
+          <p role="alert">{{ state.errorText(state.error()) }}</p>
+          <button type="button" (click)="state.reload()">{{ i18n.text('refresh') }}</button>
+        </div>
+      } @else {
+        <p class="map-message panel" role="status">
+          {{ i18n.text(startup.slow() ? 'tourStillLoading' : 'loading') }}
+        </p>
+      }
+    </div>
+
+    @if (tour()?.story() && tour(); as activeTour) {
+      <aside
+        class="inspector panel tour-story"
+        [attr.aria-label]="i18n.text(tourStop() === 4 ? 'tourLandmarks' : 'population')"
+      >
+        @defer (on immediate) {
+          <app-tour-story [tour]="activeTour" (all)="tourDirectory($event)" />
+        }
+      </aside>
+    } @else if (cityId(); as id) {
+      <aside
+        #cityPanel
+        id="atlas-city"
+        class="inspector panel city-drawer"
+        [attr.aria-label]="i18n.text('cityView')"
+        tabindex="-1"
+      >
+        @defer (on immediate) {
+          <app-city-panel
+            [release]="state.release()!"
+            [cityId]="id"
+            [(activeTab)]="cityTab"
+            [selectedTile]="selected()"
+            [mapControls]="phoneCityControls() ? cityMapContent : null"
+            (resolved)="resolveCity($event)"
+            (closed)="closeCity()"
+            (inspect)="closeCity(true)"
+            (showOnMap)="showCityOnMap()"
+            (focusTile)="focusCityTile($event)"
+            (source)="openSources($event.event, $event.id)"
+          />
+        } @placeholder {
+          <p class="feedback" role="status">{{ i18n.text('loading') }}</p>
+        }
+      </aside>
+    } @else if (region(); as area) {
+      <aside
+        #areaPanel
+        id="atlas-region"
+        class="inspector panel area-inspector"
+        aria-labelledby="area-heading"
+        tabindex="-1"
+      >
+        @defer (on immediate) {
+          <app-area-inspector
+            [release]="state.release()!"
+            [area]="area"
+            (closed)="clearRegion()"
+            (inspect)="inspectAreaHex($event)"
+            (explore)="exploreRegion(area)"
+          />
+        } @placeholder {
+          <p class="feedback" role="status">{{ i18n.text('loading') }}</p>
+        }
+      </aside>
+    } @else if (selected() !== null && state.release()) {
+      <aside
+        #inspector
+        id="atlas-inspector"
+        class="inspector panel"
+        [class.riesenrad-drawer]="riesenradEgg.showing()"
+        [attr.aria-label]="i18n.text('inspector')"
+        tabindex="-1"
+        (focus)="focusInspectorBody($event)"
+      >
+        @if (startup.sourcesStatus(); as status) {
+          <div class="inspector-body" tabindex="-1">
+            <app-source-status [status]="status" />
+            <button type="button" (click)="closeInspector()">{{ i18n.text('close') }}</button>
+          </div>
+        } @else {
+          @defer (on immediate) {
+            <app-tile-inspector
+              [index]="selected()!"
+              [place]="mappedPlace()"
+              [showProfileAction]="tourStop() !== 2 || !!tour()?.paused()"
+              [style.display]="riesenradEgg.showing() ? 'none' : null"
+              (profile)="openCity($event, { tile: selected(), focus: true })"
+              (closed)="closeInspector()"
+              (sources)="openSources($event.event, $event.id)"
+            />
+          }
+          @if (riesenradEgg.showing()) {
+            @defer (on immediate) {
+              <app-riesenrad-egg (closed)="closeRiesenradResult()" />
+            }
+          } @else if (mappedPlace()?.level === 'lake' || mappedPlace()?.level === 'site') {
+            <button class="feature-inspect" type="button" (click)="inspectAreaHex(selected()!)">
+              {{ i18n.text('inspectHex') }}
+            </button>
+          }
+        }
+      </aside>
+    }
+    @if (explorerLevel() && state.release(); as current) {
+      @defer (on immediate) {
+        <app-explorer-panel
+          class="panel"
+          [release]="current"
+          [preferredLevel]="explorerLevel()"
+          [activeUnit]="explorerUnit()"
+          [selectedTile]="mappedPlace()?.level === 'lake' ? null : selected()"
+          [citySelected]="cityId() !== null && explorerLevel() === 'municipality'"
+          [(analysis)]="explorerAnalysis"
+          (closed)="closeExplorer()"
+          (resetRequested)="resetExplorer()"
+          (levelChanged)="setExplorerLevel($event)"
+          (chosen)="selectExplorerUnit($event)"
+          (mapChosen)="showExplorerUnitOnMap($event)"
+          (restored)="restoreExplorerUnit($event)"
+          (unitUnavailable)="clearExplorerUnit()"
+        />
+      }
+    }
+  </div>
+
+  @if (wondersOpen() && state.release(); as current) {
+    @defer (on immediate) {
+      <app-wonders-index
+        [wonders]="current.wonders ?? []"
+        [sourcesStatus]="startup.sourcesStatus()"
+        (closed)="closeWonders($event)"
+      />
+    }
+  }
+  @if (advisorsOpen() && state.release(); as current) {
+    @defer (on immediate) {
+      <app-advisors-panel
+        [release]="current"
+        [sourcesStatus]="startup.sourcesStatus()"
+        [cityId]="cityId()"
+        [(selected)]="advisorScope"
+        (closed)="closeAdvisors($event)"
+      />
+    }
+  }
+
+  @if (citiesOpen() && state.release(); as current) {
+    <!-- The Cities index loads on first use, outside the startup bundle. -->
+    @defer (on immediate) {
+      <app-cities-index [release]="current" (closed)="closeCities($event)" />
+    }
+  }
+
+  @if (state.release()) {
+    <footer
+      appAtlasToolbar
+      [firstFrame]="startup.firstFrame()"
+      (click)="pauseTour()"
+      (change)="pauseTour()"
+      class="bottom-bar"
+      [zoomControls]="zoomControls"
+      (help)="openHelp($event)"
+      (sources)="openSources($event)"
+    ></footer>
+  }
+</main>
+@defer (when startup.firstFrame() || dialogRequest()) {
+  <app-atlas-dialogs #dialogs (replay)="replayTour($event)" />
+}
+
+<ng-template #cityMapContent>
+  @if (toolbar()?.layers()?.length) {
+    <details class="city-map-layers">
+      <summary>{{ i18n.text('layers') }}</summary>
+      <div class="city-layer-switches">
+        <ng-container
+          [ngTemplateOutlet]="toolbar()!.layerControls()"
+          [ngTemplateOutletContext]="{ lightMenuId: 'city-relief-light' }"
+        />
+      </div>
+    </details>
+  }
+  <ng-container [ngTemplateOutlet]="mapLegend" [ngTemplateOutletContext]="{ embedded: true }" />
+</ng-template>
+
+<ng-template #mapLegend let-embedded="embedded">
+  @if (scene.strategyActive()) {
+    @defer (on immediate) {
+      <app-strategy-legend
+        [selected]="selected() !== null && cityId() === null"
+        (chosen)="select($event)"
+      />
+    }
+  } @else if (scene.activeStyle()) {
+    @defer (on immediate) {
+      <section
+        appMapLegend
+        class="legend"
+        [class.panel]="!embedded && map.desktopDock()"
+        [embedded]="!!embedded"
+        [attr.aria-label]="i18n.text('legend')"
+      ></section>
+    } @placeholder {
+      @if (!embedded && map.desktopDock() && scene.legendOpen()) {
+        <div class="legend" style="height: 79px" aria-hidden="true"></div>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #zoomControls>
+  <div class="zoom-tools panel">
+    <button
+      type="button"
+      [attr.aria-label]="i18n.text('zoomIn')"
+      [title]="i18n.text('zoomIn')"
+      (click)="zoom(1.28)"
+    >
+      +
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="i18n.text('zoomOut')"
+      [title]="i18n.text('zoomOut')"
+      (click)="zoom(1 / 1.28)"
+    >
+      −
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="i18n.text('fit')"
+      [title]="i18n.text('fit')"
+      (click)="pauseTour(); fit()"
+    >
+      <span aria-hidden="true" class="fit-icon"></span>
+    </button>
+  </div>
+</ng-template>

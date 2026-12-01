@@ -1,0 +1,259 @@
+@if (briefs().length) {
+  @if (showScope() && scope(); as note) {
+    <p class="scope">
+      <span class="scope-area">{{ note }}</span>
+      <span class="scope-count">{{ label('countNote') }}</span>
+    </p>
+  }
+  @if (!register()) {
+    <p class="fiction">{{ i18n.text('advisorFiction') }}</p>
+  }
+  @if (player.failedOwner() === uid) {
+    <p role="status">{{ i18n.text('tourReading') }}</p>
+  }
+  @if (register()) {
+    <div class="column-head" aria-hidden="true">
+      <span>{{ label('advisorTopic') }}</span><span>{{ label('advisorFinding') }}</span>
+      <span>{{ label(localScope() ? 'advisorValue' : 'advisorHighest') }}</span>
+    </div>
+  }
+  <div [class.council]="!register()">
+    @for (column of columns(); track $index) {
+      <div [class.column]="!register()">
+        @for (brief of column; track register() ? brief : brief.role) {
+          @let advisor = persona(brief);
+          @let lead = brief.statements[0];
+          @if (register() && lead) {
+            <details
+              #topic
+              class="brief topic"
+              [attr.name]="uid"
+              [attr.data-advisor]="speaker(brief)"
+              (toggle)="topicToggled(topic.open, brief)"
+            >
+              <summary>
+                <ng-container [ngTemplateOutlet]="avatar" />
+                <span class="topic-name"
+                  ><strong>{{ heading(brief.role) }}</strong
+                  ><small>{{ advisor?.name }}</small></span
+                >
+                <span class="finding"
+                  >{{ lead.place }} <small>{{ lead.metric }}</small></span
+                >
+                <strong class="leading-value">{{ lead.value }}</strong>
+                <span class="topic-mark" aria-hidden="true"></span>
+              </summary>
+              <div class="topic-body" [class.has-portrait]="advisor">
+                @if (advisor) {
+                  @if (topic.open) {
+                    <span class="portrait topic-illustration">
+                      <img
+                        [src]="portraitUrl(advisor.image.files['512'])"
+                        [alt]="advisor.image.alt ? i18n.label(advisor.image.alt) : advisor.name"
+                        width="512"
+                        height="512"
+                        decoding="async"
+                      />
+                    </span>
+                  }
+                  <p class="speaker-name">{{ advisor.name }} · {{ i18n.label(advisor.title) }}</p>
+                }
+                <ng-container [ngTemplateOutlet]="observations" />
+              </div>
+            </details>
+          } @else {
+            <section
+              class="brief"
+              [attr.data-advisor]="speaker(brief)"
+              [attr.aria-labelledby]="uid + '-' + brief.role"
+            >
+              <ng-container [ngTemplateOutlet]="avatar" />
+              <header class="who">
+                <h3 [id]="uid + '-' + brief.role">{{ heading(brief.role) }}</h3>
+                @if (advisor) {
+                  <p class="name">
+                    <span>{{ advisor.name }}</span><span class="title">{{
+                      i18n.label(advisor.title)
+                    }}</span>
+                  </p>
+                }
+              </header>
+              <ng-container [ngTemplateOutlet]="observations" />
+            </section>
+          }
+          <ng-template #avatar>
+            <span class="portrait avatar" aria-hidden="true">
+              @if (advisor) {
+                @let focal = advisor.image.focalPoint;
+                <img
+                  [src]="portraitUrl(advisor.image.files[register() ? '256' : '512'])"
+                  [style.--face-x]="focal ? focal.x + '%' : null"
+                  [style.--face-y]="focal ? focal.y + '%' : null"
+                  [style.--face-zoom]="focal?.zoom"
+                  width="512"
+                  height="512"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              }
+            </span>
+          </ng-template>
+          <ng-template #observations>
+            <ul class="bubbles">
+              @for (advice of brief.statements; track advice.id) {
+                @let key = id(brief.role, advice);
+                @let clip = clips().get(key);
+                @let chip = chipOf(advice);
+                @let expanded = opened().has(key);
+                <li
+                  class="bubble"
+                  [attr.data-metric]="advice.id"
+                  [attr.data-spoken]="statement(advice)"
+                >
+                  @if (register()) {
+                    <p class="statement-metric">{{ advice.metric }}</p>
+                  }
+                  <p class="said">
+                    <!-- Runs are elements, so the template's line breaks add no space before punctuation. -->
+                    @for (part of parts(advice); track $index) {
+                      @if (part.strong) {
+                        <strong>{{ part.text }}</strong>
+                      } @else {
+                        <span>{{ part.text }}</span>
+                      }
+                    }
+                  </p>
+                  @if (register()) {
+                    <p class="comparison-fact chip" [title]="chip.fact">{{ chip.fact }}</p>
+                  }
+                  <div class="meta">
+                    @if (!register()) {
+                      <span class="chip" [title]="chip.fact">
+                        <span aria-hidden="true">
+                          @if (chip.phoneText; as phoneText) {
+                            <span class="rank-default">{{ chip.text }}</span>
+                            <span class="rank-phone">{{ phoneText }}</span>
+                          } @else {
+                            {{ chip.text }}
+                          }
+                        </span>
+                        <span class="visually-hidden">{{ chip.fact }}</span>
+                      </span>
+                    }
+                    @if (clip) {
+                      @let playing = player.isPlaying(uid, clip.key);
+                      <button
+                        type="button"
+                        class="voice"
+                        [class.primary]="featuredVoice()"
+                        [class.playing]="playing"
+                        [attr.aria-pressed]="playing"
+                        [attr.aria-describedby]="uid + '-' + key + '-voice'"
+                        [title]="playLabel(advisor, playing)"
+                        (click)="player.toggle(uid, clip.key, clip.url)"
+                      >
+                        <span class="icon" aria-hidden="true">{{ playing ? '■' : '▶' }}</span>
+                        <span>{{ label(playing ? 'voiceStop' : 'voicePlay') }}</span>
+                        @if (!playing && advisor) {
+                          <span class="visually-hidden">({{ advisor.name }})</span>
+                        }
+                        <span class="ai" [id]="uid + '-' + key + '-voice'" aria-hidden="true">
+                          {{ label('voiceBadge') }}
+                        </span>
+                      </button>
+                    }
+                    @if (register()) {
+                      <button
+                        type="button"
+                        class="place-link"
+                        (click)="placeChosen.emit(advice.municipalityId)"
+                      >
+                        {{ i18n.text('advisorOpenMunicipality').replace('{name}', advice.place) }}
+                      </button>
+                    }
+                    <div class="more-slot">
+                      <button
+                        type="button"
+                        class="more"
+                        [attr.aria-label]="label('more')"
+                        [title]="label('more')"
+                        [attr.aria-expanded]="expanded"
+                        [attr.aria-controls]="uid + '-' + key"
+                        (click)="toggle(key)"
+                      >
+                        {{ label('more') }}
+                        <span class="caret" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="details" [id]="uid + '-' + key" [hidden]="!expanded">
+                    <p class="fact">
+                      <span class="metric">{{ advice.metric }}</span>
+                      {{ chip.fact }}
+                    </p>
+                    @if (expanded) {
+                      @let lineage = sources(advice);
+                      @if (lineage.primary; as primary) {
+                        <p class="primary">
+                          {{ label('source') }}
+                          <a
+                            [href]="primary.url"
+                            [title]="primary.name"
+                            target="_blank"
+                            rel="noopener"
+                            >{{ sourceName(primary, true) }}</a
+                          >
+                        </p>
+                      }
+                      @if (lineage.primary && lineage.method.length) {
+                        <div class="method">
+                          <p>{{ label('sourceMethod') }}</p>
+                          <ng-container
+                            *ngTemplateOutlet="sourceLinks; context: { $implicit: lineage.method }"
+                          />
+                          @if (lineage.further.length) {
+                            <details class="further-sources">
+                              <summary>
+                                {{
+                                  label('moreSources').replace(
+                                    '{count}',
+                                    '' + lineage.further.length
+                                  )
+                                }}
+                              </summary>
+                              <ng-container
+                                *ngTemplateOutlet="
+                                  sourceLinks;
+                                  context: { $implicit: lineage.further }
+                                "
+                              />
+                            </details>
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </ng-template>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <p class="empty">{{ i18n.text('advisorEmpty') }}</p>
+}
+
+<ng-template #sourceLinks let-sources>
+  <ul>
+    @for (source of sources; track source.source) {
+      <li>
+        <a [href]="source.url" [title]="source.name" target="_blank" rel="noopener">
+          {{ sourceName(source) }}
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>

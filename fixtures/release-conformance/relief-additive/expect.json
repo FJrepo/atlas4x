@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "verifyRelief": true,
+  "ignoredFiles": [
+    "relief/0/-1_-1.webp",
+    "relief/0/-1_0.webp",
+    "relief/0/0_-1.webp",
+    "relief/0/0_0.webp",
+    "relief/1/-1_-1.webp",
+    "relief/1/-1_0.webp",
+    "relief/1/0_-1.webp",
+    "relief/1/0_0.webp",
+    "relief/index.json"
+  ]
+}

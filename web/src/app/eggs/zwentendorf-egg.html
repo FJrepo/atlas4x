@@ -1,0 +1,75 @@
+@let state = phase();
+@let text = copy();
+<footer>
+  <div class="controls">
+    <button type="button" [attr.aria-disabled]="state !== 'idle'" (click)="start()">
+      <span
+        class="pilot"
+        [class.lit]="state === 'idle' || state === 'running'"
+        aria-hidden="true"
+      ></span>
+      {{ text.switchOn }}
+    </button>
+    <label class="sound">
+      <input #sound type="checkbox" [checked]="!muted()" (change)="setMuted(!sound.checked)" />
+      {{ text.sound }}
+    </label>
+    @if (state === 'running') {
+      <span class="power" [title]="text.power">{{ i18n.number(power()) }} MW</span>
+    }
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    @if (state === 'tripped' || state === 'reduced') {
+      <div #slip class="slip" [class.unfold]="state === 'tripped'">
+        <p class="stamp">{{ text.stamp }}</p>
+        <p class="referendum">
+          {{ text.referendum }}&ngsp;<span>{{ text.result }}</span
+          >&ngsp;{{ text.votes }}
+        </p>
+        <p>{{ text.electricity }}</p>
+        <p>{{ text.status }}</p>
+        <details>
+          <summary>{{ i18n.text('sources') }}</summary>
+          <p>{{ text.voteDetails }}</p>
+          <ul>
+            <li>
+              <a
+                href="https://noe.gv.at/noe/Umweltschutz/40JahreVolksabstimmung_Teil1.html"
+                target="_blank"
+                rel="noopener"
+                >{{ text.voteSource }}</a
+              >
+            </li>
+          </ul>
+          <p>{{ text.plantDetails }}</p>
+          <ul>
+            <li>
+              <a
+                href="https://en.wikipedia.org/wiki/Zwentendorf_Nuclear_Power_Plant"
+                target="_blank"
+                rel="noopener"
+                >{{ text.plantSource }}</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.energievision.com/files/2018/11/Folder_Zwentendorf.pdf#page=6"
+                target="_blank"
+                rel="noopener"
+                >{{ text.capacitySource }}</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://zwentendorf.com/Besichtigungen/Besichtigungen-fur-Einzelpersonen"
+                target="_blank"
+                rel="noopener"
+                >{{ text.toursSource }}</a
+              >
+            </li>
+          </ul>
+        </details>
+      </div>
+    }
+  </div>
+</footer>

@@ -1,0 +1,60 @@
+.inspector-head {
+  padding-block: 0.45rem;
+}
+
+.area-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.45rem;
+  margin-block-start: 0.35rem;
+}
+
+.area-summary {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+
+  .tile-details {
+    margin-block-start: 0;
+
+    div + div {
+      margin-block-start: 0.16rem;
+    }
+    dd {
+      text-align: end;
+    }
+  }
+  button {
+    margin-block-start: 0.42rem;
+    min-block-size: 2.25rem;
+    padding: 0.38rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--surface-head);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 640px) {
+  .area-summary button {
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (width <= 640px) {
+  .area-actions {
+    gap: 0.4rem;
+  }
+  .area-actions button {
+    min-height: 44px;
+    padding-inline: 0.6rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: var(--surface);
+    font-weight: 650;
+    &:first-child {
+      color: var(--on-accent);
+      background: var(--accent-strong);
+    }
+  }
+}

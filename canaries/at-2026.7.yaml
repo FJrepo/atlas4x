@@ -1,0 +1,36 @@
+schemaVersion: 1
+world: at
+# C1 still uses the B1 labour/education and B3 heritage/tourism source vintages.
+includes: [at-2026.4.yaml, at-2026.6.yaml]
+canaries:
+  - id: reported-grossglockner-summit
+    type: wonder
+    metric: highest-peak
+    in: ['Großglockner']
+    min: 3798
+    max: 3798
+    point: [4525728.306, 2666048.654]
+    withinKm: 1
+  - id: native-dem-maximum
+    type: wonder
+    metric: highest-dem-cell
+    in: ['Nahe Wildspitze']
+    min: 3738.24
+    max: 3738.26
+    point: [4387175.686, 2641852.169]
+    withinKm: 0.05
+  - id: largest-austrian-lake-footprint
+    type: wonder
+    metric: largest-lake
+    in: ['Neusiedler See / Fertő']
+    min: 125
+    max: 135
+  - id: largest-mapped-austrian-glacier-footprint
+    type: wonder
+    metric: largest-glacier
+    in: [Gepatschferner]
+    min: 13
+    max: 15
+  - {id: wonder-hohe-tauern, type: wonder, metric: park-hohe-tauern, min: 1750, max: 1950}
+  - {id: wonder-graz-serial, type: wonder, metric: unesco-931ter, min: 2, max: 2}
+  - {id: wonder-zwentendorf, type: wonder, metric: curated-zwentendorf, in: [Kernkraftwerk Zwentendorf]}

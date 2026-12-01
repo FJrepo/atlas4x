@@ -1,0 +1,193 @@
+@let place = profile().city()!;
+@switch (tab()) {
+  @case ('environment') {
+    @for (wonder of profile().environmentWonders(); track wonder.id) {
+      <app-wonder-card
+        [wonder]="wonder"
+        [credits]="profile().release().credits"
+        [municipality]="profile().city()!.id"
+      />
+    }
+    <section class="footprint" aria-labelledby="city-terrain">
+      <h3 id="city-terrain">{{ i18n.text('cityTerrain') }}</h3>
+      @if (profile().mix().length) {
+        <div class="mix-bar" aria-hidden="true">
+          @for (part of profile().mix(); track part.code) {
+            <span [style.flex-grow]="part.count" [style.background-color]="part.color"></span>
+          }
+        </div>
+        <ul class="mix-list">
+          @for (part of profile().mix(); track part.code) {
+            <li>
+              <span class="swatch" aria-hidden="true" [style.background-color]="part.color"></span>
+              {{ profile().category(part.code) }}
+              <strong>{{ i18n.number(part.count) }}</strong>
+            </li>
+          }
+        </ul>
+        <details>
+          <summary>{{ i18n.text('sources') }}</summary>
+          <ng-container
+            *ngTemplateOutlet="creditsList(); context: { $implicit: profile().terrainSources() }"
+          />
+        </details>
+      } @else if (profile().terrainLoading()) {
+        <p role="status">{{ i18n.text('loadingMetric') }}</p>
+      } @else if (profile().terrainError()) {
+        <p>{{ i18n.text('metricLoadError') }}</p>
+        <button class="action" type="button" (click)="profile().load()">
+          {{ i18n.text('retry') }}
+        </button>
+      } @else {
+        <p>{{ i18n.text('cityTerrainUnavailable') }}</p>
+      }
+      <details>
+        <summary>{{ i18n.text('cityTiles') }} ({{ i18n.number(place.tiles.length) }})</summary>
+        <ul class="tile-list">
+          @for (tile of place.tiles; track tile) {
+            <li>
+              <button
+                type="button"
+                class="action"
+                [attr.aria-pressed]="tile === selectedTile()"
+                (click)="focusTile.emit(tile)"
+              >
+                {{ profile().key(tile) }}
+              </button>
+            </li>
+          }
+        </ul>
+        <ng-container
+          *ngTemplateOutlet="creditsList(); context: { $implicit: profile().footprintSources() }"
+        />
+      </details>
+    </section>
+    @let park = comparisons().entry('protected.nationalpark');
+    @if (park && park.value !== null) {
+      <section class="bar-block" aria-labelledby="city-park">
+        <h3 id="city-park">{{ park.label }}</h3>
+        <div
+          class="share-bar"
+          role="img"
+          [attr.aria-label]="
+            park.label +
+            ' ' +
+            park.text +
+            ', ' +
+            profile().comparisonCountry() +
+            ' ' +
+            park.nationalText
+          "
+        >
+          <span class="fill" [style.inline-size.%]="park.value * 100"></span>
+          @if (park.national !== null) {
+            <span class="marker" [style.inset-inline-start.%]="park.national * 100"
+              ><span>{{ profile().city()?.iso }}</span></span
+            >
+          }
+        </div>
+        <ng-container *ngTemplateOutlet="comparison(); context: { $implicit: park }" />
+      </section>
+    }
+    <section class="compare-block" aria-labelledby="city-climate">
+      <h3 id="city-climate">{{ i18n.text('cityClimate') }}</h3>
+      @for (
+        id of [
+          'climate.temperature',
+          'climate.precipitation',
+          'climate.sunshine',
+          'elev.mean',
+          'built.share',
+        ];
+        track id
+      ) {
+        <ng-container
+          *ngTemplateOutlet="comparison(); context: { $implicit: comparisons().entry(id) }"
+        />
+      }
+    </section>
+    @if (profile().lakes().length) {
+      <section class="compare-block" aria-labelledby="city-lakes">
+        <h3 id="city-lakes">{{ i18n.text('lakes') }}</h3>
+        <ul class="plain-list">
+          @for (lake of profile().lakes(); track lake.name) {
+            <li>
+              {{ lake.name }}
+              <strong>{{ i18n.number(lake.area, { maximumFractionDigits: 1 }) }} km²</strong>
+            </li>
+          }
+        </ul>
+        <p class="note">{{ i18n.text('cityLakesNote') }}</p>
+      </section>
+    }
+  }
+
+  @case ('heritage') {
+    @for (wonder of profile().heritageWonders(); track wonder.id) {
+      <app-wonder-card
+        [wonder]="wonder"
+        [credits]="profile().release().credits"
+        [municipality]="profile().city()!.id"
+      />
+    }
+    <section class="compare-block" aria-labelledby="city-heritage">
+      <h3 id="city-heritage">{{ i18n.text('cityHeritage') }}</h3>
+      @if (profile().count('heritage.monuments'); as monuments) {
+        <div class="compare-row">
+          <div class="compare-head">
+            <span class="compare-label">{{ i18n.text('cityMonuments') }}</span>
+            <strong>{{ monuments }}</strong>
+            <ng-container
+              *ngTemplateOutlet="
+                sourceLink();
+                context: {
+                  $implicit: ['heritage.monuments'],
+                  label: i18n.text('cityMonuments'),
+                }
+              "
+            />
+          </div>
+        </div>
+      }
+      <ng-container
+        *ngTemplateOutlet="
+          comparison();
+          context: { $implicit: comparisons().entry('monumentsPerThousand') }
+        "
+      />
+      @if (profile().unesco().length) {
+        <h4>{{ i18n.text('cityUnescoIntersectingHexes') }}</h4>
+        <ul class="plain-list unesco">
+          @for (feature of profile().unesco(); track feature.id) {
+            <li><span class="diamond" aria-hidden="true"></span>{{ feature.name }}</li>
+          }
+        </ul>
+      }
+    </section>
+    <section class="compare-block" aria-labelledby="city-tourism">
+      <h3 id="city-tourism">{{ i18n.text('cityTourism') }}</h3>
+      @for (id of ['tourism.summer.nights', 'tourism.winter.nights']; track id) {
+        @if (profile().count(id); as nights) {
+          <div class="compare-row">
+            <div class="compare-head">
+              <span class="compare-label">{{ profile().columnTitle(id) }}</span>
+              <strong>{{ nights }}</strong>
+              <ng-container
+                *ngTemplateOutlet="
+                  sourceLink();
+                  context: { $implicit: [id], label: profile().columnTitle(id) }
+                "
+              />
+            </div>
+          </div>
+        }
+      }
+      <ng-container
+        *ngTemplateOutlet="
+          comparison();
+          context: { $implicit: comparisons().entry('nightsPerResident') }
+        "
+      />
+    </section>
+  }
+}

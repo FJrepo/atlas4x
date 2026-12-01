@@ -1,0 +1,61 @@
+@if (tour().stop() === 4) {
+  @if (tour().wheel(); as wheel) {
+    <p class="kicker">{{ text('tourLandmarks') }}</p>
+    @if (view(); as v) {
+      <strong class="distance"
+        >{{ i18n.number(v.farthest.distance / 1000, { maximumFractionDigits: 0 }) }} km</strong
+      >
+      <p>{{ text('tourSightRange') }}</p>
+      <p class="horizon-key"><span aria-hidden="true"></span>{{ viewKey() }}</p>
+      <h3>{{ horizonPlace(v.farthest, i18n.language()) }}</h3>
+      <details>
+        <summary>{{ text('tourHow') }}</summary>
+        <p>{{ text('tourCabin').replace('{height}', i18n.number(cabin)) }} {{ model() }}</p>
+      </details>
+    } @else {
+      <app-wonder-picture size="record" [sprite]="landmarkDisplay(wheel).sprite" />
+      <h3>{{ i18n.label(wheel.name) }}</h3>
+      @if (wheel.reason; as reason) {
+        <p>{{ i18n.label(reason) }}</p>
+      }
+      <details>
+        <summary>{{ text('tourSources') }}</summary>
+        @for (credit of release()!.credits; track credit.source) {
+          @if (wheel.sources.includes(credit.source)) {
+            <p>
+              <a [href]="credit.url" target="_blank" rel="noopener">{{ credit.name }}</a>
+            </p>
+          }
+        }
+      </details>
+      @if (egg.state() === 'unavailable') {
+        <p role="status">{{ text('tourMissing') }}</p>
+        <button type="button" (click)="egg.open()">{{ text('retry') }}</button>
+      }
+    }
+  } @else {
+    <p>{{ text('tourMissing') }}</p>
+  }
+  <button type="button" class="all" (click)="all.emit('wonders')">
+    {{ text('tourAllWonders') }}
+  </button>
+} @else {
+  <p class="kicker">{{ i18n.country('AT') }} → {{ text('population') }}</p>
+  @if (briefs().length) {
+    <app-advisor-statements
+      [briefs]="briefs()"
+      [credits]="release()!.credits"
+      [voiceRelease]="release()!.manifest.releaseId"
+      [showScope]="false"
+      [featuredVoice]="true"
+    />
+  } @else {
+    <p>{{ text(population.isLoading() ? 'tourLoading' : 'tourMissing') }}</p>
+    @if (!population.isLoading()) {
+      <button type="button" (click)="population.reload()">{{ text('retry') }}</button>
+    }
+  }
+  <button type="button" class="all" (click)="all.emit('advisors')">
+    {{ text('tourAllAdvisors') }}
+  </button>
+}

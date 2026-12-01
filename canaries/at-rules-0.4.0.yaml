@@ -1,0 +1,49 @@
+schemaVersion: 1
+world: at
+includes: [at-rules-0.3.0.yaml]
+canaries:
+  - id: yield-food-marchfeld
+    description: The Gänserndorf settlement hex reaches the highest farmland-proxy band.
+    type: range
+    at: {place: Gänserndorf, pick: populous}
+    metric: yield.food
+    min: 5
+    max: 5
+  - id: yield-production-wien
+    type: range
+    at: {place: Wien, pick: populous}
+    metric: yield.production
+    min: 5
+    max: 5
+  - id: yield-gold-wien
+    type: range
+    at: {place: Wien, pick: populous}
+    metric: yield.gold
+    min: 5
+    max: 5
+  - id: yield-science-wien
+    type: range
+    at: {place: Wien, pick: populous}
+    metric: yield.science
+    min: 5
+    max: 5
+  - id: yield-science-below-first-threshold
+    description: The published eligible estimate of 49.9 falls just below the 50-person band.
+    type: range
+    at: {tile: 613_604}
+    metric: yield.science
+    min: 0
+    max: 0
+  - id: yield-culture-wien
+    type: range
+    at: {place: Wien, pick: populous}
+    metric: yield.culture
+    min: 5
+    max: 5
+  - id: yield-tourism-fiss
+    description: The Tyrolean ski resort of Fiss reaches the 500,000-night band.
+    type: range
+    at: {place: Fiss, pick: populous}
+    metric: yield.tourism
+    min: 5
+    max: 5

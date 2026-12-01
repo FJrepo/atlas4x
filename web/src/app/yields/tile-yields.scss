@@ -1,0 +1,163 @@
+.yield-preview,
+.yield-preview-item {
+  display: flex;
+  align-items: center;
+}
+
+.yield-preview {
+  gap: 0.5rem;
+  --yield-icon-size: 1rem;
+}
+
+.yield-preview-item {
+  gap: 0.2rem;
+
+  strong {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  &.zero {
+    app-yield-icon {
+      opacity: 0.45;
+    }
+
+    strong {
+      color: var(--text-muted);
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .yield-preview {
+    gap: 0.3rem;
+  }
+
+  .yield-preview-item {
+    gap: 0.125rem;
+  }
+}
+
+.yield-pip-note {
+  padding: 0 1rem 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.yield-row {
+  min-block-size: var(--metric-row-size);
+  padding-block: 0;
+
+  dt {
+    color: var(--ink);
+  }
+
+  .metric-info {
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  &:is(:hover, :focus-within) .metric-info {
+    color: var(--accent);
+  }
+}
+
+.yield-reading {
+  flex-wrap: nowrap;
+}
+
+.yield-pips {
+  display: inline-flex;
+  gap: 0.12rem;
+  --yield-icon-size: 1.02rem;
+}
+
+.yield-count {
+  min-inline-size: 0.8rem;
+  margin-inline-end: calc(var(--metric-unit-width) + 0.2rem);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.yield-more {
+  color: var(--text-muted);
+}
+
+.yield-rule {
+  color: var(--ink);
+  font-weight: 680;
+}
+
+.yield-warning {
+  color: var(--down);
+  font-weight: 650;
+}
+
+.yield-subhead {
+  margin-block-start: 0.55rem !important;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.yield-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.2rem 0.5rem;
+  margin-block-start: 0.25rem;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+  --yield-icon-size: 0.95rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  li.earned {
+    color: var(--ink);
+    font-weight: 650;
+  }
+}
+
+.yield-step-pip {
+  min-inline-size: 0.6rem;
+  font-weight: 700;
+}
+
+.yield-formula {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.yield-inputs {
+  display: grid;
+  gap: 0.3rem;
+  margin-block-start: 0.25rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.5rem;
+  }
+  strong {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  small {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+  }
+}
+
+code {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}

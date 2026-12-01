@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Repository guard before every commit: no data files, nothing > 1 MB, no secrets in the staged changes.
+# Installed by `make setup` (git config core.hooksPath .githooks).
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+exec "$root/scripts/check-repo.sh" --staged

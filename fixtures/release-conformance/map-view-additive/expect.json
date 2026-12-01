@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "verifyMapView": true,
+  "ignoredFiles": [
+    "lines-lod.json",
+    "lines-lod/overview/rivers.json",
+    "lines-lod/regional/rivers.json",
+    "view/lines/detail/rivers/-1_0.json",
+    "view/lines/detail/rivers/0_-1.json",
+    "view/lines/detail/rivers/0_0.json",
+    "view/lines/regional/rivers/-1_0.json",
+    "view/lines/regional/rivers/0_-1.json",
+    "view/lines/regional/rivers/0_0.json",
+    "view/places.json"
+  ]
+}

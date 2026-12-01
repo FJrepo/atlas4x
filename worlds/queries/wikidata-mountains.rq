@@ -1,0 +1,16 @@
+# Atlas4X world query: summits above 2,500 m (P2044, normalised to metres) inside the world's WGS84 halo box.
+# {west} {south} {east} {north} are filled from bbox.wgs84WithHalo by `atlas fetch`. One row per elevation
+# statement; staging keeps the maximum. Sorted for stable output.
+SELECT DISTINCT ?item ?coord ?labelDe ?labelEn ?elevation WHERE {
+  SERVICE wikibase:box {
+    ?item wdt:P625 ?coord .
+    bd:serviceParam wikibase:cornerSouthWest "Point({west} {south})"^^geo:wktLiteral .
+    bd:serviceParam wikibase:cornerNorthEast "Point({east} {north})"^^geo:wktLiteral .
+  }
+  ?item p:P2044/psn:P2044/wikibase:quantityAmount ?elevation .
+  FILTER(?elevation > 2500)
+  ?item wdt:P31/wdt:P279* wd:Q8502 .
+  OPTIONAL { ?item rdfs:label ?labelDe . FILTER(LANG(?labelDe) = "de") }
+  OPTIONAL { ?item rdfs:label ?labelEn . FILTER(LANG(?labelEn) = "en") }
+}
+ORDER BY ?item ?coord ?elevation

@@ -1,0 +1,23 @@
+schemaVersion: 1
+world: fixture
+canaries:
+  - id: grosser-alpsee-fragment
+    description: Großer Alpsee qualifies across adjacent hexes even though each fragment is below 2 km².
+    type: lake
+    at: {tile: 553_627}
+    in: [Großer Alpsee]
+    min: 0.4
+  - id: bregenz-science
+    description: The Bregenz tile reaches the fourth science threshold in the fixture.
+    type: range
+    at: {tile: 547_626}
+    metric: yield.science
+    min: 4
+    max: 4
+  - id: fixture-culture-not-reported
+    description: The fixture has no monument or UNESCO coverage.
+    type: state
+    at: {tile: 547_626}
+    metric: yield.culture
+    value: "null"
+    status: not_reported

@@ -1,0 +1,31 @@
+{
+  "valid": true,
+  "verifyRelief": true,
+  "ignoredFiles": [
+    "relief/0/-1_-1.webp",
+    "relief/0/-1_0.webp",
+    "relief/0/0_-1.webp",
+    "relief/0/0_0.webp",
+    "relief/1/-1_-1.webp",
+    "relief/1/-1_0.webp",
+    "relief/1/0_-1.webp",
+    "relief/1/0_0.webp",
+    "relief/index.json",
+    "relief/normal/0/-1_-1.webp",
+    "relief/normal/0/-1_0.webp",
+    "relief/normal/0/0_-1.webp",
+    "relief/normal/0/0_0.webp",
+    "relief/normal/1/-1_-1.webp",
+    "relief/normal/1/-1_0.webp",
+    "relief/normal/1/0_-1.webp",
+    "relief/normal/1/0_0.webp",
+    "relief/ao/0/-1_-1.webp",
+    "relief/ao/0/-1_0.webp",
+    "relief/ao/0/0_-1.webp",
+    "relief/ao/0/0_0.webp",
+    "relief/ao/1/-1_-1.webp",
+    "relief/ao/1/-1_0.webp",
+    "relief/ao/1/0_-1.webp",
+    "relief/ao/1/0_0.webp"
+  ]
+}

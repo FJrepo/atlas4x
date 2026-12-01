@@ -1,0 +1,61 @@
+# Canaries for the Austria-only comparison world (worlds/fixture-at.yaml), schema 1. The Austrian canaries of
+# canaries/fixture.yaml hold here as well; LI and CH are "outside". See canaries/fixture.yaml for the types.
+schemaVersion: 1
+world: fixture-at
+canaries:
+  - {id: feldkirch-land, type: category, at: {place: Feldkirch, pick: populous}, notIn: [mountains, glacier, water]}
+  - {id: bregenz-land, type: category, at: {place: Bregenz, pick: populous}, notIn: [mountains, glacier, water]}
+  - id: walgau-valley
+    type: category
+    at: {place: Ludesch, pick: populous}
+    in: [valley]
+  - {id: montafon-valley-schruns, type: category, at: {place: Schruns, pick: populous}, in: [valley]}
+  - {id: klostertal-valley-kloesterle, type: category, at: {place: Klösterle, pick: populous}, in: [valley]}
+  - id: arlberg-pass-mountains
+    type: category
+    at: {xy: [4337075, 2668483]}   # Arlberg pass 47.1297 N, 10.2117 E
+    in: [mountains]
+  - id: vorarlberg-tyrol-connected
+    description: Bregenz, Bludenz, Schruns and St. Anton (across the Arlberg) in one passable component.
+    type: connected
+    places:
+      - {place: Bregenz, pick: populous}
+      - {place: Bludenz, pick: populous}
+      - {place: Schruns, pick: populous}
+      - {place: St. Anton am Arlberg, pick: populous}
+  - id: arlberg-corridor-west
+    description: The western Arlberg corridor edge is road+rail (independent of other paths).
+    type: edge
+    places: [{tile: 558_616}, {tile: 559_616}]
+    in: [road+rail]
+  - id: arlberg-corridor-east
+    description: The eastern Arlberg corridor edge is road+rail (independent of other paths).
+    type: edge
+    places: [{tile: 559_616}, {tile: 560_616}]
+    in: [road+rail]
+  - id: highest-at-tile-silvretta
+    type: maxNear
+    metric: elev.max
+    country: AT
+    point: [4330077, 2636747]   # Piz Buin, Wikidata Q16588
+    withinKm: 10
+  - {id: dornbirn-country, type: country, at: {place: Dornbirn, pick: populous}, iso: AT}
+  - id: lustenau-austrian-part-only
+    description: Without CH, the Lustenau/Au (SG) tile holds the Austrian population only.
+    type: state
+    at: {place: Lustenau, pick: populous}
+    metric: pop.total
+    value: positive
+    status: none
+    shares: {AT: 0.2}
+    popFrom: [AT]
+  - id: st-gallen-outside
+    description: Without CH, the St. Gallen tile is outside all loaded countries.
+    type: state
+    at: {xy: [4275000, 2701999]}
+    metric: gdp.total
+    value: "null"
+    status: outside
+  - id: population-total
+    type: populationTotal
+    metric: pop.total

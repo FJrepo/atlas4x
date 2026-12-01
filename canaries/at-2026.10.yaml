@@ -1,0 +1,9 @@
+schemaVersion: 1
+world: at
+includes: [at-2026.9.yaml]
+canaries:
+  - id: unesco-mondsee-name
+    type: unesco
+    at: {tile: "598_635"}
+    in: ["1363-061"]
+    name: {de: "Mondsee–See", en: "Mondsee–See"}

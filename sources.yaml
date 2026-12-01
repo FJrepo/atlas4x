@@ -1,0 +1,2394 @@
+# Atlas4X source registry schema v1
+# Top level: schemaVersion (integer), auditedOn (ISO date string), fixture
+# (gridId, WGS84 bbox [west, south, east, north], EPSG:3035 bbox [minX,minY,maxX,maxY]),
+# and sources (list). Source IDs are unique kebab-case keys for manifest inputs
+# and credits. Tier is EU | national | global, using provider coverage for global
+# products and the selected European distribution for OSM.
+# Per source: id, name, owner, tier, landingUrl; download (list of assets or API
+# routes, each with id, url, files, format, crs, approxSize, vintage, and optional
+# method and notes). Braced URL or file components are placeholders. Asset IDs
+# are local to a source. Size is descriptive and null marks an unverified size.
+# A null CRS means tabular or non-spatial. Any unverified spatial CRS is explicit.
+# Access: mode (anonymous | account | token) for the selected automated route,
+# howToObtain and evidence (list of URLs).
+# Licence: name, url (terms or legal text), evidence (list of product-specific
+# URLs). Attribution is the text to render for Atlas4X outputs. Replace
+# {accessDate} with the input snapshot date. Use the landing and licence links
+# alongside the text. Include any extra notices described in redistributionNote.
+# changes (optional string): how Atlas4X adapted this source in release credits.
+# requiredNotices (optional list of strings): legal notices that must appear
+# verbatim in the credits of every release using the source (credits.json
+# "notices"); `atlas publish --audience public` and `atlas verify` refuse a
+# public release without them (licence gate, docs/pipeline.md).
+# Redistribution: "yes" permits redistribution under the stated standard terms,
+# "no" denies it, and conditional requires evaluation of the source-specific
+# note. shareAlike: odbl | none. commercialUse: "yes" | "no" | unknown, informational.
+# granularity, updateCadence and fixtureSubset describe source and fetch scope.
+# audit: status (verified | partly | unverified) and evidence (additional URLs).
+# Verified means the proposed access route and reuse terms have evidence. It
+# does not imply a full download or fixture build. Partly means a material access,
+# product selection, or reuse check remains open. openIssues is a list of strings.
+schemaVersion: 1
+auditedOn: "2026-11-26"
+fixture:
+  gridId: eu3035-hex5k-v1
+  bboxWgs84: [9.35, 46.80, 10.40, 47.62]
+  bboxEpsg3035: [4271000, 2631000, 4352000, 2724000]
+sources:
+  - id: bev-boundaries
+    name: BEV Verwaltungsgrenzen (VGD) Stichtagsdaten
+    owner: Bundesamt für Eich- und Vermessungswesen (BEV)
+    tier: national
+    landingUrl: https://data.bev.gv.at/geonetwork/srv/api/records/2d7b8f24-deb9-42eb-82f2-c7c1c7ff7075
+    download:
+      - id: national
+        url: https://data.bev.gv.at/download/Verwaltungsgrenzen/shp/20260401/VGD_Oesterreich_gst_20260402.zip
+        files: [VGD_Oesterreich_gst_20260402.zip]
+        format: ZIP of ESRI Shapefiles
+        crs: EPSG:31287
+        approxSize: "51.9 MB"
+        vintage: "2026-04-01 cut, published 2026-07-01"
+      - id: states
+        url: https://data.bev.gv.at/download/Verwaltungsgrenzen/shp/20260401/VGD_{state}_20260402.zip
+        files: [VGD_Vorarlberg_20260402.zip, VGD_Tirol_20260402.zip]
+        format: ZIP of ESRI Shapefiles
+        crs: EPSG:31287
+        approxSize: "1.61 MB Vorarlberg, 2.79 MB Tirol"
+        vintage: "2026-04-01 cut, published 2026-07-01"
+    access:
+      mode: anonymous
+      howToObtain: Direct HTTPS ZIPs. The national, Vorarlberg and Tirol URLs returned HTTP 200 on HEAD.
+      evidence:
+        - https://data.bev.gv.at/geonetwork/srv/api/records/2d7b8f24-deb9-42eb-82f2-c7c1c7ff7075
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.bev.gv.at/geonetwork/srv/api/records/2d7b8f24-deb9-42eb-82f2-c7c1c7ff7075
+    attribution: "© Bundesamt für Eich- und Vermessungswesen (BEV), Verwaltungsgrenzen 01.04.2026, CC BY 4.0. Clipped and reprojected by Atlas4X."
+    redistribution: "yes"
+    redistributionNote: Credit BEV, link the licence and identify changes.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Survey-derived country, state, political district and municipality boundaries, plus other administrative layers.
+    updateCadence: April and October cut dates, offered about three months later.
+    fixtureSubset: Use the Vorarlberg and Tirol ZIPs. Select relevant layers, retain complete intersecting units for allocation denominators and stage clipped fragments in EPSG:3035.
+    audit:
+      status: verified
+      evidence:
+        - https://www.bev.gv.at/Services/Produkte/Kataster-und-Verzeichnisse/Verwaltungsgrenzen.html
+        - https://www.bev.gv.at/dam/jcr%3Adf68c1b0-5d88-48db-abcb-eee8acb0c7a5/BEV_S_KA_VGD_Verwaltungsgrenzen_Stichtagsdaten_SHP_V1.0.pdf
+    openIssues:
+      - Verify GKZ parity between the April boundary cut and the January register before joining.
+      - Reconcile the Obersee deliberately using the architecture's undetermined share rule.
+
+  - id: gisco-countries
+    name: GISCO Countries 2024
+    owner: European Commission (Eurostat/GISCO)
+    tier: EU
+    landingUrl: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries
+    download:
+      - id: countries-2024-01m
+        url: https://gisco-services.ec.europa.eu/distribution/v2/countries/geojson/CNTR_RG_01M_2024_3035.geojson
+        files: [CNTR_RG_01M_2024_3035.geojson]
+        format: GeoJSON
+        crs: EPSG:3035
+        approxSize: "53 MB"
+        vintage: "2024"
+    access:
+      mode: anonymous
+      howToObtain: Direct HTTPS GET from the GISCO distribution API, subject to the administrative data download provisions.
+      evidence:
+        - https://gisco-services.ec.europa.eu/distribution/v2/countries/countries-2024-files.html
+    licence:
+      name: Eurostat/GISCO administrative geodata download provisions
+      url: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units
+      evidence:
+        - https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries
+    attribution: "© EuroGeographics for the administrative boundaries"
+    redistribution: "no"
+    redistributionNote: Non-transferable permission for non-commercial use. Atlas4X restricts these inputs to local releases.
+    shareAlike: none
+    commercialUse: "no"
+    granularity: Country polygons at 1:1 million scale.
+    updateCadence: Reference vintages published by GISCO.
+    fixtureSubset: Not used in the fixture. For world at, select DE, CZ, SK, HU, SI and IT.
+    audit:
+      status: verified
+      evidence:
+        - https://gisco-services.ec.europa.eu/distribution/v2/countries/countries-2024-files.html
+        - https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units
+    openIssues:
+      - Generalised boundaries leave small gaps and overlaps where they meet detailed national sources.
+
+  - id: natural-earth-countries
+    name: Natural Earth
+    owner: Natural Earth
+    tier: global
+    landingUrl: https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/
+    download:
+      - id: countries-5-1-1-10m
+        url: https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip?versionId=i_d_bsx8MohUv89PnS133kgVmojqxBQK
+        files: [ne_10m_admin_0_countries.zip]
+        format: Shapefile ZIP
+        crs: EPSG:4326
+        approxSize: "4.9 MB"
+        vintage: "5.1.1"
+        sha256: ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6
+    access:
+      mode: anonymous
+      howToObtain: Direct HTTPS GET of the pinned Natural Earth archive.
+    licence:
+      name: public-domain
+      url: https://www.naturalearthdata.com/about/terms-of-use/
+    attribution: Natural Earth
+    redistribution: "yes"
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Generalised Admin 0 country polygons at 1:10 million scale.
+    updateCadence: Irregular versioned releases.
+    fixtureSubset: Full archive. For world at, select DE, CZ, SK, HU, SI and IT as fog countries.
+    audit:
+      status: verified
+      evidence:
+        - https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/
+        - https://www.naturalearthdata.com/about/terms-of-use/
+
+  - id: swissboundaries3d
+    name: swissBOUNDARIES3D
+    owner: Federal Office of Topography swisstopo
+    tier: national
+    landingUrl: https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d
+    download:
+      - id: gpkg-2026
+        url: https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.gpkg.zip
+        files: [swissboundaries3d_2026-01_2056_5728.gpkg.zip]
+        format: ZIP of GeoPackage
+        crs: "EPSG:2056 (LV95), LN02 heights (EPSG:5728)"
+        approxSize: "37.4 MB"
+        vintage: "2026-01-01"
+        notes: The STAC item also lists FileGDB, SHP and INTERLIS assets.
+    access:
+      mode: anonymous
+      howToObtain: Read the pinned STAC item and fetch its GeoPackage asset over HTTPS. Metadata GET and asset HEAD returned HTTP 200.
+      evidence:
+        - https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissboundaries3d/items/swissboundaries3d_2026-01
+        - https://ogd.swisstopo.admin.ch/ch.swisstopo.swissboundaries3d?lang=en
+    licence:
+      name: swisstopo terms of use for free geodata and geoservices (OGD)
+      url: https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+      evidence:
+        - https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d
+        - https://www.swisstopo.admin.ch/en/faq-free-geodata
+    attribution: "©swisstopo"
+    redistribution: "yes"
+    redistributionNote: Retain the source credit on distributions and adapted products.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: CH and LI administrative vectors including municipality, district, canton and country as applicable.
+    updateCadence: Comprehensive update at the start of each year.
+    fixtureSubset: Fetch one national GeoPackage. Filter CH and LI, retain complete intersecting municipalities for reconciliation, drop Z for planar intersections and clip rendered geometry. Treat special lake units explicitly.
+    audit:
+      status: verified
+      evidence:
+        - https://www.swisstopo.admin.ch/dam/de/sd-web/GatZCn3GD5L7/swissBOUNDARIES3D_Release2026-DE.pdf
+        - https://www.swisstopo.admin.ch/dam/de/sd-web/8MrSSW4PQcUM/2026-01%20sBOUND%20ProdInfo-DE.pdf
+    openIssues:
+      - Verify the 11 LI municipality joins to the statistical tables and the treatment of swissBOUNDARIES3D lake polygons.
+
+  - id: statat-municipality-register-2026
+    name: Gemeindeverzeichnis 2026
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
+    download:
+      - id: workbook
+        url: https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods
+        files: [RegGemVz2026.ods]
+        format: OpenDocument Spreadsheet
+        crs: null
+        approxSize: "329 kB"
+        vintage: "Territorial and population reference 2026-01-01, workbook prepared 2026-08-11"
+        notes: "Municipal status from Gemeinden.Status, pinned workbook SHA-256 c70a9a859841902e6dfb52e15d2b3bfa2380a60f65ad5e33bbcfc00b20cfa21d (worlds/at.lock.json)."
+    access:
+      mode: anonymous
+      howToObtain: Download the workbook from the provider's regional classifications page. Anonymous GET and workbook inspection succeeded.
+      evidence:
+        - https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods
+    licence:
+      name: Statistik Austria workbook reuse terms (Vorwort, Disclaimer)
+      url: https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods
+      evidence:
+        - https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+    attribution: "Quelle: STATISTIK AUSTRIA, Gemeindeverzeichnis 2026. Auszug und Bearbeitung durch Atlas4X."
+    changes: Atlas4X selected the 2026 municipality codes, classifications and status for administrative joins.
+    redistribution: conditional
+    redistributionNote: Reproduce accurately, credit STATISTIK AUSTRIA and mark excerpts or other changes under the workbook notice. AGB §10 expressly permits commercial and non-commercial reuse with conditions.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: One row per municipality with five-digit GKZ, municipality status (SR, ST, M or blank), political district, Land and NUTS-3. The same sheet also includes Vienna district detail and summary rows.
+    updateCadence: Annual territory reference editions, with workbook revisions possible.
+    fixtureSubset: Read the Gemeinden sheet and join complete BEV intersecting municipalities by GKZ. Derive district-to-NUTS memberships from municipality rows. Keep Vienna GKZ 90001 and stage 90101–92301 at the city-district level.
+    audit:
+      status: verified
+      evidence:
+        - https://www.statistik.at/verzeichnis/reglisten/gemliste_knz.pdf
+    openIssues:
+      - Correct the release-format Bregenz example to GKZ 80207.
+      - Pin the workbook hash because the edition URL has no revision identifier.
+
+  - id: statat-population-2026
+    name: Bevölkerung zu Jahresbeginn 2026 (einheitlicher Gebietsstand 2026)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026
+    download:
+      - id: ogd-csv
+        url: https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026{suffix}.csv
+        files:
+          - OGD_bevstandjbab2002_BevStand_2026.csv
+          - OGD_bevstandjbab2002_BevStand_2026_HEADER.csv
+          - OGD_bevstandjbab2002_BevStand_2026_C-A10-0.csv
+          - OGD_bevstandjbab2002_BevStand_2026_C-C11-0.csv
+          - OGD_bevstandjbab2002_BevStand_2026_C-GRGEMAKT-0.csv
+          - OGD_bevstandjbab2002_BevStand_2026_C-GALTEJ112-0.csv
+        format: UTF-8 semicolon-delimited CSV plus code lists
+        crs: null
+        approxSize: null
+        vintage: "Population on 2026-01-01, territorial reference 2026"
+    access:
+      mode: anonymous
+      howToObtain: Fetch the links listed in OGD metadata. Anonymous HEAD, a bounded CSV prefix and small code-list GETs succeeded. The main CSV size remains unverified.
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026
+        - https://data.statistik.gv.at/web/?page=formats
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026
+        - https://data.statistik.gv.at/web/
+    attribution: "Datenquelle: Statistik Austria - data.statistik.gv.at. Gemeindeaggregate durch Atlas4X, CC BY 4.0."
+    changes: Atlas4X summed age and sex counts by municipality and allocated population to tiles using settlement weights.
+    redistribution: "yes"
+    redistributionNote: Credit the prescribed source, link the licence and identify aggregation.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Counts by municipality, year, sex and single year of age.
+    updateCadence: Annual new reference year.
+    fixtureSubset: Stream the national 2026 CSV. Use the code lists for dimension semantics and filter to complete intersecting GKZs. Aggregate one mutually exclusive sex and age partition before clipping.
+    audit:
+      status: verified
+      evidence:
+        - https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-GRGEMAKT-0.csv
+        - https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-A10-0.csv
+    openIssues:
+      - Validate totals against the published municipal register and preserve any missing or suppressed codes before summing.
+
+  - id: li-population
+    name: Bevölkerungsstand per 31. Dezember 2025
+    owner: Amt für Statistik Liechtenstein
+    tier: national
+    landingUrl: https://www.statistikportal.li/de/publikation/211-bevoelkerungsstand/2025/03/v-1/p48386
+    download:
+      - id: annual-workbook
+        url: https://www.statistikportal.li/statistikportal/publications/211-bevoelkerungsstand/2025/03/1/211.2025.03.1_01_bevoelkerungsstand-2025dez-tabellen.xlsx
+        files: [211.2025.03.1_01_bevoelkerungsstand-2025dez-tabellen.xlsx]
+        format: XLSX
+        crs: null
+        approxSize: "269 kB"
+        vintage: "2025-12-31, v1 published 2026-09-25"
+        notes: Sheet 2.1.1 gives permanent residents for all 11 municipalities.
+      - id: etab-alternative
+        url: https://etab.llv.li/PXWeb/api/v1/de/eTab/Bev%C3%B6lkerung/Bev%C3%B6lkerungsstand/Stichtag%2031%20Dezember/211.002.px
+        method: GET metadata, POST selection
+        files: []
+        format: PXWeb metadata JSON and JSON-stat 2.0 response
+        crs: null
+        approxSize: "4.3 kB metadata, response varies"
+        vintage: Mutable table, 2025 year selection available.
+        notes: A test returned 11 municipality labels with a single value. Numeric completeness is unverified. Use the workbook.
+    access:
+      mode: anonymous
+      howToObtain: Download the pinned workbook. Anonymous GET and workbook inspection succeeded. eTab exposes metadata anonymously.
+      evidence:
+        - https://www.statistikportal.li/de/publikation/211-bevoelkerungsstand/2025/03/v-1/p48386
+        - https://etab.llv.li/PXWeb/api/v1/de/eTab/Bev%C3%B6lkerung/Bev%C3%B6lkerungsstand/Stichtag%2031%20Dezember/211.002.px
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.statistikportal.li/de/publikation/211-bevoelkerungsstand/2025/03/v-1/p48386
+    attribution: "Amt für Statistik Liechtenstein, Bevölkerungsstand per 31. Dezember 2025, Tabellen 211.2025.03.1, CC BY 4.0. Extracted by Atlas4X."
+    changes: Atlas4X selected permanent-resident counts by municipality and allocated population to tiles using settlement weights.
+    redistribution: "yes"
+    redistributionNote: Credit the publication, link the licence and identify changes.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Permanent resident counts for 11 municipalities at year-end, with demographic tables.
+    updateCadence: Annual final December publication, with a separate June series.
+    fixtureSubset: Read the total row of sheet 2.1.1 for each municipality, excluding the country total. Validate sum 41228 and join through an explicit municipality crosswalk to swissBOUNDARIES3D.
+    audit:
+      status: verified
+      evidence:
+        - https://www.statistikportal.li/de/themen/bevoelkerung/bevoelkerungsstand
+    openIssues:
+      - Keep the source definition and 2025-12-31 reference date in lineage. The permanent resident series excludes non-permanent residents.
+      - Verify the eTab response independently before replacing the workbook with it.
+
+  - id: copernicus-dem-glo30
+    name: Copernicus DEM GLO-30 Public (AWS COG distribution)
+    owner: European Union and ESA programme, WorldDEM supplied by Airbus Defence and Space
+    tier: global
+    landingUrl: https://registry.opendata.aws/copernicus-dem/
+    download:
+      - id: aws-cog
+        url: https://copernicus-dem-30m.s3.amazonaws.com/{tile}/{tile}.tif
+        files:
+          - Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E011_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E012_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E013_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E014_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E015_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E016_00_DEM.tif
+          - Copernicus_DSM_COG_10_N46_00_E017_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E009_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E011_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E012_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E013_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E014_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E015_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E016_00_DEM.tif
+          - Copernicus_DSM_COG_10_N47_00_E017_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E009_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E010_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E011_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E012_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E013_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E014_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E015_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E016_00_DEM.tif
+          - Copernicus_DSM_COG_10_N48_00_E017_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E009_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E010_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E011_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E012_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E013_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E014_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E015_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E016_00_DEM.tif
+          - Copernicus_DSM_COG_10_N49_00_E017_00_DEM.tif
+        format: Float32 Cloud Optimized GeoTIFF
+        crs: "EPSG:4326 horizontal, EGM2008 height (EPSG:3855)"
+        approxSize: "165.6 MB for the four fixture tiles. Nationwide geocell sizes vary."
+        vintage: "GLO-30 Public derived from DGED, TanDEM-X primarily 2011–2015. The four AWS objects were last modified in May 2022. Exact ESA delivery for these COGs is unverified."
+    access:
+      mode: anonymous
+      howToObtain: Use public HTTPS or unsigned S3. All four fixture COGs returned HTTP 200 on HEAD. CDSE is a separate registered route for versioned ESA products.
+      evidence:
+        - https://registry.opendata.aws/copernicus-dem/
+        - https://copernicus-dem-90m.s3.amazonaws.com/readme.html
+        - https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+    licence:
+      name: COP-DEM-GLO-30-F Global 30m Full, Free & Open
+      url: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf
+      evidence:
+        - https://registry.opendata.aws/copernicus-dem/
+        - https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+    attribution: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+    redistribution: conditional
+    redistributionNote: >-
+      Apply Article 6. For unmodified WorldDEM-30 omit the leading "produced using Copernicus WorldDEM-30"
+      from the source notice. Add the required legal notice "The organisations in charge of the Copernicus programme
+      by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30".
+      Avoid implying endorsement and pass the obligations to downstream users granted distribution or public communication rights.
+    requiredNotices:
+      - "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Nominal 30 m (one arc-second latitude) DSM, in 1-degree geocells.
+    updateCadence: Irregular upstream deliveries. AWS fixture-object release mapping and refresh schedule are unverified.
+    fixtureSubset: Use the four listed southwest-corner geocells. Prefer COG range windows or a cached mosaic. Include a halo for slope before clipping and freeze the input bytes or materialized windows.
+    audit:
+      status: verified
+      evidence:
+        - https://doi.org/10.5270/ESA-c5d3d65
+    openIssues:
+      - Pin AWS object checksums and keep its distribution distinct from CDSE 2024_1. The AWS vintage equivalence is unverified.
+
+  - id: corine-land-cover
+    name: CORINE Land Cover 2018 status raster
+    owner: European Union, Copernicus Land Monitoring Service, coordinated by EEA
+    tier: EU
+    landingUrl: https://land.copernicus.eu/en/products/corine-land-cover/clc2018?tab=download
+    download:
+      - id: clc2018-status
+        url: https://land.copernicus.eu/api/@datarequest_post
+        method: POST authenticated CLMS job request
+        files: [u2018_clc2018_v2020_20u1_raster100m]
+        format: ZIP of 100 m GeoTIFF
+        crs: EPSG:3035
+        approxSize: "125 MB for the Europe prepackage"
+        vintage: "2018 status, v2020_20u1 (May 2020)"
+        notes: >-
+          Discover current IDs at the product API. Its published examples list dataset UID 0407d497d3c44bcd93ce8fd5bf78596a,
+          prepackage FileID 3d9e2413-46ca-4f6e-abf8-b6eb429a4e48 and raster DatasetDownloadInformationID
+          7bcdf9d1-6ba0-4d4e-afa8-01451c7316cb for area jobs. These IDs were not verified in a live authenticated job.
+      - id: clc2024-accounting-candidate
+        url: https://sdi.eea.europa.eu/data/a65428d3-bd66-4b47-bcf9-6bfd6fa5df0c
+        files: [eea_r_3035_100_m_clc-2024-acc_p_2024_v21_r01]
+        format: GeoTIFF listed by EEA
+        crs: EPSG:3035
+        approxSize: null
+        vintage: "2024 accounting layer, version 21, September 2026"
+        notes: EEA lists a direct download. Authentication, delivery and fixture coverage remain unverified. The identifier is the EEA asset directory, and the exact file name is unverified.
+    access:
+      mode: token
+      howToObtain: Use EU Login for CLMS manual downloads. For automated CLC 2018 downloads, create a service key in the CLMS profile API Tokens section, exchange a signed JWT at the issued token URI and use the short-lived bearer token. No authenticated job was run.
+      evidence:
+        - https://land.copernicus.eu/en/products/corine-land-cover/clc2018?tab=download
+        - https://land.copernicus.eu/en/how-to-guides/how-to-download-spatial-data/how-to-download-m2m
+        - https://eea.github.io/clms-api-docs/download.html
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/a55d9224-a326-4cb1-9b9c-3a324520341a
+    licence:
+      name: Copernicus Land Monitoring Service data policy
+      url: https://land.copernicus.eu/en/data-policy
+      evidence:
+        - https://sdi.eea.europa.eu/catalogue/copernicus/api/records/960998c1-1870-4e82-8051-6485205ebbac
+        - https://eur-lex.europa.eu/eli/reg_del/2013/1159/oj
+    attribution: "Generated using European Union's Copernicus Land Monitoring Service information; https://doi.org/10.2909/960998c1-1870-4e82-8051-6485205ebbac"
+    redistribution: "yes"
+    redistributionNote: Credit CLMS with the correct product DOI, state adaptations and avoid implying EU endorsement. Use the CLMS redistribution notice for source data.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: 100 m categorical raster, 44 classes, 25 ha status mapping unit and 100 m minimum feature width.
+    updateCadence: Nominal six-year inventory. Publisher catalogue and public availability vary by product.
+    fixtureSubset: Request native CRS area data if available and validate class codes and alignment. Otherwise fetch the 2018 Europe raster once, then clip locally on its native grid.
+    audit:
+      status: partly
+      evidence:
+        - https://land.copernicus.eu/api/en/products/corine-land-cover/clc2018
+        - https://land.copernicus.eu/en/faq/products/corine-land-cover
+        - https://land.copernicus.eu/en/news/land-service-releases-new-europe-in-100-seconds-video
+        - https://land.copernicus.eu/en/technical-library/clc-product-user-manual/%40%40download/file
+        - https://sdi.eea.europa.eu/catalogue/srv/api/records/a65428d3-bd66-4b47-bcf9-6bfd6fa5df0c
+    openIssues:
+      - Public delivery of a standalone pan-European CLC 2024 status raster is unverified. EEA's released 2024 accounting product modifies the status layer.
+      - Verify the 2018 authenticated job and 2024 accounting direct-download response and fixture nodata before choosing a newer input.
+
+  - id: eu-hydro
+    name: EU-Hydro River Network Database
+    owner: European Commission, published by EEA through Copernicus Land Monitoring Service
+    tier: EU
+    landingUrl: https://land.copernicus.eu/en/products/eu-hydro/eu-hydro-river-network-database?tab=download
+    download:
+      - id: basin-packages
+        url: https://land.copernicus.eu/api/@datarequest_post
+        method: POST authenticated CLMS job request
+        files: [euhydro_danube_v013_FGDB, EU_hydro_fgdb_eu.zip, EU_hydro_gpkg_eu.zip]
+        format: ZIP of Esri FileGDB or GeoPackage
+        crs: EPSG:3035
+        approxSize: "165 MB Danube FileGDB, 2 GB Europe FileGDB, 4 GB Europe GeoPackage. Rhine package size unverified."
+        vintage: "2006–2012 reference, v1.3 (2020)"
+        notes: Select Rhine using the CLMS download table. The page exposes a Rhine FileGDB selection key eu-hydro-rhine-fgdb. Exact package ID and filename are unverified.
+      - id: service-candidate
+        url: https://image.discomap.eea.europa.eu/arcgis/rest/services/EUHydro/EUHydro_RiverNetworkDatabase/MapServer
+        files: []
+        format: ArcGIS REST map service
+        crs: "Service CRS unverified. Product CRS is EPSG:3035."
+        approxSize: null
+        vintage: Listed with the v1.3 record.
+        notes: Feature Query capability and layer coverage remain unverified. Use the CLMS archive or area delivery.
+    access:
+      mode: token
+      howToObtain: Use EU Login for browser downloads. For automation, create a CLMS service key in My Profile and exchange a signed JWT for a short-lived bearer token. No authenticated job was run.
+      evidence:
+        - https://land.copernicus.eu/en/products/eu-hydro/eu-hydro-river-network-database?tab=download
+        - https://sdi.eea.europa.eu/catalogue/srv/api/records/393359a7-7ebd-4a52-80ac-1a18d5f3db9c/formatters/xsl-view?approved=true&language=eng&output=pdf
+        - https://land.copernicus.eu/en/how-to-guides/how-to-download-spatial-data/how-to-download-m2m
+        - https://eea.github.io/clms-api-docs/download.html
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/2e782ca5-c7b2-4b48-8928-03031b642176
+    licence:
+      name: Copernicus Land Monitoring Service data policy
+      url: https://land.copernicus.eu/en/data-policy
+      evidence:
+        - https://doi.org/10.2909/393359a7-7ebd-4a52-80ac-1a18d5f3db9c
+        - https://eur-lex.europa.eu/eli/reg_del/2013/1159/oj
+    attribution: "Generated using European Union's Copernicus Land Monitoring Service information; https://doi.org/10.2909/393359a7-7ebd-4a52-80ac-1a18d5f3db9c"
+    redistribution: "yes"
+    redistributionNote: Credit CLMS, state adaptations and avoid implying EU endorsement.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Pan-European river polylines and water polygons with hydrographic attributes.
+    updateCadence: Irregular versioned releases. Public successor to v1.3 remains unverified.
+    fixtureSubset: Prefer a CLMS area job for river lines and inland water polygons. For packages select Rhine and check the east edge for contributing Danube/Inn features. Clip on staging and preserve feature class and basin lineage.
+    audit:
+      status: partly
+      evidence:
+        - https://land.copernicus.eu/en/products/eu-hydro/eu-hydro-river-network-database?selected%3Alist=eu-hydro-rhine-fgdb&tab=download
+        - https://land.copernicus.eu/en/technical-library/eu-hydro_user_guide
+        - https://land.copernicus.eu/en/news/clms-signs-new-contract-for-eu-hydro
+    openIssues:
+      - Resolve live dataset and package IDs after CLMS sign-in and test one area job. Document its output and Rhine package size.
+      - Verify Lake Constance polygon and line completeness. The hydrography supplies water extent independently of legal country shares.
+
+  - id: ghsl
+    name: GHSL GHS-BUILT-S and GHS-POP R2023A
+    owner: European Commission Joint Research Centre (JRC)
+    tier: global
+    landingUrl: https://human-settlement.emergency.copernicus.eu/download.php
+    download:
+      - id: built-s
+        url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E{epoch}_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E{epoch}_GLOBE_R2023A_54009_100_V1_0_{tile}.zip
+        files: [GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip, GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip]
+        format: ZIP of GeoTIFF, built-up square metres per cell
+        crs: ESRI:54009
+        approxSize: "38.8 MB for fixture tile at epoch 2020"
+        vintage: "R2023A v1.0, recommended 2020. Five-year epochs 1975–2030, with 2025 and 2030 projections."
+      - id: built-s-nres
+        url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_NRES_E{epoch}_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_NRES_E{epoch}_GLOBE_R2023A_54009_100_V1_0_{tile}.zip
+        files: [GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip, GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip]
+        format: ZIP of GeoTIFF, non-residential built-up square metres per cell
+        crs: ESRI:54009
+        approxSize: "7.9 MB for fixture tile at epoch 2020"
+        vintage: "R2023A v1.0, recommended 2020. Five-year epochs 1975–2030, with 2025 and 2030 projections."
+      - id: pop
+        url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E{epoch}_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E{epoch}_GLOBE_R2023A_54009_100_V1_0_{tile}.zip
+        files: [GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip, GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C20.zip]
+        format: ZIP of GeoTIFF, modelled persons per cell
+        crs: ESRI:54009
+        approxSize: "70,468,057 B (1975), 93.2 MB (2020), 97,800,624 B (2030) for R4_C19"
+        vintage: "R2023A v1.0, recommended 2020. Five-year epochs 1975–2030, with 2025 and 2030 projections."
+    access:
+      mode: anonymous
+      howToObtain: Select total built-up, NRES and population in the JRC download page. Choose 2020, Mollweide and 100 m. Each R4_C19 archive returned HTTP 200 on HEAD.
+      evidence:
+        - https://human-settlement.emergency.copernicus.eu/download.php
+        - https://human-settlement.emergency.copernicus.eu/download/GHSL_data_54009_shapefile.zip
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://human-settlement.emergency.copernicus.eu/GHSLhowToCite.php
+        - https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php
+        - https://data.jrc.ec.europa.eu/dataset/2ff68a52-5b5b-4a22-8f40-c41da8332cfe
+    attribution: >-
+      © European Union, European Commission Joint Research Centre. Pesaresi and Politis (2023),
+      GHS-BUILT-S R2023A, https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA.
+      Schiavina et al. (2023), GHS-POP R2023A, https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE.
+      Methodology Pesaresi et al. (2024), https://doi.org/10.1080/17538947.2024.2390454.
+      CC BY 4.0. Clipped, reprojected and aggregated by Atlas4X.
+    redistribution: "yes"
+    redistributionNote: Retain dataset and methodology citations, link the licence and identify changes.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: 100 m equal-area pixels. Built-up and non-residential area are extensive values. The non-residential share of built-up surface is NRES area divided by total built-up area where the latter is positive.
+    updateCadence: Irregular package releases. Epoch spacing is five years. GHS-WUP R2025A population has 1 km or 30 arc-second outputs.
+    fixtureSubset: All three 2020 layers use R4_C19. Window in Mollweide, preserve NoData and use overlap-weighted sums for m² and persons when moving to EPSG:3035. Retain enough area for full zone denominators.
+    audit:
+      status: verified
+      evidence:
+        - https://human-settlement.emergency.copernicus.eu/p2023Release.php
+        - https://human-settlement.emergency.copernicus.eu/documents/GHSL_Data_Package_2023.pdf
+        - https://human-settlement.emergency.copernicus.eu/ghs_wup_pop_r2025a.php
+    openIssues:
+      - Confirm nodata, conservation and fallback for zero-weight populated zones in the actual staging pipeline.
+      - Use ghsl as the source ID in the release contract and preserve the asset name in lineage.
+      - For the time machine, flag the pre-1990 epochs as lower-confidence estimates. The early built-up support
+        uses older Landsat imagery and the 1980/1985 epochs are interpolated. Label 2025/2030 as projections of
+        this release. GHS-POP is modelled even in census years.
+
+  - id: eurostat-geostat-2021
+    name: Eurostat 2021 census population grid (1 km)
+    owner: European Commission Eurostat / GISCO
+    tier: EU
+    landingUrl: https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution/population-grids
+    download:
+      - id: census-grid-v3
+        url: https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip
+        files: [Eurostat_Census-GRID_2021_V3.zip, ESTAT_Census_2021_V3.tiff, ESTAT_Census_2021_V3.gpkg, ESTAT_Census_2021_V3.csv, ESTAT_Census_2021_V3.parquet, ESTAT_Census_2021_country.csv.zip]
+        format: ZIP with raster, GeoPackage and attribute tables
+        crs: EPSG:3035
+        approxSize: "566.1 MB for the combined ZIP"
+        vintage: "2021 census, V3 published as version dated 2026-05-30"
+        notes: >-
+          HEAD and the ZIP's final 64 KiB confirmed advertised size, member filenames and read.me.
+          The data dictionary names T as total population, CNTR_ID as reporting countries,
+          -8888 as confidential and -9999 as otherwise unavailable.
+    access:
+      mode: anonymous
+      howToObtain: Use the V3 ZIP from the census grid section. HEAD returned HTTP 200 and a bounded ZIP directory range request succeeded.
+      evidence:
+        - https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution/population-grids
+        - https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution
+        - https://ec.europa.eu/eurostat/help/copyright-notice
+    attribution: "Source: European Commission – Eurostat/GISCO, 2021 census population grid, V3, {accessDate}. CC BY 4.0. Subset and adapted by Atlas4X. Eurostat is not responsible for the modifications."
+    redistribution: "yes"
+    redistributionNote: Use the 2021 census product terms. Credit Eurostat, identify changes and carry the modification disclaimer. Separate terms apply to older GEOSTAT and GISCO boundary products.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: 1 km² census grid, total population plus demographic variables. Eurostat documents coverage of AT, CH, LI and DE.
+    updateCadence: Census round with irregular revisions to the distribution.
+    fixtureSubset: Cache V3 once or extract a chosen member using byte ranges. Window the total-population raster or query intersecting polygons in EPSG:3035. Check multi-country cells against the country CSVs when country-specific weight provenance matters.
+    audit:
+      status: verified
+      evidence:
+        - https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Population_and_housing_census_2021_-_population_grids
+    openIssues:
+      - Check the actual raster band mapping and boundary-cell coverage when staging. The read.me documents vector/table fields and missing-value codes.
+      - Keep the census package distinct from general GISCO grids and restricted boundary layers.
+
+  - id: eurostat-gdp-nuts3
+    name: Gross domestic product at current market prices by NUTS 3 region
+    owner: Eurostat
+    tier: EU
+    landingUrl: https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3gdp
+    download:
+      - id: statistics-api
+        url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=EN&freq=A&unit=MIO_EUR&geo={nuts3}&time={year}
+        method: GET
+        files: []
+        format: JSON-stat 2.0
+        crs: null
+        approxSize: "2.6 kB for a three-region, two-year test"
+        vintage: "Dataset updated 2026-02-10, overall coverage through 2024, fixture AT observations through 2023 in the tested series"
+        notes: Repeat geo for each code. Use MIO_EUR for nominal million euro. Preserve status flags and absent values.
+    access:
+      mode: anonymous
+      howToObtain: GET the Eurostat Statistics API. A bounded three-region GET returned HTTP 200 and data.
+      evidence:
+        - https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-introduction
+        - https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/api-statistics
+        - https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=EN&freq=A&unit=MIO_EUR&geo=AT341&geo=AT342&geo=AT334&sinceTimePeriod=2023
+    licence:
+      name: Eurostat statistical data reuse under Commission Decision 2011/833/EU
+      url: https://ec.europa.eu/eurostat/help/copyright-notice
+      evidence:
+        - https://eur-lex.europa.eu/eli/dec/2011/833/oj
+        - https://doi.org/10.2908/NAMA_10R_3GDP
+    attribution: "Source: https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3gdp, {accessDate}. Selected and modelled by Atlas4X. Eurostat is not responsible for the modifications."
+    changes: Atlas4X selected regional GDP and modelled its distribution across municipalities and tiles.
+    redistribution: "yes"
+    redistributionNote: Credit the dataset and date. Carry the modification notice and Eurostat non-responsibility statement for transformed data. Registry covers Eurostat-issued EU/EFTA fixture observations.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Annual NUTS-3 observations, with additional aggregate geographies in the table.
+    updateCadence: Annual releases and revisions to past observations. API serves the current database.
+    fixtureSubset: Derive NUTS-3 codes from complete source-zone membership. Query AT341, AT342 and AT334 for the AT fixture. Use compatible crosswalks if GDP is later needed in fog regions.
+    audit:
+      status: verified
+      evidence:
+        - https://ec.europa.eu/eurostat/databrowser/bookmark/f7f6835e-5d44-41bb-a422-58a4cebc8f25?lang=en
+        - https://ec.europa.eu/eurostat/cache/metadata/en/reg_eco10_esms.htm
+        - https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Regional_accounts_-_an_analysis_of_the_economy_for_NUTS_level_3_regions
+    openIssues:
+      - Pin a common, actually populated NUTS-3 period for comparable facts and hash the raw API response.
+      - Availability and geographic concordance for LI and CH regional GDP remain unverified.
+
+  - id: osm
+    name: OpenStreetMap (Geofabrik extracts)
+    owner: OpenStreetMap contributors, distributed by Geofabrik
+    tier: EU
+    landingUrl: https://www.geofabrik.de/data/download.html
+    download:
+      - id: alpine-extracts
+        url: https://download.geofabrik.de/europe/{region}-latest.osm.pbf
+        files: [austria-latest.osm.pbf, liechtenstein-latest.osm.pbf, switzerland-latest.osm.pbf,
+          czech-republic-latest.osm.pbf, slovakia-latest.osm.pbf, hungary-latest.osm.pbf, slovenia-latest.osm.pbf,
+          croatia-latest.osm.pbf]
+        format: OSM PBF, nodes, ways and relations
+        crs: EPSG:4326
+        approxSize: "779 MB AT, 3.4 MB LI, 526 MB CH"
+        vintage: Rolling extracts. Pin dated filenames where available and content checksums.
+      - id: german-states
+        url: https://download.geofabrik.de/europe/germany/{region}-latest.osm.pbf
+        files: [bayern-latest.osm.pbf, baden-wuerttemberg-latest.osm.pbf]
+        format: OSM PBF
+        crs: EPSG:4326
+        approxSize: "819 MB Bayern, 624 MB Baden-Württemberg"
+        vintage: Rolling extracts.
+      - id: german-subregions
+        url: https://download.geofabrik.de/europe/germany/{state}/{region}-latest.osm.pbf
+        files: [schwaben-latest.osm.pbf, tuebingen-regbez-latest.osm.pbf, karlsruhe-regbez-latest.osm.pbf,
+          stuttgart-regbez-latest.osm.pbf, mittelfranken-latest.osm.pbf, niederbayern-latest.osm.pbf,
+          oberbayern-latest.osm.pbf, oberpfalz-latest.osm.pbf]
+        format: OSM PBF
+        crs: EPSG:4326
+        approxSize: "123 MB Schwaben, 123 MB Tübingen"
+        vintage: Rolling extracts.
+      - id: italian-subregions
+        url: https://download.geofabrik.de/europe/italy/{region}-latest.osm.pbf
+        files: [nord-est-latest.osm.pbf, nord-ovest-latest.osm.pbf]
+        format: OSM PBF, nodes, ways and relations
+        crs: EPSG:4326
+        approxSize: "627.7 MB Nord-Est, 596.2 MB Nord-Ovest at the 2026-11-26 pin"
+        vintage: Rolling extracts.
+    access:
+      mode: anonymous
+      howToObtain: Read publisher region indexes for files, timestamps, polygons and checksums. Public extracts omit contributor metadata available on the separate restricted server.
+      evidence:
+        - https://www.geofabrik.de/data/download.html
+        - https://download.geofabrik.de/index-v1.json
+        - https://download.geofabrik.de/europe/austria/
+        - https://download.geofabrik.de/europe/liechtenstein/
+        - https://download.geofabrik.de/europe/switzerland/
+        - https://download.geofabrik.de/europe/germany/bayern/
+        - https://download.geofabrik.de/europe/germany/baden-wuerttemberg.html
+        - https://download.geofabrik.de/europe/germany/bayern/schwaben/index.html
+        - https://download.geofabrik.de/europe/germany/baden-wuerttemberg/tuebingen-regbez/index.html
+    licence:
+      name: Open Data Commons Open Database License (ODbL) 1.0
+      url: https://opendatacommons.org/licenses/odbl/1-0/
+      evidence:
+        - https://www.openstreetmap.org/copyright
+        - https://osmfoundation.org/wiki/Attribution_Guidelines
+    attribution: "© OpenStreetMap contributors"
+    redistribution: conditional
+    redistributionNote: >-
+      Link the visible map credit to https://www.openstreetmap.org/copyright. Include the ODbL text or link
+      and notices with the redistributed database. Public use of an adapted database triggers ODbL share-alike
+      and access to the derivative database or qualifying alteration material, including when a Produced Work
+      from that derivative is used publicly. Keep genuinely independent data separable and review mixed
+      outputs by their contents. The directory name alone has no effect on licensing.
+    requiredNotices:
+      - "Contains information from OpenStreetMap (https://www.openstreetmap.org/copyright), which is made available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/"
+    shareAlike: odbl
+    commercialUse: "yes"
+    granularity: Individual OSM nodes, ways and relations with volunteered tags.
+    updateCadence: Usually daily via Geofabrik. Use matched snapshot times across overlapping extracts.
+    fixtureSubset: Clip cached AT, CH, LI, Schwaben and Tübingen extracts. Geofabrik polygons for both German subregions intersect the WGS84 bbox. Keep way/node references, deduplicate by object type and ID, then derive crossings.
+    audit:
+      status: verified
+      evidence:
+        - https://download.geofabrik.de/europe/germany/bayern/schwaben.geojson
+        - https://download.geofabrik.de/europe/germany/baden-wuerttemberg/tuebingen-regbez.geojson
+        - https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline
+        - https://osmfoundation.org/wiki/Licence/Community_Guidelines/Collective_Database_Guideline_Guideline
+    openIssues:
+      - Verify the extraction halo and retained long ways against the projected fixture when staging.
+      - Freeze raw PBF hashes and specify ODbL source provision for public maps, edge/line JSON and GeoPackage exports.
+
+  - id: wikidata
+    name: Wikidata structured data via Wikidata Query Service (WDQS)
+    owner: Wikidata contributors, public WDQS operated by Wikimedia Foundation
+    tier: global
+    landingUrl: https://www.wikidata.org/wiki/Wikidata:Data_access
+    download:
+      - id: sparql
+        url: https://query.wikidata.org/sparql
+        method: GET for small queries, POST is documented for longer queries
+        files: []
+        format: SPARQL 1.1 results in JSON, CSV, TSV or XML
+        crs: "WGS84 for Earth coordinates. Other globes can occur in source statements."
+        approxSize: "38 B for the audit ASK response. SELECT size varies by query."
+        vintage: Live main graph, asynchronously indexed. Freeze the query, response and retrieval time.
+    access:
+      mode: anonymous
+      howToObtain: Use a descriptive User-Agent with project/version and contact. Allow one in-flight query in Atlas4X. The published limits are 60 s per query, 60 s processing per minute per IP plus agent, 30 errors per minute and 5 concurrent queries per IP. Honor Retry-After on HTTP 429.
+      evidence:
+        - https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual
+        - https://www.mediawiki.org/wiki/Wikidata_Query_Service/Implementation
+        - https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+        - https://query.wikidata.org/sparql?query=ASK%20%7B%20wd%3AQ40%20wdt%3AP31%20%3Fx%20%7D&format=json
+    licence:
+      name: CC0 1.0 Universal for Wikidata structured data
+      url: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+      evidence:
+        - https://www.wikidata.org/wiki/Wikidata:Licensing
+    attribution: "Wikidata contributors (CC0 1.0)"
+    redistribution: "yes"
+    redistributionNote: CC0 attribution is optional. This entry covers Wikidata statements and labels. Check separate terms for linked media, article text and external datasets.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Items and statements, with optional qualifiers and references.
+    updateCadence: Continuous edits, asynchronous WDQS synchronization.
+    fixtureSubset: Use geospatial box selection on P625 or a bounded set of QIDs. Read designation and visitors separately, preserving qualifiers, reference dates and missing values. Freeze and sort by stable identifiers for offline builds.
+    audit:
+      status: verified
+      evidence:
+        - https://www.wikidata.org/wiki/Property:P625
+        - https://www.wikidata.org/wiki/Property:P1435
+        - https://www.wikidata.org/wiki/Property:P1174
+    openIssues:
+      - Check actual coverage for heritage and visitor counts. The live check used only a tiny ASK.
+
+  - id: statat-aest-municipal
+    name: Municipal indicators from Abgestimmte Erwerbsstatistik and Arbeitsstättenzählung (OGDEXT_AEST_GEMTAB_1)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_AEST_GEMTAB_1
+    download:
+      - id: ogd-csv
+        url: https://data.statistik.gv.at/data/OGDEXT_AEST_GEMTAB_1.csv
+        files: [OGDEXT_AEST_GEMTAB_1.csv]
+        format: UTF-8 semicolon CSV with decimal commas
+        crs: null
+        approxSize: 2,824,540 B
+        vintage: 2011–2024, annual 31 October, updated 2026-06-09
+        notes: BESCH_AST workplace employment total, EDU_15_SEK and EDU_15_TER attainment shares age 15+, ALQ_15PLUS
+          register unemployment rate.
+      - id: labour-force-2024
+        url: 'https://www.statistik.at/gs-atlas/ATLAS_IMAP_WFS/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=ATLAS_IMAP_WFS:DATA_GEM_GDB_DDT_DS_PG&outputFormat=csv&viewparams=DDT%3Amv_t0368_them_aest_erwerb_2024%3BYEAR%3A2024-10-31%3BV1%3Aallgemeine_erwerbsquote%3BV1_ABS%3Aerwerbspersonen%3BV2%3Aerwerbspersonen%3BGEN%3A1000%3BV2FILTER%3A-1%3BWIENFLAG%3A23'
+        files: [aest-labour-force-2024.csv]
+        format: STATatlas public table export (UTF-8 CSV)
+        crs: null
+        vintage: 2024-10-31, AEST 2024 geography
+        notes: General activity rate table. V1_ABS is the resident labour force (employed plus unemployed).
+    access:
+      mode: anonymous
+      howToObtain: Direct OGD CSV and STATatlas HTTPS table export, HTTP 200 without credentials.
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_AEST_GEMTAB_1
+        - https://www.statistik.at/atlas/?mapid=them_bevoelkerung_erwerb&layerid=layer2&sublayerid=sublayer0
+    licence:
+      name: CC BY 4.0 International (OGD CSV); Statistik Austria AGB §10 (STATatlas labour-force table)
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_AEST_GEMTAB_1
+        - https://data.statistik.gv.at/web/?page=terms
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+    attribution: 'Datenquelle: Statistik Austria - data.statistik.gv.at (AEST CSV) und Statistik Austria (STATatlas, Allgemeine Erwerbsquote). Selected and modelled by Atlas4X.'
+    changes: Atlas4X harmonised municipality codes, combined the Vienna districts and modelled tile estimates for workplaces, education and labour.
+    redistribution: "conditional"
+    redistributionNote: The OGD CSV requires CC BY 4.0 §3(a) attribution and notice of modifications.
+      Statistik Austria AGB §10 permits reuse and adaptation of the published STATatlas table with correct reproduction and attribution.
+    requiredNotices:
+      - 'STATatlas labour-force table reuse: Statistik Austria AGB §10, https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen'
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: 2024 has 2,092 non-Vienna municipalities and 23 Vienna districts. Vienna is represented by its district
+      rows. Historical GKZ follow each reference date.
+    updateCadence: Annual, about 19 months after reference date.
+    fixtureSubset: Sum Vienna districts to 90001 and merge Fürstenfeld and Söchau to 62280.
+      Use GHSL non-residential weights for workplace totals and resident weights for numerators and denominators.
+      Derive the education denominator from the same-date AEST population and rounded share under age 15.
+    audit:
+      status: verified
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_AEST_GEMTAB_1
+    openIssues:
+      - Branch breakdown and exact education counts are absent from the CSV. Atlas4X carries the published rounding
+        into the modelled education numerators and age-eligible denominators.
+
+  - id: statat-workplace-employment
+    name: Workplace employment by industry (Arbeitsstättenzählung / Registerzählung)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/industrie-bau-handel-und-dienstleistungen/arbeitsstaettenzaehlung/arbeitsstaetten
+    download:
+      - id: section-probe
+        url: https://www.statistik.at/blickgem/G0501/g{gkz}.pdf
+        files: [g80207.pdf]
+        format: PDF report per municipality
+        crs: null
+        approxSize: 300,604 B for Bregenz sample
+        vintage: Censuses 2011 and 2021, 2025-01-01 geography in the Bregenz sample
+      - id: national-workbook
+        url: https://www.statistik.at/fileadmin/pages/187/AZ_AST_Daten2024.ods
+        files: [AZ_AST_Daten2024.ods]
+        format: ODS
+        crs: null
+        approxSize: 35,634 B
+        vintage: 31 October 2024
+      - id: municipal-workbook
+        url: https://www.statistik.at/fileadmin/pages/54/AEST_Gemeindeergebnisse_2024.ods
+        files: [AEST_Gemeindeergebnisse_2024.ods]
+        format: ODS
+        crs: null
+        approxSize: 1,342,486 B
+        vintage: 31 October 2024, on 2024 and 2026 geography
+      - id: statcube-census
+        url: https://statcube.at/statcube/opendatabase?id=deregz_rzaz_zr_astbesch
+        files: []
+        format: Manual STATcube export
+        crs: null
+        approxSize: null
+        vintage: Census series from 2011
+      - id: statcube-annual
+        url: https://statcube.at/statcube/opendatabase?id=deaest_zr_astext
+        files: []
+        format: Manual STATcube export
+        crs: null
+        approxSize: null
+        vintage: Annual series from 2011
+    access:
+      mode: anonymous
+      howToObtain: Published PDF and ODS anonymous. STATcube guest is limited and the cube URLs returned a session/login
+        screen. Detailed scope may require a registered paid account or a licensed provider extract.
+      evidence:
+        - https://www.statistik.at/statistiken/industrie-bau-handel-und-dienstleistungen/arbeitsstaettenzaehlung/arbeitsstaetten
+    licence:
+      name: Statistik Austria AGB §§2 and 10 and STATcube Nutzungsbedingungen §§1, 2, 4
+      url: https://www.statistik.at/datenbanken/statcube-statistische-datenbank/rechtliche-punkte
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+        - https://www.statistik.at/datenbanken/statcube-statistische-datenbank/rechtliche-punkte
+    attribution: STATISTIK AUSTRIA, Arbeitsstättenzählung, reference year as cited. Selected and modelled by Atlas4X.
+    changes: Atlas4X selected workplace counts by municipality for spatial modelling.
+    redistribution: conditional
+    redistributionNote: Retain correct source attribution and clearly identify excerpts and changes under AGB §10. Verify
+      product-specific restrictions and upstream rights before public redistribution. For a STATcube export, use the
+      §4.2 STATcube credit. §1.3 prohibits automated extraction.
+    shareAlike: none
+    commercialUse: unknown
+    granularity: GKZ workplace totals in OGD. Public municipal report has economic sections. Municipality-by-two-digit
+      ÖNACE division not confirmed.
+    updateCadence: Annual register counts, census product separately.
+    fixtureSubset: Use municipality workplace counts via non-residential fragment weights, using ÖNACE revision in metric
+      identity. A two-digit ÖNACE source is required for specialisation.
+    audit:
+      status: partly
+      evidence:
+        - https://www.statistik.at/statistiken/industrie-bau-handel-und-dienstleistungen/arbeitsstaettenzaehlung/arbeitsstaetten
+    openIssues:
+      - Ask Statistik Austria for an authorised bulk GKZ × 2-digit division table and its suppression, access and public
+        redistribution conditions. Check ÖNACE 2008 versus 2025.
+
+  - id: statat-income-district
+    name: Integrated wage and income tax statistics (Integrierte Lohn- und Einkommensteuerstatistik)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/volkswirtschaft-und-oeffentliche-finanzen/oeffentliche-finanzen/steuerstatistiken/integrierte-lohn-und-einkommensteuerstatistik
+    download:
+      - id: district-workbook
+        url: https://www.statistik.at/fileadmin/pages/245/8._Erhebungsmerkmale_der_Einkommensbezieher_innen_nach_Politischem_Bezirk.ods
+        files: [district-income.ods]
+        format: ODS
+        crs: null
+        approxSize: 130,210 B
+        vintage: Tax year 2023
+      - id: municipal-view
+        url: https://www.statistik.at/atlas/?mapid=them_oeffentliche_finanzen_steuer_lue&layerid=layer4&sublayerid=sublayer0
+        files: []
+        format: Interactive STATatlas map
+        crs: null
+        approxSize: null
+        vintage: Tax year 2023 for current map layer
+      - id: provincial-ogd
+        url: https://data.statistik.gv.at/data/OGD__steuer_lue_ab_2022_3_LUE22_3_1.csv
+        files: [OGD__steuer_lue_ab_2022_3_LUE22_3_1.csv]
+        format: CSV
+        crs: null
+        approxSize: null
+        vintage: Tax years from 2022, federal states
+    access:
+      mode: anonymous
+      howToObtain: Anonymous district workbook and municipal map metadata work. Municipal map has no supported table
+        export. Provincial CSV returned a busy HTML page on the live attempt.
+      evidence:
+        - https://www.statistik.at/statistiken/volkswirtschaft-und-oeffentliche-finanzen/oeffentliche-finanzen/steuerstatistiken/integrierte-lohn-und-einkommensteuerstatistik
+    licence:
+      name: Statistik Austria reuse terms (AGB §§2 and 10)
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD__steuer_lue_ab_2022_3_LUE22_3_1
+    attribution: STATISTIK AUSTRIA, Integrierte Lohn- und Einkommensteuerstatistik, 2023. Selected and modelled by Atlas4X.
+    changes: Atlas4X selected district income observations for modelling.
+    redistribution: conditional
+    redistributionNote: Retain correct source attribution and clearly identify excerpts and changes under AGB §10. Verify
+      product-specific restrictions and upstream rights before public redistribution. The linked provincial OGD product
+      has its own CC BY 4.0 record.
+    shareAlike: none
+    commercialUse: unknown
+    granularity: Public ODS at political district, OGD at federal state. The viewer displays mean person and household
+      incomes at municipality resolution, with suppression.
+    updateCadence: Annual, generally in the third year after the assessment year.
+    fixtureSubset: Use district-level mean per income recipient only if accepted. Derive means from sums and matching
+      counts and allocate both with the same weights to fragments.
+    audit:
+      status: partly
+      evidence:
+        - https://www.statistik.at/statistiken/volkswirtschaft-und-oeffentliche-finanzen/oeffentliche-finanzen/steuerstatistiken/integrierte-lohn-und-einkommensteuerstatistik
+    openIssues:
+      - Municipality-level bulk delivery and its terms remain open. Do not infer municipality income from district or
+        from resident headcount alone.
+
+  - id: ams-unemployment
+    name: Arbeitslose und Schulungsteilnehmer_innen nach Geschlecht (AL_SC_Geschlecht_Gemeinden)
+    owner: Arbeitsmarktservice Österreich (AMS)
+    tier: national
+    landingUrl: https://www.data.gv.at/datasets/cfe2ff7e9ad33c1ee053c630070ab101
+    download:
+      - id: municipal-csv
+        url: https://www.arbeitsmarktdatenbank.at/opendata/AL_SC_Geschlecht_Gemeinden.csv
+        files: [AL_SC_Geschlecht_Gemeinden.csv]
+        format: Semicolon CSV (legacy encoding, Windows-1252 sample)
+        crs: null
+        approxSize: 49,651,117 B
+        vintage: Month-end stocks January 2019 through October 2026 at audit
+        notes: AL for registered unemployed, SC for training participants. Vienna district keys. Observed data are sparse.
+      - id: rgs-csv
+        url: https://www.arbeitsmarktdatenbank.at/opendata/AL_NACE_RGS.csv
+        files: [AL_NACE_RGS.csv]
+        format: Semicolon CSV, non-UTF-8 in sample
+        crs: null
+        approxSize: 511,003,402 B
+        vintage: Monthly from 2019, ÖNACE 2025 from 2025 and recoded back to 2019
+    access:
+      mode: anonymous
+      howToObtain: Anonymous full CSV GET (200) or range GET (206). The municipal source is the finest verified AMS OGD.
+      evidence:
+        - https://www.data.gv.at/datasets/cfe2ff7e9ad33c1ee053c630070ab101
+    licence:
+      name: CC BY 4.0 International for municipal and RGS CSVs
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/cfe2ff7e9ad33c1ee053c630070ab101
+        - https://www.data.gv.at/api/hub/search/datasets/cfe2ff7e9ad53c1ee053c630070ab137
+    attribution: 'Quelle: Arbeitsmarktservice Österreich (AMS), Arbeitsmarktdatenbank. Selected and modelled by Atlas4X.'
+    changes: >-
+      Atlas4X selected monthly registered-unemployment counts, summed sex categories and allocated totals to tiles
+      using resident weights.
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+      This confirmation covers the municipal and RGS CSV distributions. Obtain or verify separate reuse terms for the
+      political-district workbook before public use.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Five-digit GKZ and Vienna districts in the municipal CSV. October 2026 AL rows cover 2,089 of 2,092
+      municipal equivalents. The separate RGS CSV uses labour-market districts.
+    updateCadence: Monthly stocks, inflows and outflows. Workbook annual average and months.
+    fixtureSubset: Use monthly AL counts by GKZ and allocate via resident-weighted fragments. Use the published female
+      and male categories. In the pinned October 2026 snapshot, both disjoint sex-category sums reconcile
+      exactly to the published totals. The national municipality partition has three inferred zero keys.
+    audit:
+      status: verified
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/cfe2ff7e9ad33c1ee053c630070ab101
+        - https://www.data.gv.at/api/hub/search/datasets/cfe2ff7e9ad53c1ee053c630070ab137
+        - https://www.ams.at/arbeitsmarktdaten-und-medien/arbeitsmarkt-daten-und-arbeitsmarkt-forschung/berichte-und-auswertungen
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_AMB_1
+    openIssues:
+      - Reconcile each future snapshot to independent national totals before inferring zeros from absent keys.
+
+  - id: statat-tourism-municipal
+    name: Municipal accommodation statistics (STATatlas seasonal overnight stays and bed capacity candidates)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/tourismus-und-verkehr/tourismus/beherbergung/ankuenfte-naechtigungen
+    download:
+      - id: summer-nights
+        url: https://www.statistik.at/gs-atlas/ATLAS_IMAP_WFS/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application%2Fjson&typeName=ATLAS_IMAP_WFS%3ADATA_GEM_GDB_DDT_DS_PG&viewparams=DDT%3Amv_t0363_them_tourismus_sommer_2025%3BYEAR%3A2025-01-01%3BV1%3Au%3BV2%3Au%3BV1_ABS%3Au%3BGEN%3A1000%3BV2FILTER%3A-1%3BWIENFLAG%3A1
+        files: [summer-2025-nights.json]
+        format: WFS JSON table (null geometries)
+        crs: null
+        approxSize: 432,021 B
+        vintage: May–October 2025
+      - id: winter-nights
+        url: https://www.statistik.at/gs-atlas/ATLAS_IMAP_WFS/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application%2Fjson&typeName=ATLAS_IMAP_WFS%3ADATA_GEM_GDB_DDT_DS_PG&viewparams=DDT%3Amv_t0364_them_tourismus_winter_2025%3BYEAR%3A2025-01-01%3BV1%3Au%3BV2%3Au%3BV1_ABS%3Au%3BGEN%3A1000%3BV2FILTER%3A-1%3BWIENFLAG%3A1
+        files: [winter-2024-25-nights.json]
+        format: WFS JSON table (null geometries)
+        crs: null
+        approxSize: 431,047 B
+        vintage: November 2024–April 2025
+      - id: top10-beds
+        url: https://www.statistik.at/fileadmin/pages/71/BettenTop10GemeindenSommer2025.ods
+        files: [BettenTop10GemeindenSommer2025.ods]
+        format: ODS
+        crs: null
+        approxSize: 6,729 B
+        vintage: Summer 2025, top ten only
+      - id: statcube-nights
+        url: https://statcube.at/statcube/opendatabase?id=detouextkal
+        files: []
+        format: Manual STATcube export
+        crs: null
+        approxSize: null
+        vintage: Calendar-year accommodation statistics
+      - id: statcube-beds
+        url: https://statcube.at/statcube/opendatabase?id=def1459
+        files: []
+        format: Manual STATcube export
+        crs: null
+        approxSize: null
+        vintage: Accommodation capacity statistics
+    access:
+      mode: anonymous
+      howToObtain: Anonymous STATatlas download table and WFS request. The OGD nights CSV is provincial. STATcube exact
+        bulk export availability remains unverified.
+      evidence:
+        - https://www.statistik.at/statistiken/tourismus-und-verkehr/tourismus/beherbergung/ankuenfte-naechtigungen
+    licence:
+      name: Statistik Austria website Impressum and AGB §§2 and 10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+        - https://www.statistik.at/atlas/?mapid=them_tourismus_sommer_uebernachtungen
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/impressum
+    attribution: 'Quelle: STATISTIK AUSTRIA, Beherbergungsstatistik via STATatlas. © Statistik Austria - Kartographie
+      und GIS. Selected and modelled by Atlas4X.'
+    changes: Atlas4X reconciled the joint Obertauern report and modelled seasonal nights in tiles using built-up-area weights with an area fallback.
+    redistribution: conditional
+    redistributionNote: >-
+      The owner chose Statistik Austria AGB §10 on 2026-11-29 for reuse of the two free STATatlas seasonal nights tables.
+      The general terms allow accurate commercial and non-commercial reuse with STATISTIK AUSTRIA attribution and
+      a notice of changes. Atlas4X ships both in credits.json. The forwarding restrictions in §10 apply to paid
+      links and files.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: All 2,092 GKZ keys in the sampled seasonal table responses, with values only where published. Bed counts
+      sampled for ten municipalities only.
+    updateCadence: Monthly demand observations, seasonal map snapshots. Capacity is surveyed annually.
+    fixtureSubset: Both seasonal snapshots are pinned and match all 2,092 keys. Count the shared Obertauern report once.
+      Preserve missing values and allocate reported counts on BEV fragments.
+    audit:
+      status: verified
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+        - https://www.statistik.at/statistiken/tourismus-und-verkehr/tourismus/beherbergung/ankuenfte-naechtigungen
+        - https://www.statistik.at/statistiken/tourismus-und-verkehr/tourismus/beherbergung/betriebe-betten
+        - https://www.statistik.at/fileadmin/publications/Tourismus2025_barr.pdf
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_touextsai_Tour_UA_1
+    openIssues:
+      - National municipal bed counts remain unavailable.
+
+  - id: eea-natura-2000
+    name: Natura 2000 (vector), end 2024
+    owner: European Environment Agency (EEA) / European Commission DG ENV
+    tier: EU
+    landingUrl: https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4
+    download:
+      - id: vector-distribution
+        url: https://sdi.eea.europa.eu/data/91357f39-7866-41ce-b447-43905c364ec8
+        files: []
+        format: GeoPackage or SHP/FileGDB archive via EEA distribution record
+        crs: EPSG:3035 or EPSG:4326 by edition. Check selected archive.
+        approxSize: null
+        vintage: Natura 2000 (vector), end 2024
+      - id: webdav-distribution
+        url: https://sdi.eea.europa.eu/webdav/datastore/public/eea_v_3035_100_k_natura2000_p_2024_v01_r00
+        files: []
+        format: EEA WebDAV distribution directory
+        crs: EPSG:3035 indicated by directory name, files unverified
+        approxSize: null
+        vintage: Natura 2000 (vector), end 2024
+      - id: viewer-service
+        url: https://bio.discomap.eea.europa.eu/arcgis/rest/services/ProtectedSites/Natura2000Sites/MapServer
+        files: []
+        format: ArcGIS REST map service with advertised WMS
+        crs: Unverified
+        approxSize: null
+        vintage: Rolling viewer layer, edition unverified
+        notes: REST metadata, WMS and candidate WFSServer GetCapabilities timed out. A WFS vector route is unverified.
+    access:
+      mode: anonymous
+      howToObtain: The public EEA distribution and DOI were retried with bounded requests. Both timed out, as did the
+        viewer service. The Austrian OGD compilation is catalogued as at-natura-2000.
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4
+    licence:
+      name: CC BY 4.0 International for selected public Austrian vector data
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4
+        - https://doi.org/10.2909/91357f39-7866-41ce-b447-43905c364ec8
+    attribution: © Directorate-General for Environment (DG ENV), Natura 2000, end 2024, via EEA. Clipped, unioned and
+      reprojected by Atlas4X.
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+      Keep dataset-specific credits and public edition.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: EU site polygons for birds and habitats directives, including Austria.
+    updateCadence: Annual reporting and publication; pin the specific edition.
+    fixtureSubset: Clip to the AT world, reproject to EPSG:3035 and intersect with Austrian tile portions. Select AT
+      site codes, dissolve the combined SCI/SAC and SPA polygons for union area, and retain separate designation shares.
+    audit:
+      status: partly
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/6fc8ad2d-195d-40f4-bdec-576e7d1268e4
+        - https://sdi.eea.europa.eu/data/91357f39-7866-41ce-b447-43905c364ec8
+    openIssues:
+      - Attempts to download the full archive timed out at the distribution endpoint. Obtain and pin the archive, then
+        reconcile site codes, geometry and designation overlaps with the Austrian compilation. Preserve the
+        distinction between incomplete coverage and an observed zero.
+
+  - id: eea-natda
+    name: Nationally designated areas for public access (CDDA / NatDA), v24 July 2026
+    owner: EEA / Eionet, Austrian Environment Agency and Länder
+    tier: EU
+    landingUrl: https://www.eea.europa.eu/en/datahub/datahubitem-view/f60cec02-6494-4d08-b12d-17a37012cb28
+    download:
+      - id: vector-distribution
+        url: https://sdi.eea.europa.eu/data/028003e7-7585-4d69-92fc-7f81e0cc2340
+        files: []
+        format: GeoPackage or SHP/FileGDB archive via EEA distribution record
+        crs: EPSG:3035 or EPSG:4326 by edition. Check selected archive.
+        approxSize: null
+        vintage: Nationally designated areas for public access (CDDA / NatDA), v24 July 2026
+      - id: tabular-distribution
+        url: https://sdi.eea.europa.eu/data/e92c2b84-abee-4da2-b3fe-5be5f0f91066
+        files: []
+        format: CSV distribution record
+        crs: null
+        approxSize: null
+        vintage: July 2026 public edition
+        notes: Join the designation type dictionary to the vector data.
+    access:
+      mode: anonymous
+      howToObtain: EEA Datahub publicly links the distribution record. Direct archive access and REST samples failed
+        from this environment.
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/f60cec02-6494-4d08-b12d-17a37012cb28
+    licence:
+      name: CC BY 4.0 International for selected public Austrian vector data
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/f60cec02-6494-4d08-b12d-17a37012cb28
+        - https://doi.org/10.2909/028003e7-7585-4d69-92fc-7f81e0cc2340
+    attribution: © European Environment Agency (EEA), NatDA July 2026. Austrian data from the nine Länder, aggregated
+      by the Austrian Environment Agency. Clipped, unioned and reprojected by Atlas4X.
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+      Keep dataset-specific credits and public edition.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Public national and subnational designations including Austria. Public edition excludes withheld or
+      restricted records.
+    updateCadence: Annual reporting and publication; pin the specific edition.
+    fixtureSubset: Clip to the AT world, reproject to EPSG:3035 and intersect with Austrian tile portions. Select AT
+      and join the designation dictionary. Use Austrian national-park designations only after checking the six parks
+      against the national authoritative names and extents.
+    audit:
+      status: partly
+      evidence:
+        - https://www.eea.europa.eu/en/datahub/datahubitem-view/f60cec02-6494-4d08-b12d-17a37012cb28
+        - https://sdi.eea.europa.eu/data/028003e7-7585-4d69-92fc-7f81e0cc2340
+    openIssues:
+      - The distribution endpoint timed out. Obtain and pin the matching vector and designation archives before use.
+
+  - id: at-national-parks
+    name: Naturschutzgebiete Österreich 2026, national park subset
+    owner: Umweltbundesamt Österreich, aggregating Länder INSPIRE services
+    tier: national
+    landingUrl: https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    download:
+      - id: official-protected-areas
+        url: https://docs.umweltbundesamt.at/s/P9iB22b4HNTFb3W/download?atlas4x=full
+        files: [SG_AT_2026.zip]
+        format: ZIP of GeoPackage and PDF codebook
+        crs: EPSG:3035 for NP_AT_2026
+        approxSize: 120,879,657 B
+        vintage: Reference 2025-12-31, queried from Länder services 2026-05-07, published 2026-05-15
+        notes: NP_AT_2026 includes both whole-park and zonation records. The codebook flags missing Lower Austria zonation.
+    access:
+      mode: anonymous
+      howToObtain: Anonymous download pinned in at.lock.json. The archive supplies all six parks and three Hohe Tauern Länder.
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    licence:
+      name: CC BY 4.0 International for the Umweltbundesamt OGD archive
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    attribution: 'Zusammenstellung durch Umweltbundesamt basierend auf INSPIRE-Services der Länder: © Land Burgenland,
+      Land Kärnten, Land Niederösterreich, Land Oberösterreich, Land Salzburg, Land Steiermark, Land Tirol, Land Vorarlberg,
+      Stadt Wien. Clipped and dissolved by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+      The web GIS of Nationalparks Austria is a validation reference with separate unverified reuse terms.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Austria-wide protected area polygons, lines and points. National park polygons are under the national
+      category NP.
+    updateCadence: Annual.
+    fixtureSubset: Austria world only. Union NP and NPZ records across Länder before intersecting tiles and municipal boundaries.
+    audit:
+      status: verified
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+        - https://webgis.nationalparksaustria.at/gisserver/rest/services/Nationalparks_Austria_WebMap_MIL1/MapServer/1
+        - https://www.umweltbundesamt.at/umweltthemen/naturschutz/schutzgebiete/nationalparks
+    openIssues:
+      - Several protection categories and some park zonation are incomplete in the source. Atlas4X publishes total park coverage.
+
+  - id: geosphere-spartacus-normals
+    name: SPARTACUS v3 annual grids for derived 1991–2020 climate normals
+    owner: GeoSphere Austria
+    tier: national
+    landingUrl: https://data.hub.geosphere.at/en/dataset/spartacus-v3-1y-1km
+    download:
+      - id: annual-grid
+        url: "https://dataset.api.hub.geosphere.at/v1/grid/historical/spartacus-v3-1y-1km?parameters=TM&parameters=RR&parameters=SA&start=1991-01-01&end=2020-01-01&output_format=netcdf&bbox={bbox}"
+        files: [spartacus-1991-2020-west.nc, spartacus-1991-2020-east.nc]
+        format: NetCDF-4
+        crs: EPSG:3416 native grid; EPSG:4326 API bbox
+        approxSize: 14 MB across two NetCDF windows
+        vintage: 1991–2020 selected from live annual series
+        notes: Two pinned west/east windows with one identical common native column. Bbox order south,west,north,east.
+      - id: monthly-grid
+        url: https://dataset.api.hub.geosphere.at/v1/grid/historical/spartacus-v3-1m-1km
+        files: []
+        format: NetCDF or GeoJSON
+        crs: EPSG:3416 native grid; EPSG:4326 API bbox
+        approxSize: 4,989 B for 12 cells × one month in GeoJSON
+        vintage: 1991–2020 selected from live monthly series
+    access:
+      mode: anonymous
+      howToObtain: Anonymous API GETs supply all 30 years and all three fields in two windows, below the API request cap.
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/spartacus-v3-1y-1km
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/spartacus-v3-1y-1km
+        - https://data.hub.geosphere.at/en/dataset/spartacus-v3-1m-1km
+    attribution: >-
+      GeoSphere Austria, SPARTACUS v3 annual data, https://doi.org/10.60669/s7ws-8v33 (CC BY 4.0).
+      Atlas4X calculated area-weighted 1991–2020 normals.
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Austria-wide 1 km grid. Coverage differs by variable at the national edge.
+    updateCadence: Historical annual and monthly grids receive extensions and revisions; pin 1991–2020 snapshots.
+    fixtureSubset: Austria world only. Require all 30 observations per native pixel and at least 50% valid area in each tile
+      or municipality. Calculate from annual TM (°C), RR (kg/m² as mm) and SA (seconds converted to hours).
+    audit:
+      status: verified
+      evidence:
+        - https://dataset.api.hub.geosphere.at/v1/grid/historical/spartacus-v3-1y-1km/metadata
+        - https://dataset.api.hub.geosphere.at/v1/docs/user-guide/type.html
+    openIssues: []
+
+  - id: geosphere-snowgrid-cl
+    name: SNOWGRID Klima v2.1 (SNOWGRID-CL)
+    owner: GeoSphere Austria
+    tier: national
+    landingUrl: https://data.hub.geosphere.at/en/dataset/snowgrid_cl-v2-1d-1km
+    download:
+      - id: daily-grid
+        url: https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km
+        files: []
+        format: NetCDF or GeoJSON
+        crs: EPSG:3416 native grid; EPSG:4326 API bbox
+        approxSize: 3,467 B for 12 cells × one day in GeoJSON
+        vintage: Daily 1961 onward, audit metadata through 2026-11-25
+        notes: snow_depth in m and swe_tot in kg/m². Bbox order south,west,north,east.
+    access:
+      mode: anonymous
+      howToObtain: Anonymous metadata and bounded GeoJSON and NetCDF grid GETs succeeded.
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/snowgrid_cl-v2-1d-1km
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/snowgrid_cl-v2-1d-1km
+    attribution: GeoSphere Austria, SNOWGRID Klima v2.1 (CC BY 4.0). Selected and aggregated by Atlas4X.
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Austria-wide modelled 1 km daily snow depth and snow water equivalent.
+    updateCadence: Daily updates, with recent data subject to revision.
+    fixtureSubset: Compute snow-cover days under an explicit depth threshold or a seasonal snow-depth climatology, then
+      area-weight valid pixels onto tiles.
+    audit:
+      status: verified
+      evidence:
+        - https://dataset.api.hub.geosphere.at/v1/grid/historical/snowgrid_cl-v2-1d-1km/metadata
+    openIssues:
+      - Agree threshold, seasonal window and minimum valid days first. Keep genuine zero separate from NoData and cap
+        request size by splitting dates or windows.
+
+  - id: wikidata-heritage-at
+    name: Wikidata structured heritage data for Austria
+    owner: Wikidata contributors, WDQS operated by Wikimedia Foundation
+    tier: global
+    landingUrl: https://www.wikidata.org/wiki/Wikidata:Data_access
+    download:
+      - id: sparql
+        url: https://query.wikidata.org/sparql
+        files: [heris-coordinates-2026-11-27.json, unesco-components-2026-11-27.json]
+        format: SPARQL SELECT results JSON
+        crs: null
+        approxSize: 14.8 MB for HERIS coordinates and 27 kB for UNESCO components
+        vintage: Live graph checked 2026-11-27
+        notes: The snapshot pins P9154 and P625 and includes a reviewed crosswalk from current UNESCO component IDs to P625 points.
+    access:
+      mode: anonymous
+      howToObtain: Anonymous GET with descriptive User-Agent. Snapshot bounded queries, honor 429 Retry-After and use
+        sequential requests.
+      evidence:
+        - https://www.wikidata.org/wiki/Wikidata:Data_access
+    licence:
+      name: CC0 1.0 Universal for Wikidata structured data
+      url: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+      evidence:
+        - https://www.wikidata.org/wiki/Wikidata:Licensing
+    attribution: Wikidata contributors (CC0 1.0). Heritage snapshot selected by Atlas4X.
+    redistribution: "yes"
+    redistributionNote: CC0 §2 waives applicable rights, with §3 fallback permission. Attribution optional for structured
+      data; linked media and text have their own licences.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Item-level heritage statements, identifiers and coordinates. Global graph with variable completeness;
+      Austria selection and official component validation needed.
+    updateCadence: Continuously edited and asynchronously indexed.
+    fixtureSubset: Match UNESCO component IDs to UNESCO inventory. Assign validated P625 points to 5 km tiles, deduplicate
+      by QID and verified IDs, and label that monument density measures source coverage.
+    audit:
+      status: verified
+      evidence:
+        - https://whc.unesco.org/en/statesparties/at/
+        - https://www.wikidata.org/wiki/Property:P2951
+        - https://www.wikidata.org/wiki/Property:P1174
+        - https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual
+    openIssues:
+      - The UNESCO crosswalk represents all 12 Austrian properties with partial Danube Limes coverage.
+        P1174 remains too sparse for a comparative ranking.
+
+  - id: bda-monuments-2026
+    name: Denkmalliste gemäß § 3 Abs. 3 DMSG (nine provincial CSVs, 2026)
+    owner: Bundesdenkmalamt (BDA)
+    tier: national
+    landingUrl: https://www.bda.gv.at/service/unterschutzstellung/denkmalverzeichnis/denkmalliste-gemaess-3-dmsg.html
+    download:
+      - id: burgenland
+        url: https://www.bda.gv.at/dam/jcr:850b0286-269a-48dd-b1f1-2d1c8b2e81a3/~Bgld._2026raw+ID_2174POS.csv
+        files: [denkmalliste-burgenland-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 381.2 kB
+        vintage: 2026 publication edition
+      - id: kaernten
+        url: https://www.bda.gv.at/dam/jcr:407564a5-f51c-4663-a53d-202a0cce49db/~Ktn._2026raw+ID_3105POS.csv
+        files: [denkmalliste-kaernten-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 572.9 kB
+        vintage: 2026 publication edition
+      - id: niederoesterreich
+        url: https://www.bda.gv.at/dam/jcr:97784bb5-9a75-4de1-9327-09b04235215c/~N%C3%96_2026raw+ID_10900POS.csv
+        files: [denkmalliste-niederoesterreich-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 1.9 MB
+        vintage: 2026 publication edition
+      - id: oberoesterreich
+        url: https://www.bda.gv.at/dam/jcr:757e3af2-4e76-4b40-8ad6-d38dadae50ab/~O%C3%96_2026raw+ID_5982POS.csv
+        files: [denkmalliste-oberoesterreich-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 1.0 MB
+        vintage: 2026 publication edition
+      - id: salzburg
+        url: https://www.bda.gv.at/dam/jcr:15a3d8b0-db0a-4227-9cbe-dd8ace856dea/~Sbg._2026raw+ID_2257POS.csv
+        files: [denkmalliste-salzburg-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 378.3 kB
+        vintage: 2026 publication edition
+      - id: steiermark
+        url: https://www.bda.gv.at/dam/jcr:f94d8e7f-ad4e-4068-b464-2a8d778fda12/~Stmk._2026raw+ID_5222POS.csv
+        files: [denkmalliste-steiermark-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 906.8 kB
+        vintage: 2026 publication edition
+      - id: tirol
+        url: https://www.bda.gv.at/dam/jcr:51eeca38-0b23-49f5-8eec-0880ff513471/~Tir._2026raw+ID_4943POS.csv
+        files: [denkmalliste-tirol-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 782.5 kB
+        vintage: 2026 publication edition
+      - id: vorarlberg
+        url: https://www.bda.gv.at/dam/jcr:0f166d8a-1625-424e-9b0e-b72627d60bc4/~Vbg._2026raw+ID_1696POS.csv
+        files: [denkmalliste-vorarlberg-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 277,317 B
+        vintage: 2026 publication edition
+      - id: wien
+        url: https://www.bda.gv.at/dam/jcr:f9489bdd-e757-4d13-9d77-05c8905920b3/~W_2026raw+ID_3410POS.csv
+        files: [denkmalliste-wien-2026.csv]
+        format: UTF-8 BOM semicolon CSV
+        crs: null
+        approxSize: 589.3 kB
+        vintage: 2026 publication edition
+    access:
+      mode: anonymous
+      howToObtain: Anonymous official CSVs. All nine distribution URLs and local cache filenames are pinned in the AT lock.
+      evidence:
+        - https://www.bda.gv.at/service/unterschutzstellung/denkmalverzeichnis/denkmalliste-gemaess-3-dmsg.html
+    licence:
+      name: Official free work (Austrian UrhG §7(1)); distributions marked CC BY, version unspecified
+      url: https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001848&Paragraf=7
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-burgenland-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-kaernten-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-niederoesterreich-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-oberoesterreich-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-salzburg-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-steiermark-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-tirol-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-vorarlberg-2026
+        - https://www.data.gv.at/api/hub/search/datasets/https-katalog-datenservices-gv-at-id-datasets-denkmalliste-wien-2026
+    attribution: 'Quelle: Bundesdenkmalamt, Denkmalliste gemäß § 3 Abs. 3 DMSG, Ausgabe 2026. Selected and modelled
+      by Atlas4X.'
+    changes: >-
+      Atlas4X counted unique HERIS IDs by municipality and assigned matched listings to tiles using Wikidata
+      coordinates validated against the listed municipalities.
+    redistribution: "yes"
+    redistributionNote: BDA catalogue records describe the lists as free works under §7(1) and mark each CSV CC BY.
+      Retain attribution and identify modifications. Licence finding covers these CSVs, excluding linked media, HERIS
+      service extracts and external geocoders.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Protected immovable monuments by Land, municipality name, cadastral locality and address or parcel.
+      HERIS-ID, no coordinates.
+    updateCadence: Annual publications per DMSG, normally by end of June. Pin each CSV and its companion edition date.
+    fixtureSubset: Join by verified HERIS IDs or Land and cadastral-to-municipality crosswalk. For tile counts require
+      a defensible coordinate join and track unmatched objects by municipality.
+    audit:
+      status: verified
+      evidence:
+        - https://www.bda.gv.at/service/unterschutzstellung/denkmalverzeichnis/denkmalliste-gemaess-3-dmsg.html
+    openIssues:
+      - Join HERIS-ID to Wikidata P9154 and verify P625 against BEV municipalities. Coverage by Land is in the source audit.
+        The lists are informational and describe immovable listed objects without protection extents.
+
+  - id: bkg-vg250
+    name: VG250 administrative areas, 31 December 2025 (Germany)
+    owner: Bundesamt für Kartographie und Geodäsie (BKG)
+    tier: national
+    landingUrl: https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/verwaltungsgebiete/verwaltungsgebiete-1-250-000-stand-31-12-vg250-31-12.html
+    download:
+      - id: gpkg
+        url: https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_1231/aktuell/vg250_12-31.utm32s.gpkg.ebenen.zip
+        files: [vg250_12-31.utm32s.gpkg.ebenen.zip]
+        format: ZIP of GeoPackage
+        crs: EPSG:25832
+        approxSize: 70,627,276 B
+        vintage: 2025-12-31, released 2026-06-10
+    access:
+      mode: anonymous
+      howToObtain: Anonymous byte-range GET returned 206 and identified DE_VG250.gpkg in the ZIP directory.
+      evidence:
+        - https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/verwaltungsgebiete/verwaltungsgebiete-1-250-000-stand-31-12-vg250-31-12.html
+    licence:
+      name: Datenlizenz Deutschland Namensnennung 2.0
+      url: https://www.govdata.de/dl-de/by-2-0
+      evidence:
+        - https://sgx.geodatenzentrum.de/web_public/gdz/lizenz/deu/nutzungsbedingungen_vg250.pdf
+    attribution: '© BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf.
+      Clipped and reprojected by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: Licence §§1–2 permit redistribution and adaptation with source notice, links and clear indication
+      of changes. For web use link BKG and dl-de/by-2-0 as required by the product.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Germany from state to municipality at 1:250,000. Select VG250_STA for country shares.
+    updateCadence: Annual 31 December edition. Rolling aktuell URL, pin bytes.
+    fixtureSubset: Reproject DE and intersect with the atlas staging halo. Reconcile against BEV and swisstopo and mask
+      the Obersee as undetermined.
+    audit:
+      status: verified
+      evidence:
+        - https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/verwaltungsgebiete/verwaltungsgebiete-1-250-000-stand-31-12-vg250-31-12.html
+    openIssues:
+      - Validate full geometry and seam metrics, including Jungholz and Obersee.
+
+  - id: istat-confini
+    name: Confini delle unità amministrative a fini statistici, 1 January 2026 (Italy)
+    owner: Istituto nazionale di statistica (Istat)
+    tier: national
+    landingUrl: https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+    download:
+      - id: generalised
+        url: https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip
+        files: [Limiti01012026_g.zip]
+        format: ZIP of Shapefiles
+        crs: EPSG:32632 (WGS 84 / UTM zone 32N)
+        approxSize: 10,450,609 B
+        vintage: '2026-01-01'
+      - id: detailed
+        url: https://www.istat.it/storage/cartografia/confini_amministrativi/non_generalizzati/2026/Limiti01012026.zip
+        files: [Limiti01012026.zip]
+        format: ZIP of Shapefiles
+        crs: EPSG:32632 (WGS 84 / UTM zone 32N)
+        approxSize: null
+        vintage: '2026-01-01'
+    access:
+      mode: anonymous
+      howToObtain: Anonymous 206 ZIP ranges retrieved the generalised region shapefile components, with 20 DBF rows.
+      evidence:
+        - https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+    licence:
+      name: CC BY 4.0 International (Istat legal notice)
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+        - https://www.istat.it/en/legal-notice/
+    attribution: 'Fonte: Istat, Confini delle unità amministrative, 1 gennaio 2026. Clipped, dissolved and reprojected
+      by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Italy-wide region, province, municipality polygons. Dissolve region polygons for IT country coverage.
+    updateCadence: Annual reference date with historical downloads and possible geometry revisions.
+    fixtureSubset: Test generalised and detailed borders at the BEV seam. Prefer detailed where generalisation produces
+      unacceptable gaps.
+    audit:
+      status: verified
+      evidence:
+        - https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+    openIssues:
+      - Pin the full file and validate dissolve including enclaves, polygon validity and border shares.
+
+  - id: si-gurs-rpe
+    name: Register of Spatial Units (RPE), municipalities (Slovenia)
+    owner: Geodetska uprava Republike Slovenije (GURS)
+    tier: national
+    landingUrl: https://www.e-prostor.gov.si/en/access-to-geodetic-data/
+    download:
+      - id: municipality-wfs
+        url: https://ipi.eprostor.gov.si/wfs-si-gurs-rpe/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=SI.GURS.RPE%3AOBCINE&outputFormat=application%2Fjson
+        files: []
+        format: WFS GeoJSON
+        crs: EPSG:3794 native
+        approxSize: 69,390 B for one feature
+        vintage: Live register
+    access:
+      mode: anonymous
+      howToObtain: Anonymous capabilities and one municipal polygon returned HTTP 200. Full register also offered through
+        public JGP.
+      evidence:
+        - https://www.e-prostor.gov.si/en/access-to-geodetic-data/
+    licence:
+      name: CC BY 4.0 International (GURS general terms)
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.e-prostor.gov.si/en/access-to-geodetic-data/
+        - https://www.e-prostor.gov.si/fileadmin/struktura/EGP/General_terms.pdf
+    attribution: 'Vir: Geodetska uprava Republike Slovenije (GURS), Register prostorskih enot. Clipped, dissolved and
+      reprojected by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Countrywide municipalities, national outline via dissolve. Dedicated national border register also
+      exists.
+    updateCadence: Live register, pin retrieval date. Fixed cadence not specified in the access terms.
+    fixtureSubset: Use municipality dissolve for country share. Validate national border agreement and SI–AT edge coverage.
+    audit:
+      status: verified
+      evidence:
+        - https://www.e-prostor.gov.si/en/access-to-geodetic-data/
+    openIssues:
+      - Verify full WFS paging and spatial references, dissolved totals and seam tolerances.
+
+  - id: hu-lechner-boundaries
+    name: Magyar Közigazgatási Határ adatbázis (Hungary)
+    owner: Lechner Knowledge Centre
+    tier: national
+    landingUrl: https://data.lechnerkozpont.hu/adatkor/magyar-kozigazgatasi-hatar-adatbazis
+    download:
+      - id: catalogue
+        url: https://inspire.lechnerkozpont.hu/inspire/atom/data/
+        files: []
+        format: INSPIRE catalogue/Atom; distribution format unverified
+        crs: Unverified
+        approxSize: null
+        vintage: Current product, cut date unverified
+    access:
+      mode: anonymous
+      howToObtain: Provider describes partly free and partly paid access and points to Geoshop. Anonymous Atom probe
+        returned 403. Country geometry order/access terms unverified.
+      evidence:
+        - https://data.lechnerkozpont.hu/adatkor/magyar-kozigazgatasi-hatar-adatbazis
+    licence:
+      name: Product-specific rights unverified
+      url: https://data.lechnerkozpont.hu/adatkor/magyar-kozigazgatasi-hatar-adatbazis
+      evidence:
+        - https://data.lechnerkozpont.hu/adatkor/magyar-kozigazgatasi-hatar-adatbazis
+    attribution: Lechner Tudásközpont, Magyar Közigazgatási Határ adatbázis (provisional credit).
+    redistribution: conditional
+    redistributionNote: Obtain the selected edition’s explicit derivation and public redistribution rights before selection.
+    shareAlike: none
+    commercialUse: unknown
+    granularity: Country, region, county, district and settlement boundaries in several generalisation levels.
+    updateCadence: Unverified for chosen product.
+    fixtureSubset: Use country polygon for HU shares if rights and geometry are confirmed.
+    audit:
+      status: partly
+      evidence:
+        - https://data.lechnerkozpont.hu/adatkor/magyar-kozigazgatasi-hatar-adatbazis
+    openIssues:
+      - No suitably licensed national vector acquired. Use validated OSM Hungary in U1.
+
+  - id: sk-zbgis-boundaries
+    name: ZBGIS Territorial and Administrative Arrangement (Slovakia)
+    owner: GKÚ Bratislava
+    tier: national
+    landingUrl: https://www.skgeodesy.sk/geoportal-en/zbgis/download/?forceBrowserDetector=blind
+    download:
+      - id: gpkg-generalisation-3
+        url: https://opendata.skgeodesy.sk/static/ZBGIS/usj/ah_gpkg_3.zip
+        files: [ah_gpkg_3.zip]
+        format: ZIP of GeoPackage
+        crs: EPSG:5514
+        approxSize: 1,899,134 B
+        vintage: Cached live ZIP member dated 2026-08-26
+      - id: gpkg-basic
+        url: https://opendata.skgeodesy.sk/static/ZBGIS/usj/ah_gpkg_0.zip
+        files: [ah_gpkg_0.zip]
+        format: ZIP of GeoPackage
+        crs: EPSG:5514
+        approxSize: null
+        vintage: Rolling product
+    access:
+      mode: anonymous
+      howToObtain: Anonymous small ZIP verified; provider page also offers finer generalisations and basic data.
+      evidence:
+        - https://www.skgeodesy.sk/geoportal-en/zbgis/download/?forceBrowserDetector=blind
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.skgeodesy.sk/geoportal-en/zbgis/download/?forceBrowserDetector=blind
+    attribution: 'Zdroj: GKÚ Bratislava, ZBGIS – administratívne hranice (CC BY 4.0). Clipped and reprojected by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: One country feature in sr_3, plus regions, districts, municipalities and cadastral areas.
+    updateCadence: Rolling files; page cut-date prose and observed ZIP member timestamps differ.
+    fixtureSubset: Intersect country layer with atlas tiles in EPSG:3035. Compare basic or lower generalisation at the
+      BEV seam.
+    audit:
+      status: verified
+      evidence:
+        - https://www.skgeodesy.sk/geoportal-en/zbgis/download/?forceBrowserDetector=blind
+    openIssues:
+      - Verify edition/reference date from the selected payload and validate seam after reprojection.
+
+  - id: cz-ruian-boundaries
+    name: RÚIAN SHP for the state (Czechia)
+    owner: Český úřad zeměměřický a katastrální (ČÚZK)
+    tier: national
+    landingUrl: https://atom.cuzk.gov.cz/get.ashx?format=json&searchTerms=R%C3%9AIAN+st%C3%A1t
+    download:
+      - id: state-shp
+        url: https://services.cuzk.gov.cz/shp/stat/epsg-5514/1.zip
+        files: [1.zip]
+        format: ZIP of Shapefiles
+        crs: EPSG:5514
+        approxSize: 252,920,549 B in Atom response
+        vintage: Atom updated 2026-11-26T19:32:17+01:00
+        notes: Select STATY_P.
+    access:
+      mode: anonymous
+      howToObtain: Anonymous Atom lookup and ZIP byte ranges succeeded.
+      evidence:
+        - https://atom.cuzk.gov.cz/get.ashx?format=json&searchTerms=R%C3%9AIAN+st%C3%A1t
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://atom.cuzk.gov.cz/get.ashx?format=json&searchTerms=R%C3%9AIAN+st%C3%A1t
+        - https://geoportal.cuzk.gov.cz/Default.aspx?metadataID=CZ-00025712-CUZK_SERIES-MD_RUIAN-STATY-SHP&mode=TextMeta&side=dsady_RUIAN_vse
+    attribution: 'Zdroj: ČÚZK, RÚIAN. Clipped and reprojected by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires source credit, licence link and notice of modifications when sharing.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: State-wide administrative and cadastral layers. Use single country layer.
+    updateCadence: Current pre-generated SHP distribution; pin the Atom update timestamp and checksum.
+    fixtureSubset: Use STATY_P for country fractions and test the BEV seam after EPSG:3035 reprojection.
+    audit:
+      status: verified
+      evidence:
+        - https://atom.cuzk.gov.cz/get.ashx?format=json&searchTerms=R%C3%9AIAN+st%C3%A1t
+    openIssues:
+      - ZIP ranges confirm the state-layer components and one DBF row. Confirm polygon validity and seams.
+
+  - id: osm-fog-boundaries
+    name: OSM admin_level=2 country boundaries from cached Geofabrik extracts
+    owner: OpenStreetMap contributors, distributed by Geofabrik
+    tier: EU
+    landingUrl: https://www.geofabrik.de/data/download.html
+    download:
+      - id: national-extracts
+        url: https://download.geofabrik.de/europe/{region}-latest.osm.pbf
+        files: [switzerland-latest.osm.pbf, liechtenstein-latest.osm.pbf, slovenia-latest.osm.pbf, hungary-latest.osm.pbf,
+          slovakia-latest.osm.pbf, czech-republic-latest.osm.pbf]
+        format: OSM PBF
+        crs: EPSG:4326
+        approxSize: 3.53–954 MB for these cached PBFs
+        vintage: 2026-11-26 Atlas4X snapshot; exact dates and hashes in at.lock.json
+      - id: german-subregions
+        url: https://download.geofabrik.de/europe/germany/{state}/{region}-latest.osm.pbf
+        files: [schwaben-latest.osm.pbf, tuebingen-regbez-latest.osm.pbf]
+        format: OSM PBF
+        crs: EPSG:4326
+        approxSize: 129 MB Schwaben sample input
+        vintage: 2026-11-26 Atlas4X snapshot
+        notes: Use the complete existing world list, which has eight subregions. The Schwaben country relation has missing
+          members.
+      - id: italian-subregions
+        url: https://download.geofabrik.de/europe/italy/{region}-latest.osm.pbf
+        files: [nord-est-latest.osm.pbf, nord-ovest-latest.osm.pbf]
+        format: OSM PBF
+        crs: EPSG:4326
+        approxSize: 628 MB Nord-Est, 596 MB Nord-Ovest
+        vintage: 2026-11-26 Atlas4X snapshot
+        notes: Nord-Est includes the Italian relation but has missing members.
+    access:
+      mode: anonymous
+      howToObtain: Anonymous public extracts already cached. Filter country relation IDs and retain recursive geometry
+        members.
+      evidence:
+        - https://www.geofabrik.de/data/download.html
+    licence:
+      name: Open Data Commons Open Database License (ODbL) 1.0
+      url: https://opendatacommons.org/licenses/odbl/1-0/
+      evidence:
+        - https://www.openstreetmap.org/copyright
+        - https://opendatacommons.org/licenses/odbl/1-0/
+    attribution: © OpenStreetMap contributors
+    redistribution: conditional
+    redistributionNote: ODbL §§4.2–4.6 require notice, attribution, share-alike on a publicly used derivative database,
+      and derivative or qualifying alterations access. Use the existing whole tile database ODbL release policy.
+    requiredNotices:
+      - 'Contains information from OpenStreetMap (https://www.openstreetmap.org/copyright), which is made available
+        under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/'
+    shareAlike: odbl
+    commercialUse: "yes"
+    granularity: Eight fog countries at admin_level=2. Reference closure passes in six country PBFs; DE and IT sampled
+      subregions lack country ring members.
+    updateCadence: Normally daily, use one pinned snapshot.
+    fixtureSubset: Keep AT BEV and CH/LI swisstopo. Use DE BKG and IT Istat plus vetted closed OSM relations for SI,
+      HU, SK and CZ. Assign tile shares in EPSG:3035.
+    audit:
+      status: verified
+      evidence:
+        - https://www.geofabrik.de/data/download.html
+    openIssues:
+      - Country polygon export succeeded for SI, HU, SK and CZ. Validate geometry and seam invariants before public
+        release. Keep the Obersee undetermined and preserve licensed-source and OSM credits.
+
+  - id: oebb-gtfs
+    name: GTFS Fahrplan ÖBB 2026
+    owner: ÖBB-Personenverkehr AG
+    tier: national
+    landingUrl: https://data.oebb.at/de/datensaetze~soll-fahrplan-gtfs~
+    download:
+      - id: timetable
+        url: https://static.web.oebb.at/open-data/soll-fahrplan-gtfs/GTFS_Fahrplan_2026.zip
+        files: [GTFS_Fahrplan_2026.zip]
+        format: GTFS Schedule ZIP of UTF-8 comma-separated text tables
+        crs: EPSG:4326 for stops and shapes
+        approxSize: "173,582,700 B zipped"
+        vintage: "2025-12-14 to 2026-12-12. Publisher modification 2025-12-12."
+    access:
+      mode: anonymous
+      howToObtain: Accept the published terms on the ÖBB dataset page. Its static ZIP supports anonymous byte ranges.
+      evidence:
+        - https://data.oebb.at/de/datensaetze~soll-fahrplan-gtfs~
+        - https://static.web.oebb.at/open-data/soll-fahrplan-gtfs/GTFS_Fahrplan_2026.zip
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.oebb.at/de/datensaetze~soll-fahrplan-gtfs~
+        - https://data.oebb.at/de/nutzungsbedingungen
+    attribution: '© ÖBB-Personenverkehr AG, GTFS Fahrplan ÖBB 2026, CC BY 4.0. Rail services selected and modelled by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §§2(a)(1), 3(a) and 4 cover sharing, adaptation and database rights. Retain credit,
+      the licence and source links, any supplied notices and the change note. ÖBB requires users to validate the data.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Trips, service dates, stops, times and stop paths for ÖBB-Personenverkehr, CAT and Montafonerbahn.
+      Includes rail and bus route types, plus some stops outside Austria.
+    updateCadence: Annual static timetable. Take the archive validity and pin the snapshot.
+    fixtureSubset: Select rail trips, keep all stops along participating routes including foreign transfer nodes, then
+      assign the access points to the Atlas grid in EPSG:3035.
+    audit:
+      status: verified
+      evidence:
+        - https://gtfs.org/documentation/schedule/reference/
+        - https://data.oebb.at/de/datensaetze~soll-fahrplan-gtfs~
+    openIssues:
+      - Stop-time trip and stop keys and trip service keys passed the sample cross-check. Test actual routes and
+        transfers with timetable exceptions, station paths, times beyond 24:00 and Europe/Vienna dates. Keep
+        uncovered places and unreachable journeys distinct.
+
+  - id: mvo-gtfs
+    name: Austrian National Access Point scheduled public transport and railway GTFS
+    owner: Mobilitätsverbünde Österreich OG and participating transport authorities and operators
+    tier: national
+    landingUrl: https://www.mobilitaetsdaten.gv.at/en/daten/soll-fahrplandaten-gtfs
+    download:
+      - id: catalogue
+        url: https://data.mobilitaetsverbuende.at/api/public/v1/data-sets?tagFilterModeInclusive=false
+        files: [data-sets.json]
+        format: JSON catalogue
+        crs: null
+        approxSize: "123,002 B in the 2026-11-27 sample"
+        vintage: "Rolling catalogue, sampled 2026-11-27"
+      - id: rail
+        url: https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/{dataSetId}/{year}/file
+        files: []
+        format: GTFS Schedule ZIP of UTF-8 CSV text
+        crs: EPSG:4326 for stops and shapes
+        approxSize: null
+        vintage: "IDs 66 (rolling, previous 60 days to timetable change) and 70 (annual changeover reference)"
+        notes: The UI uses /api/public/v1/data-sets/{dataSetId}/versions/active for version selection.
+          Cross-border stops may be omitted and some railways are only in regional feeds.
+    access:
+      mode: account
+      howToObtain: Read the catalogue anonymously. Register on the MVO platform, accept the applicable agreement
+        and select the active timetable year to download. Anonymous active-version and file requests returned 401.
+      evidence:
+        - https://data.mobilitaetsverbuende.at/de/data-sets
+        - https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/versions/active
+    licence:
+      name: Datenlizenz Mobilitätsverbünde Österreich v1.1
+      url: https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/de
+      evidence:
+        - https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/latest
+        - https://www.mobilitaetsdaten.gv.at/en/daten/soll-fahrplandaten-gtfs
+    attribution: '© Mobilitätsverbünde Österreich OG and the credited data suppliers, GTFS, DBP licence v1.1.
+      Selected and modelled by Atlas4X.'
+    redistribution: conditional
+    redistributionNote: §§2(a)(1) and 4 permit redistribution, adaptations and database reuse.
+      §2(a)(5) excludes ticket sales. §3(a) preserves upstream credits, notices, disclaimers, terms and change history.
+      §3(a)(4) carries obligations through to derivatives and requires compatible downstream terms.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: National-access catalogue with regional, urban, flexible and multi-operator rail feeds. A single
+      merged national all-mode GTFS was not identified in this catalogue.
+    updateCadence: Irregular rolling updates and timetable-year reference snapshots, depending on supplier.
+    fixtureSubset: Start with the rail reference. Add competent regional feeds for gaps and reconcile duplicated
+      stops, trips, operators and validity before routing.
+    audit:
+      status: partly
+      evidence:
+        - https://data.mobilitaetsverbuende.at/api/public/v1/data-sets?tagFilterModeInclusive=false
+        - https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66
+        - https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/70
+    openIssues:
+      - No authenticated payload or version list fetched. Verify service dates, stops, operators, actual byte sizes
+        and exact credit notices from the selected files.
+
+  - id: geosphere-oks15
+    name: ÖKS15 Austrian climate scenarios, original and provisional redated version
+    owner: GeoSphere Austria / Climate Change Centre Austria / Wegener Center / BOKU
+    tier: national
+    landingUrl: https://data.hub.geosphere.at/en/group/oks15
+    download:
+      - id: original-catalogue
+        url: https://thredds.hub.geosphere.at/thredds/catalog/s3catalogs/oks15_bias_corrected.xml
+        files: []
+        format: THREDDS XML catalogue of daily gridded NetCDF
+        crs: Lambert conformal conic. Read the CF mapping from each file.
+        approxSize: "179,033 B catalogue, full collection size unverified"
+        vintage: "Original ÖKS15, catalogue extent 1951–2100, RCP4.5 and RCP8.5"
+        notes: Use the listed urlPath with https://thredds.hub.geosphere.at/thredds/fileServer/{urlPath}.
+      - id: change-signal
+        url: https://thredds.hub.geosphere.at/thredds/fileServer/oks15/climate_change_signal/oks15_climate_change_signal_of_temperature_indices_tm-rcp85-nearfuture-annual-v01/tmrcp85abs-ccs2021-2050-1971-2000annual.nc
+        files: [tmrcp85abs-ccs2021-2050-1971-2000annual.nc]
+        format: CF NetCDF, temperature signal quantiles
+        crs: Lambert conformal conic, native CF grid mapping
+        approxSize: "4,361,773 B for one annual temperature signal"
+        vintage: "Original ÖKS15, annual RCP8.5 2021–2050 minus 1971–2000"
+      - id: redated-grid
+        url: https://thredds.hub.geosphere.at/thredds/catalog/s3catalogs/oks15_timeshift.xml
+        files: []
+        format: THREDDS XML catalogue of daily gridded NetCDF
+        crs: Lambert conformal conic, native CF grid mapping
+        approxSize: "6,269,963,874 B for one tas member, 18,577 B for the tested NCSS window"
+        vintage: "Provisional v1, published 2026-07-09. Nominal 2001–2100, end varies by member."
+        notes: Select urlPath and fetch via fileServer or use /thredds/ncss/grid/{urlPath} with accept=netcdf4ext.
+          The ordinary netcdf4 response failed for the sampled member's 64-bit time coordinate.
+    access:
+      mode: anonymous
+      howToObtain: Use the THREDDS catalogues and pin the selected members or NCSS windows with exact period and
+        bounding box. The catalogue, one original NetCDF, a redated file range and redated NCSS sample were fetched.
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/oks15_bias_corrected
+        - https://data.hub.geosphere.at/en/dataset/oks15_climate_change_signal
+        - https://data.hub.geosphere.at/en/dataset/oks15_timeshift
+    licence:
+      name: CC BY-SA 4.0 International
+      url: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+      evidence:
+        - https://data.hub.geosphere.at/en/dataset/oks15_bias_corrected
+        - https://data.hub.geosphere.at/en/dataset/oks15_climate_change_signal
+        - https://data.hub.geosphere.at/en/dataset/oks15_timeshift
+    attribution: >-
+      ÖKS15, Leuprecht and Truhetz (Wegener Center), and ÖKS15 redated, Becsi, Becsi and Formayer (BOKU/CCCA),
+      as applicable, via GeoSphere Austria Data Hub. CC BY-SA 4.0. Selected, reprojected and aggregated by Atlas4X.
+    redistribution: conditional
+    redistributionNote: CC BY-SA 4.0 §§3(a)–(b) and 4 require attribution, links, change notice and a compatible
+      ShareAlike licence for shared adaptations, including covered derivative databases. Schema v1 has no CC BY-SA
+      flag. Public use requires a compatible publication method and enforcement of the licence terms.
+    shareAlike: null
+    commercialUse: "yes"
+    granularity: Approx. 1 km Austrian domain. Daily model precipitation, radiation and temperature and separate
+      scenario change signals. Preserve CF fill values and per-member time footprints.
+    updateCadence: Fixed editions. The redated release remains provisional and can be revised.
+    fixtureSubset: Prototype a single redated scenario with common member coverage and documented thresholds.
+      Keep scenario hazard distinct from exposure. Weight by valid Austrian area in EPSG:3035.
+    audit:
+      status: partly
+      evidence:
+        - https://klimaszenarien.at/oeks15-empfehlungen/
+        - https://doi.org/10.60669/b37q-jd39
+        - https://doi.org/10.60669/shkg-n143
+        - https://doi.org/10.60669/ypjr-rv13
+    openIssues:
+      - The original dating understates observed warming. Use the official interim guidance and avoid direct
+        use of original temperature timelines for vulnerability. Confirm complete periods and ensemble support
+        before a redated prototype. Track ÖKS26 availability.
+      - Public gate has no CC BY-SA enforcement. Keep this pending until adapted outputs and credits are cleared.
+
+  - id: statat-census-historical
+    name: Bevölkerung seit 1869 für Gemeinden (OGD)
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_f0743_VZ_HIS_GEM_3
+    download:
+      - id: census-csv
+        url: https://data.statistik.gv.at/data/{filename}
+        files: [OGD_f0743_VZ_HIS_GEM_3.csv, OGD_f0743_VZ_HIS_GEM_3_HEADER.csv, OGD_f0743_VZ_HIS_GEM_3_C-GRGEMAKT-0.csv, OGD_f0743_VZ_HIS_GEM_3_C-H88-0.csv]
+        format: CSV values, header and geographic and temporal codebooks
+        crs: null
+        approxSize: null
+        vintage: "1869 onward. Bulk release dated 2020-06-05, final epoch and territorial basis unverified."
+    access:
+      mode: anonymous
+      howToObtain: Retrieve all four CSVs from the Statistik Austria catalogue when available. The official catalogue
+        lists them, but the host returned a 175 B HTML overload message with HTTP 200 for each CSV.
+      evidence:
+        - https://www.data.gv.at/datasets/1dd64998-6836-3871-ac89-443f742bdc68
+        - https://data.statistik.gv.at/web/catalog.jsp
+    licence:
+      name: CC BY 4.0 International
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_f0743_VZ_HIS_GEM_3
+    attribution: 'Datenquelle: Statistik Austria - data.statistik.gv.at. Harmonised and aggregated by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §§2(a)(1), 3(a) and 4 allow sharing and adaptation with source credit, links and
+      a change note. The publisher's product metadata carries the licence.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Austria-wide municipal census counts by geographic key and census year from 1869.
+    updateCadence: Census epochs, with irregular open-data releases.
+    fixtureSubset: Decode both dimensions before filtering. Verify the territorial cut and reconcile to the
+      current BEV register using event dates and municipal keys.
+    audit:
+      status: partly
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/1dd64998-6836-3871-ac89-443f742bdc68
+        - https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_f0743_VZ_HIS_GEM_3
+    openIssues:
+      - Confirm last census, territorial cut, missing markers, row counts and file hashes from the CSVs. Keep
+        undocumented or unavailable observations missing. This edition was published before the 2021 census.
+
+  - id: statat-census-publications
+    name: Statistik Austria historical census comparison tables
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/bevoelkerungsstand/historische-volkszaehlungen
+    download:
+      - id: census-2001
+        url: https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Wohnbevoelkerung_nach_Gemeinden__mit_der_Bevoelkerungsentwicklung_seit_1869_.pdf
+        files: [Volkszaehlung_2001_Wohnbevoelkerung.pdf]
+        format: PDF, table 2 and comparison methodology
+        crs: null
+        approxSize: "1,766,294 B"
+        vintage: "Censuses 1869–2001 on 2001 census-day boundaries"
+      - id: municipal-comparison
+        url: https://www.statistik.at/blickgem/G0201/g{gkz}.pdf
+        files: [g31524.pdf]
+        format: PDF, municipal sheet G2.1
+        crs: null
+        approxSize: "341,438 B for Melk"
+        vintage: "Sample covers censuses 1869–2021 and 2026 population register"
+        notes: Use five-digit GKZ. Confirm a consistent boundary date and the population definition of each epoch.
+    access:
+      mode: anonymous
+      howToObtain: Download the free census publication or the individual municipal sheet for cross-checks.
+      evidence:
+        - https://www.statistik.at/blickgem/G0201/g31524.pdf
+    licence:
+      name: Statistik Austria website Impressum and AGB §10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/impressum
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/impressum
+    attribution: 'Quelle: STATISTIK AUSTRIA, Volkszählungsergebnisse und Ein Blick auf die Gemeinde.
+      Auszugsweise wiedergegeben und bearbeitet durch Atlas4X.'
+    redistribution: conditional
+    redistributionNote: The publisher's Copyright notice and AGB §10 allow accurate reproduction and dissemination
+      with STATISTIK AUSTRIA credit and a change notice for extracts and adaptations. These are free documents.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Municipal, district and provincial comparisons. Population present at the census through 1923.
+      Resident population from 1934, with documented definition changes and historical adjustments.
+    updateCadence: Census publication editions. A current register value also appears on the rolling municipal sheet.
+    fixtureSubset: Validate early census years and the effect of boundary changes before choosing a bulk route.
+    audit:
+      status: verified
+      evidence:
+        - https://www.statistik.at/blickgem/G0201/g31524.pdf
+        - https://www.statistik.at/fileadmin/publications/Volkszaehlung_2001__Wohnbevoelkerung_nach_Gemeinden__mit_der_Bevoelkerungsentwicklung_seit_1869_.pdf
+    openIssues:
+      - Any use as the bulk source needs a PDF extraction and reconciliation trial. Preserve original footnotes,
+        blanks and gaps, and link 2011 and 2021 to a documented common geography.
+
+  - id: statat-municipal-changes
+    name: Änderungen in der Verwaltungsgliederung
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
+    download:
+      - id: change-register
+        url: https://www.statistik.at/fileadmin/pages/453/aenderungenVerwaltungsgliederung.zip
+        files: [aenderungenVerwaltungsgliederung.zip]
+        format: ZIP of ODS and PDF
+        crs: null
+        approxSize: "2,913,066 B"
+        vintage: "Municipal dissolutions and mergers since 1945. ODS changes since 2002. Latest period PDF through 2027-01-01."
+        notes: Use aenderungenGemeinden_ab2002.ods, gemeindeaenderungen_ab1945.pdf and the period PDFs for legal references.
+    access:
+      mode: anonymous
+      howToObtain: Download the linked archive from Regionale Gliederungen and pin it. Inspect the data effective
+        dates independently of the archive timestamps.
+      evidence:
+        - https://www.statistik.at/fileadmin/pages/453/aenderungenVerwaltungsgliederung.zip
+    licence:
+      name: Statistik Austria website Impressum and AGB §10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/impressum
+      evidence:
+        - https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+    attribution: 'Quelle: STATISTIK AUSTRIA, Änderungen in der Verwaltungsgliederung. Auszugsweise wiedergegeben
+      und bearbeitet durch Atlas4X.'
+    redistribution: conditional
+    redistributionNote: Free publications fall under the publisher Copyright notice and AGB §10. Reproduce accurately,
+      credit STATISTIK AUSTRIA and flag extracts or changes.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Date-effective municipality changes with keys or names and legal bases. Older rows can omit the
+      old GKZ. The register supplies no population weights for splits or transfers.
+    updateCadence: Rolling updates to the register as changes are published. No fixed file cadence stated.
+    fixtureSubset: Apply to the actual source boundary vintage in date order. Sum full mergers and use official
+      small-area or retabulated counts for splits. Join the resulting GKZ to the 2026 register and BEV geometries.
+    audit:
+      status: verified
+      evidence:
+        - https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
+    openIssues:
+      - The register does not reconstruct 1869 municipal boundaries. Mark pre-1945 lineage, name-only rows and
+        splits or partial transfers without allocation evidence unresolved.
+
+  - id: at-natura-2000
+    name: Naturschutzgebiete Österreich 2026, Natura 2000 subset
+    owner: Umweltbundesamt Österreich, aggregating Länder INSPIRE services
+    tier: national
+    landingUrl: https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    download:
+      - id: official-protected-areas
+        url: https://docs.umweltbundesamt.at/s/P9iB22b4HNTFb3W/download?atlas4x=full
+        files: [SG_AT_2026.zip]
+        format: ZIP of GeoPackage and source documentation
+        crs: EPSG:3035
+        approxSize: "120,879,657 B ZIP, 117,354,496 B GeoPackage"
+        vintage: "Reference 2025-12-31, Länder queries 2026-05-07, May 2026 edition"
+        notes: Reuse the identical cached archive under at-national-parks/official-protected-areas. ESG_FFH_AT_2026
+          and ESG_VSR_AT_2026 are the directive layers. ESG_AT_2026 is the combined category.
+    access:
+      mode: anonymous
+      howToObtain: Use the national archive. The bundled data-source PDF lists official provincial INSPIRE services
+        for validation and gaps.
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+        - https://docs.umweltbundesamt.at/s/P9iB22b4HNTFb3W
+    licence:
+      name: CC BY 4.0 International for the Austrian Umweltbundesamt OGD archive
+      url: https://creativecommons.org/licenses/by/4.0/legalcode
+      evidence:
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    attribution: 'Zusammenstellung durch Umweltbundesamt basierend auf INSPIRE-Services der Länder: © Land Burgenland,
+      Land Kärnten, Land Niederösterreich, Land Oberösterreich, Land Salzburg, Land Steiermark, Land Tirol, Land Vorarlberg,
+      Stadt Wien. Geometry repaired, clipped and dissolved by Atlas4X.'
+    redistribution: "yes"
+    redistributionNote: CC BY 4.0 §3(a) requires credit, licence and source links and a change note. A directly
+      acquired provincial substitute must use its own verified terms and credit.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Austria-wide protected area geometry across nine Länder, with two Natura 2000 directive layers.
+      Site-code completeness and geometry are dependent on the upstream services.
+    updateCadence: Annual.
+    fixtureSubset: Check the directive flags and geometry, union designation overlaps in EPSG:3035, and divide by the
+      Austrian tile or municipality area. Identify the result as the Austrian compilation.
+    audit:
+      status: verified
+      evidence:
+        - https://www.umweltbundesamt.at/umweltthemen/naturschutz/schutzgebiete/natura-2000
+        - https://www.data.gv.at/api/hub/search/datasets/08891cf2-8e33-461e-99c0-43146cef0536
+    openIssues:
+      - Reconcile completeness against the EEA inventory when reachable, including two FFH rows with blank site codes,
+        duplicates, zones and any omissions. Keep unsupported regions missing and valid no-intersection areas zero.
+
+  - id: unesco-danube-limes
+    name: UNESCO World Heritage List DataHub, Danube Limes component points
+    owner: UNESCO World Heritage Centre
+    tier: global
+    landingUrl: https://data.unesco.org/explore/dataset/whc001/
+    download:
+      - id: property-1608
+        url: 'https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001/records?where=id_no%3D%221608%22&select=id_no%2Cname_en%2Cdate_inscribed%2Csecondary_dates%2Ccomponents_count%2Ccomponents_list%2Ccoordinates&limit=1'
+        files: [whc001-1608.json]
+        format: JSON with a JSON-encoded components_list and GeoJSON MultiPoint
+        crs: EPSG:4326, point arrays longitude then latitude
+        approxSize: "13,442 B for the selected fields and property"
+        vintage: "DataHub metadata modified 2026-11-22. Property inscribed 2021, WHC inventory includes 2026 modification."
+        notes: All 77 component IDs have a point, including the 47 Austrian IDs and all 22 missing from the current
+          Atlas4X release. The WHC maps page independently identifies the Austrian subset. All 47 official
+          Austrian points intersect the 2026 BEV municipality geometry.
+    access:
+      mode: anonymous
+      howToObtain: Use the bounded UNESCO DataHub records API, select the property and verify component IDs and
+        country against the World Heritage Centre inventory. The WHC maps URL returned 403 from the shell.
+      evidence:
+        - https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001
+        - https://whc.unesco.org/en/list/1608/maps/
+    licence:
+      name: CC BY-SA 4.0 International for UNESCO DataHub whc001
+      url: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+      evidence:
+        - https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001
+        - https://www.unesco.org/en/terms-use
+        - https://whc.unesco.org/en/faq/126
+    attribution: 'UNESCO World Heritage Centre, World Heritage List (whc001), property 1608, CC BY-SA 4.0.
+      Austrian component points selected and reprojected by Atlas4X.'
+    redistribution: conditional
+    redistributionNote: CC BY-SA 4.0 §§3(a)–(b) and 4 govern the DataHub export and adapted output. The WHC
+      maps page is a reference and its separate republication rules apply. Schema v1 has no CC BY-SA flag.
+    shareAlike: null
+    commercialUse: "yes"
+    granularity: One representative point per serial component, with a stable component reference and name.
+    updateCadence: Annual according to DataHub metadata. Changes to the property inventory follow committee decisions.
+    fixtureSubset: Use the official Austrian IDs 1608ter-025 through 1608ter-071, validate against the AT boundary
+      and match existing features by component ID. Preserve provenance and counts when several components share a hex.
+    audit:
+      status: partly
+      evidence:
+        - https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001
+        - https://whc.unesco.org/en/list/1608/maps/
+    openIssues:
+      - The dataset and rights were sampled successfully. Before using the adapted layer in a public release,
+        document a compatible publication method and enforce the CC BY-SA requirements.
+
+  - id: statat-aest-structure-2024
+    name: Ein Blick auf die Gemeinde, 2024 AEST municipal tables
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/atlas/blick/
+    download:
+      - id: municipal-tables
+        url: 'https://www.statistik.at/gs-atlas/BLICK/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application%2Fjson&typeName=t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table,t9_erwt_oenace,t9_pend_gem,t1_bildung_haa_table&viewparams=geom_id%3A{g01}%2Cgeom_id%3A{g01}%2Cgeom_id%3A{g01}%2Cgeom_id%3A{g02}%2Cgeom_id%3A{g02}%2Cgeom_id%3A{g02}%2Cgeom_id%3A{g03}%2Cgeom_id%3A{g03}%2Cgeom_id%3A{g03}%2Cgeom_id%3A{g04}%2Cgeom_id%3A{g04}%2Cgeom_id%3A{g04}%2Cgeom_id%3A{g05}%2Cgeom_id%3A{g05}%2Cgeom_id%3A{g05}%2Cgeom_id%3A{g06}%2Cgeom_id%3A{g06}%2Cgeom_id%3A{g06}%2Cgeom_id%3A{g07}%2Cgeom_id%3A{g07}%2Cgeom_id%3A{g07}%2Cgeom_id%3A{g08}%2Cgeom_id%3A{g08}%2Cgeom_id%3A{g08}%2Cgeom_id%3A{g09}%2Cgeom_id%3A{g09}%2Cgeom_id%3A{g09}%2Cgeom_id%3A{g10}%2Cgeom_id%3A{g10}%2Cgeom_id%3A{g10}%2Cgeom_id%3A{g11}%2Cgeom_id%3A{g11}%2Cgeom_id%3A{g11}%2Cgeom_id%3A{g12}%2Cgeom_id%3A{g12}%2Cgeom_id%3A{g12}%2Cgeom_id%3A{g13}%2Cgeom_id%3A{g13}%2Cgeom_id%3A{g13}%2Cgeom_id%3A{g14}%2Cgeom_id%3A{g14}%2Cgeom_id%3A{g14}%2Cgeom_id%3A{g15}%2Cgeom_id%3A{g15}%2Cgeom_id%3A{g15}'
+        format: GeoJSON WFS table exports, three feature types per GKZ
+        vintage: "2024-10-31, boundaries 2026-01-01"
+        notes: Published BLICK tables, batched using the WFS multi-layer request syntax. Read counts from the total rows. State 9 supplies citywide commute outflows.
+    access:
+      mode: anonymous
+      howToObtain: Free published data, anonymously downloadable from Statistik Austria.
+      evidence: ['https://www.statistik.at/atlas/blick/']
+    licence:
+      name: Statistik Austria AGB §10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+      evidence: ['https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen']
+    attribution: 'Quelle: Statistik Austria, Ein Blick auf die Gemeinde, 2024 AEST municipal tables. Auszugsweise wiedergegeben und bearbeitet durch Atlas4X.'
+    changes: Atlas4X combined sections and qualifications, aggregated the Vienna districts, and computed destination and attainment shares.
+    redistribution: conditional
+    redistributionNote: AGB §10 permits reproduction, redistribution, public access and adaptation with accurate reproduction, source attribution and a change notice.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: Resident employment by ÖNACE 2008 section, commuting destinations and attainment of residents aged 15+.
+    updateCadence: Annual.
+    audit:
+      status: verified
+      evidence: ['https://www.statistik.at/blickgem/ae1/g32313.pdf']
+
+  - id: statat-birthplace-2026
+    name: Bevölkerung am 01.01.2026 nach Geburtsland und Gebietseinheiten
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/bevoelkerungsstand/bevoelkerung-nach-staatsangehoerigkeit/-geburtsland
+    download:
+      - id: workbook
+        url: 'https://www.statistik.at/fileadmin/pages/407/Bev_Staatsangeh_Geburtsland_Gebietseinheiten_2026.ods'
+        files: [Bev_Staatsangeh_Geburtsland_Gebietseinheiten_2026.ods]
+        format: ODS, sheet Geburtsland
+        vintage: "2026-01-01, boundaries 2026-01-01, published 2026-06-29"
+        notes: The EU/EFTA group includes the UK and associated European territories. Birthplace is distinct from nationality.
+    access:
+      mode: anonymous
+      howToObtain: Free published data, anonymously downloadable from Statistik Austria.
+      evidence: ['https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/bevoelkerungsstand/bevoelkerung-nach-staatsangehoerigkeit/-geburtsland']
+    licence:
+      name: Statistik Austria AGB §10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+      evidence: ['https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen']
+    attribution: 'Quelle: Statistik Austria, Bevölkerung am 01.01.2026 nach Geburtsland und Gebietseinheiten. Auszugsweise wiedergegeben und bearbeitet durch Atlas4X.'
+    changes: Atlas4X selected the municipality partition, combined non-European continents, and computed shares.
+    redistribution: conditional
+    redistributionNote: AGB §10 permits reproduction, redistribution, public access and adaptation with accurate reproduction, source attribution and a change notice.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: All Austrian municipalities by published countries and groups of birth, including unknown birthplace.
+    updateCadence: Annual.
+    audit:
+      status: verified
+      evidence: ['https://www.statistik.at/fileadmin/pages/407/Bev_Staatsangeh_Geburtsland_Gebietseinheiten_2026.ods']
+
+  - id: statat-population-trend
+    name: Bevölkerung zu Jahresbeginn nach administrativen Gebietseinheiten seit 2002
+    owner: Statistik Austria
+    tier: national
+    landingUrl: https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/bevoelkerungsstand/bevoelkerung-zu-jahres-/-quartalsanfang
+    download:
+      - id: workbook
+        url: 'https://www.statistik.at/fileadmin/pages/405/Bev_Zeitreihe_Jahresbeginn_Gebietseinheiten.ods'
+        files: [Bev_Zeitreihe_Jahresbeginn_Gebietseinheiten.ods]
+        format: ODS, sheet Insgesamt
+        vintage: "1 January annually 2002–2026, uniform boundaries 2026-01-01, published 2026-06-29"
+        notes: The publisher retabulates the historical observations to the same geography, including Fürstenfeld after the Söchau merger.
+    access:
+      mode: anonymous
+      howToObtain: Free published data, anonymously downloadable from Statistik Austria.
+      evidence: ['https://www.statistik.at/statistiken/bevoelkerung-und-soziales/bevoelkerung/bevoelkerungsstand/bevoelkerung-zu-jahres-/-quartalsanfang']
+    licence:
+      name: Statistik Austria AGB §10
+      url: https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen
+      evidence: ['https://www.statistik.at/ueber-uns/aufgaben-und-grundsaetze/rechtsgrundlagen/allgemeine-geschaeftsbedingungen']
+    attribution: 'Quelle: Statistik Austria, Bevölkerung zu Jahresbeginn nach administrativen Gebietseinheiten seit 2002. Auszugsweise wiedergegeben und bearbeitet durch Atlas4X.'
+    changes: Atlas4X selected the municipal population series for 2020–2026.
+    redistribution: conditional
+    redistributionNote: AGB §10 permits reproduction, redistribution, public access and adaptation with accurate reproduction, source attribution and a change notice.
+    shareAlike: none
+    commercialUse: "yes"
+    granularity: National and municipal totals on current boundaries.
+    updateCadence: Annual.
+    audit:
+      status: verified
+      evidence: ['https://www.statistik.at/fileadmin/pages/405/Bev_Zeitreihe_Jahresbeginn_Gebietseinheiten.ods']

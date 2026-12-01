@@ -1,0 +1,59 @@
+# --- Data: never commit raw or derived data (licences; see docs/pipeline.md#audience-and-licence-gate) ---
+/data/
+*.gpkg
+*.tif
+*.tiff
+*.pbf
+*.osm
+*.shp
+*.dbf
+*.shx
+*.zip
+*.parquet
+*.gpkg-wal
+*.gpkg-shm
+
+# --- Maven / Java ---
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+.flattened-pom.xml
+/.quarkus/cli/plugins/
+
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
+
+# --- IDEs / OS ---
+.idea
+*.iml
+*.ipr
+*.iws
+.vscode
+.project
+.classpath
+.settings/
+.factorypath
+nb-configuration.xml
+.DS_Store
+*.swp
+*.swo
+*.orig
+*.rej
+
+# --- Local environment and secrets ---
+.env
+.env.*
+!.env.example
+.certs/
+*.local.md
+.claude/settings.local.json
+.claude/worktrees/
+__pycache__/
+worlds/.facts-registry.json.lock

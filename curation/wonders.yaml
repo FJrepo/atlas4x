@@ -1,0 +1,509 @@
+# Names and WGS84 marker positions from Wikidata structured data (CC0).
+# Reasons are original Atlas4X text. See docs/landmark-curation.md for source revisions,
+# municipalities, importance tiers, types, and surveyed peak elevations.
+
+# Nature
+- id: grossglockner
+  qid: Q3388
+  revision: 2546874636
+  revisionSha256: 35410fb8f9b3466f674b57b7143446309104d8795c5efe59369434cf6bb1d5f0
+  lon: 12.69385
+  lat: 47.074528
+  name: {de: "Großglockner", en: "Grossglockner"}
+  reason:
+    de: Der höchste Gipfel Österreichs steht im Hauptkamm der Hohen Tauern.
+    en: Austria’s highest summit rises on the main ridge of the Hohe Tauern.
+- id: grossvenediger
+  qid: Q697907
+  revision: 2565265255
+  revisionSha256: a078fbd924e104d4ddeb763680ec17cb0521dec5a3403ee5ae170a98105a84ee
+  lon: 12.346389
+  lat: 47.108889
+  name: {de: "Großvenediger", en: "Großvenediger"}
+  reason:
+    de: Die Gletscherflanken machen den Gipfel zu einem markanten Orientierungspunkt der Venedigergruppe.
+    en: Glaciated slopes make this summit a prominent landmark in the Venediger Group.
+- id: weisskugel
+  qid: Q701816
+  revision: 2565122521
+  revisionSha256: b8cb35ef3ec6a137f6ca313b9a1cee22b1a48321b9b2345f4fc8af657b6533c4
+  lon: 10.726096
+  lat: 46.797819
+  name: {de: "Weißkugel", en: "Weisskugel"}
+  reason:
+    de: Der vergletscherte Gipfel liegt auf dem Alpenhauptkamm zwischen Tirol und Südtirol.
+    en: The glaciated summit stands on the main Alpine ridge between Tyrol and South Tyrol.
+- id: schesaplana
+  qid: Q15241
+  revision: 2558530052
+  revisionSha256: f3246b43923817c7a2b451db7940648a48e412f9a8ab396aabaa7ed4561d5ef8
+  lon: 9.707361
+  lat: 47.053846
+  name: {de: "Schesaplana", en: "Schesaplana"}
+  reason:
+    de: Der höchste Gipfel des Rätikons erhebt sich über dem Lünersee.
+    en: The highest summit of the Rätikon rises above Lünersee.
+- id: parseierspitze
+  qid: Q697931
+  revision: 2566053238
+  revisionSha256: 62b3df7294dbc57a6bd7a45e353afb9c03ad350242dcda5e94bb533032f5c328
+  lon: 10.478229
+  lat: 47.1742699
+  name: {de: "Parseierspitze", en: "Parseierspitze"}
+  reason:
+    de: Die Parseierspitze ist der höchste Gipfel der Lechtaler Alpen.
+    en: Parseierspitze is the highest summit of the Lechtal Alps.
+- id: rote-wand
+  qid: Q688481
+  revision: 2550080629
+  revisionSha256: 237d520fe1643facfb3192194c76f97d5ea60e46e939c909827ef8f44de9cdc0
+  lon: 9.985097
+  lat: 47.186342
+  name: {de: "Rote Wand", en: "Rote Wand"}
+  reason:
+    de: Die rötliche Felswand prägt die Silhouette des Lechquellengebirges.
+    en: A reddish rock face gives the Lechquellen Mountains a distinctive silhouette.
+- id: hoher-ifen
+  qid: Q315293
+  revision: 2498881675
+  revisionSha256: 34a1fcb9cc468a5a44ddbc8dd28b20663fa7ab26106a5d667cae71c07413fb31
+  lon: 10.1004539
+  lat: 47.3545272
+  name: {de: "Hoher Ifen", en: "Hoher Ifen"}
+  reason:
+    de: Das markante Gipfelplateau erhebt sich über dem Kleinwalsertal.
+    en: The broad summit plateau rises above the Kleinwalsertal.
+- id: oetscher
+  qid: Q307436
+  revision: 2499683098
+  revisionSha256: 6e5f389d6951bd8e2fa939c52405405db74bc181fd2ae851f2f8fe7a53f0f33c
+  lon: 15.202166666666667
+  lat: 47.862
+  name: {de: "Ötscher", en: "Ötscher"}
+  reason:
+    de: Der weithin sichtbare Gipfel ragt über den Tälern des Mostviertels auf.
+    en: The prominent summit rises above the valleys of the Mostviertel.
+- id: heukuppe
+  qid: Q21871661
+  revision: 2498924237
+  revisionSha256: 4928f690885d87fd8889f4efb39bf8801197558e3aec3bba8db961360c52b8dc
+  lon: 15.6894731
+  lat: 47.6889865
+  name: {de: "Heukuppe", en: "Heukuppe"}
+  reason:
+    de: Die Heukuppe bildet den höchsten Punkt des Raxplateaus.
+    en: Heukuppe is the highest point of the Rax plateau.
+- id: hochobir
+  qid: Q460659
+  revision: 2517822087
+  revisionSha256: 56374e625f6ab15123b6a28c940c6e5a6015d262f15a3f6febe5e302ef8b7b58
+  lon: 14.4872
+  lat: 46.5061
+  name: {de: "Hochobir", en: "Hochobir"}
+  reason:
+    de: Der Gipfel über dem Jauntal gehört zu den nördlichen Karawanken.
+    en: The summit overlooks the Jaun Valley from the northern Karawanks.
+- id: hochlantsch
+  qid: Q21871837
+  revision: 2549974142
+  revisionSha256: 9990e47863b5800adc6c09a273ab38f29360689698cd1cd57e8213d53a171fc5
+  lon: 15.4242
+  lat: 47.3628
+  name: {de: "Hochlantsch", en: "Hochlantsch"}
+  reason:
+    de: Der Hochlantsch ist die höchste Erhebung des Grazer Berglands.
+    en: Hochlantsch is the highest summit of the Graz Highlands.
+- id: krimmler-wasserfaelle
+  qid: Q639731
+  revision: 2575171645
+  revisionSha256: 6341cb24be50b442834e547bc47bf5c0d350b5f227c91a9180d371030d005e15
+  lon: 12.171388888889
+  lat: 47.198055555556
+  name: {de: "Krimmler Wasserfälle", en: "Krimml Waterfalls"}
+  reason:
+    de: Die Krimmler Ache stürzt in mehreren Stufen vom Hochgebirgstal hinab.
+    en: The Krimmler Ache cascades down from its Alpine valley in several tiers.
+- id: eisriesenwelt
+  qid: Q254117
+  revision: 2565116411
+  revisionSha256: a253f031b42a010232229d15a0b83917359d828fad23dfaa92bc33d6f3db7fe0
+  lon: 13.189722222222
+  lat: 47.502777777778
+  name: {de: "Eisriesenwelt", en: "Eisriesenwelt"}
+  reason:
+    de: In der Höhle im Tennengebirge wachsen Eisformen aus gefrierendem Schmelzwasser.
+    en: Freezing meltwater creates ice formations inside this cave in the Tennengebirge.
+- id: dachstein-rieseneishoehle
+  qid: Q23286
+  revision: 2516823951
+  revisionSha256: 1ae295fba9498fc4eddd16140ad338802f0bff5a05cf7f289fb5b1b8efcd2b13
+  lon: 13.7186
+  lat: 47.5348
+  name: {de: "Dachstein-Rieseneishöhle", en: "Dachstein Giant Ice Cave"}
+  reason:
+    de: Eis füllt Teile der großen Höhlenkammern im Dachsteinmassiv.
+    en: Ice fills parts of the large cave chambers in the Dachstein massif.
+- id: lurgrotte
+  qid: Q1275277
+  revision: 2486313393
+  revisionSha256: 48a9ee503081d0dc312064fe345208b214d70989c6214af0bd44e091b8607544
+  lon: 15.3796
+  lat: 47.227
+  name: {de: "Lurgrotte", en: "Lurgrotte"}
+  reason:
+    de: Die Karsthöhle verbindet den Raum Semriach mit dem Murtal bei Peggau.
+    en: The karst cave links the Semriach area to the Mur valley near Peggau.
+- id: vorderer-gosausee
+  qid: Q21863773
+  revision: 2515444602
+  revisionSha256: 89e0972c18c6bd69ee29a6878339ffc5593317698acd84d3020071411673f068
+  lon: 13.50451
+  lat: 47.52926
+  name: {de: "Vorderer Gosausee", en: "Vorderer Gosausee"}
+  reason:
+    de: Der Bergsee liegt am Fuß des Gosaukamms mit Blick zum Dachstein.
+    en: The Alpine lake lies below the Gosaukamm with a view of the Dachstein.
+- id: hallstaetter-see
+  qid: Q666705
+  revision: 2529789780
+  revisionSha256: b43fbd54e73bbc77b15368251747f3e1d2af9a7a764ec4484859f57e7ec23345
+  lon: 13.660555555556
+  lat: 47.578611111111
+  name: {de: "Hallstätter See", en: "Hallstätter See"}
+  reason:
+    de: Zwischen steilen Bergflanken bildet der See die Kulisse für Hallstatt.
+    en: The lake forms Hallstatt’s backdrop between steep mountainsides.
+- id: achensee
+  qid: Q615711
+  revision: 2529270931
+  revisionSha256: 4194ee904de7e084ec0b8edad292975f3c6d424a1c2fa4725e575dbd6031a689
+  lon: 11.716666666667
+  lat: 47.433333333333
+  name: {de: "Achensee", en: "Achensee"}
+  reason:
+    de: Der langgestreckte See liegt zwischen Karwendel und Rofangebirge.
+    en: The long lake lies between the Karwendel and Rofan mountains.
+- id: gruener-see
+  qid: Q5612902
+  revision: 2575209067
+  revisionSha256: a8ceea8812334f01b55bf49f27a95a2e946209b40730389014646071f0788cde
+  lon: 15.05583333
+  lat: 47.54166667
+  name: {de: "Grüner See", en: "Grüner See"}
+  reason:
+    de: Mit der Schneeschmelze steigt das Wasser des Karstsees im Hochschwabgebiet.
+    en: Snowmelt raises the water level of this karst lake in the Hochschwab area.
+- id: traunsee
+  qid: Q250907
+  revision: 2517624998
+  revisionSha256: 840fc387a82bab98dc2647dad9ceb90ff2bab3fda01062d7db10f9c19d45e346
+  lon: 13.8
+  lat: 47.866666666667
+  name: {de: "Traunsee", en: "Traunsee"}
+  reason:
+    de: Der See liegt zwischen Gmunden und dem steil aufragenden Traunstein.
+    en: The lake lies between Gmunden and the steep slopes of Traunstein.
+- id: pasterze
+  qid: Q684169
+  revision: 2573966346
+  revisionSha256: 392fc5fdbb4838dc75e9b137577fe5cfaca3282261b40ca6bdfa12449dafff3f
+  lon: 12.723333
+  lat: 47.085556
+  name: {de: "Pasterze", en: "Pasterze Glacier"}
+  reason:
+    de: Die Gletscherzunge zieht sich an der Ostseite des Großglockners talwärts.
+    en: The glacier flows down the eastern side of Grossglockner.
+- id: schloegener-schlinge
+  qid: Q382367
+  revision: 2344626868
+  revisionSha256: 1596534573f6e9bacdbf321079ab3f1df0f4133941918291bb36cd7300b0ec6e
+  lon: 13.86
+  lat: 48.4367
+  name: {de: "Schlögener Schlinge", en: "Schlögener Schlinge"}
+  reason:
+    de: Die Donau kehrt in dieser engen Schleife nahezu ihre Fließrichtung um.
+    en: The Danube nearly reverses direction in this tight bend.
+
+# Culture
+- id: hochosterwitz
+  qid: Q679248
+  revision: 2574355195
+  revisionSha256: fcc1d2073973722bd47179ba1aa3818a6074e1487e50f70cfab951d18420cc0d
+  lon: 14.45241
+  lat: 46.75593
+  name: {de: "Burg Hochosterwitz", en: "Hochosterwitz Castle"}
+  reason:
+    de: Eine Folge von Toren sichert den Aufstieg zur Burg auf dem Felskegel.
+    en: A series of gates guards the climb to the castle on its rocky hill.
+- id: stift-melk
+  qid: Q660082
+  revision: 2557764462
+  revisionSha256: 6c05952ac50d241a2aeffe8dadaab8910db8d9e03b0faad899f1d0888d33305c
+  lon: 15.33123
+  lat: 48.22843
+  name: {de: "Benediktinerstift Melk", en: "Melk Abbey"}
+  reason:
+    de: Das barocke Benediktinerstift thront über der Donau am Eingang zur Wachau.
+    en: The Baroque Benedictine abbey overlooks the Danube at the entrance to the Wachau.
+- id: stift-admont
+  qid: Q667615
+  revision: 2522327543
+  revisionSha256: 3f16f648435ae4091c0f1e3935c2fddfce889fc8f5281d8330fbfdf660ca3cb3
+  lon: 14.46216
+  lat: 47.57502
+  name: {de: "Stift Admont", en: "Admont Abbey"}
+  reason:
+    de: Der barocke Bibliothekssaal prägt das Benediktinerstift im Ennstal.
+    en: A Baroque library hall is a defining feature of this Benedictine abbey in the Enns valley.
+- id: stift-goettweig
+  qid: Q697421
+  revision: 2557764472
+  revisionSha256: c02371c6f2645be214b04760370f8e6a36d6dd206b917487f2bec19da981f213
+  lon: 15.612330555555555
+  lat: 48.36658888888889
+  name: {de: "Stift Göttweig", en: "Göttweig Abbey"}
+  reason:
+    de: Das Benediktinerstift liegt auf einem Hügel über dem Donautal bei Krems.
+    en: The Benedictine abbey occupies a hill above the Danube valley near Krems.
+- id: schloss-ambras
+  qid: Q700764
+  revision: 2566834190
+  revisionSha256: e04577ebf1725c356f2ec6a61bca98270f886bbbdf55fd1abd39e69507ccf5bd
+  lon: 11.434722222222
+  lat: 47.256666666667
+  name: {de: "Schloss Ambras", en: "Ambras Castle"}
+  reason:
+    de: Das Renaissanceschloss beherbergt die Kunstsammlungen Erzherzog Ferdinands II.
+    en: The Renaissance palace houses Archduke Ferdinand II’s art collections.
+- id: burg-kreuzenstein
+  qid: Q669642
+  revision: 2574355191
+  revisionSha256: f0b86be1a99c5b2a9213852fe7e1fd5b9ee93f29600cc24128ae476033ab757d
+  lon: 16.3089
+  lat: 48.3792
+  name: {de: "Burg Kreuzenstein", en: "Kreuzenstein Castle"}
+  reason:
+    de: Die Burg wurde auf mittelalterlichen Ruinen im historistischen Stil wiederaufgebaut.
+    en: The castle was rebuilt in a historicist style on medieval ruins.
+- id: festung-kufstein
+  qid: Q700709
+  revision: 2574355230
+  revisionSha256: 21405f3f85b46e6cd1aaadf3bfd865d6f0325093f24562860a8b1a810c8355ba
+  lon: 12.169138888889
+  lat: 47.581222222222
+  name: {de: "Festung Kufstein", en: "Kufstein Fortress"}
+  reason:
+    de: Die Festung beherrscht von ihrem Felsen aus den Innübergang in Kufstein.
+    en: From its rocky hill the fortress overlooks the crossing of the Inn at Kufstein.
+- id: stephansdom
+  qid: Q5943
+  revision: 2565136867
+  revisionSha256: 1a6e59174a76b38dd90ee9b70e371ccd00cb1e5febda54a1e0b895f15a4ad1bb
+  lon: 16.373256
+  lat: 48.208427
+  name: {de: "Stephansdom", en: "St. Stephen's Cathedral"}
+  reason:
+    de: Südturm und buntes Ziegeldach prägen die Silhouette der Wiener Innenstadt.
+    en: The south tower and patterned tile roof shape the skyline of central Vienna.
+- id: hundertwasserhaus
+  qid: Q493126
+  revision: 2513533631
+  revisionSha256: e829fc8912213a186f15f3d3bf7123381fcd7af2648a5e71389a98bba7e26b13
+  lon: 16.3939
+  lat: 48.2075
+  name: {de: "Hundertwasserhaus", en: "Hundertwasserhaus"}
+  reason:
+    de: Farbige Fassaden und begrünte Terrassen prägen den Wiener Wohnbau.
+    en: Coloured façades and planted terraces distinguish this Vienna apartment building.
+- id: basilika-mariazell
+  qid: Q669743
+  revision: 2550078837
+  revisionSha256: 21466366677bfbdcfbcb4318ca409f1d1dc47d8584618a1e6dc9c3bfefaebfbd
+  lon: 15.318611111111
+  lat: 47.772777777778
+  name: {de: "Basilika Mariazell", en: "Mariazell Basilica"}
+  reason:
+    de: Die Basilika ist das Ziel der Wallfahrtswege nach Mariazell.
+    en: The basilica is the destination of pilgrimage routes to Mariazell.
+- id: hohensalzburg
+  qid: Q679292
+  revision: 2574355197
+  revisionSha256: b525e2a4ebb1153065bbf4c48f1ab7744a9efe8809270416b9741384e4c09f95
+  lon: 13.0473
+  lat: 47.795
+  name: {de: "Festung Hohensalzburg", en: "Hohensalzburg Fortress"}
+  reason:
+    de: Die Festung erhebt sich auf dem Festungsberg über der Salzburger Altstadt.
+    en: The fortress rises on the Festungsberg above Salzburg’s old town.
+- id: schoenbrunn
+  qid: Q131330
+  revision: 2574732521
+  revisionSha256: e7e0e64c4ca59e384c1d2c507b94095e174cdd3878e15854e2d6000637b45b9b
+  lon: 16.31227
+  lat: 48.18479
+  name: {de: "Schloss Schönbrunn", en: "Schönbrunn Palace"}
+  reason:
+    de: Schloss und Gartenanlage waren die Sommerresidenz der Habsburger.
+    en: The palace and its gardens served as the Habsburg summer residence.
+- id: goldenes-dachl
+  qid: Q700208
+  revision: 2569278038
+  revisionSha256: b737c2626a7027ef697d30ae62241bd327e5566b764be3b1acca4a175db37526
+  lon: 11.3933
+  lat: 47.2686
+  name: {de: "Goldenes Dachl", en: "Golden Roof"}
+  reason:
+    de: Das vergoldete Dach des Prunkerkers ist ein Wahrzeichen der Innsbrucker Altstadt.
+    en: The gilded roof of this ornate oriel is a landmark of Innsbruck’s old town.
+- id: grazer-uhrturm
+  qid: Q353239
+  revision: 2489455607
+  revisionSha256: 377f6e48f7cc136bbabf484ee603312639ae82e226c63257232570ebb3143218
+  lon: 15.43771
+  lat: 47.07356
+  name: {de: "Grazer Uhrturm", en: "Graz Clock Tower"}
+  reason:
+    de: Der Uhrturm auf dem Schlossberg ist über den Dächern der Grazer Altstadt sichtbar.
+    en: The clock tower on the Schlossberg is visible above the rooftops of Graz’s old town.
+- id: esterhazy
+  qid: Q686787
+  revision: 2512723761
+  revisionSha256: d14a6aee23bc9f7e26a3bb705c3f43f1751ff0dea33862da7f0edab9bf7f1e4d
+  lon: 16.51928
+  lat: 47.84648
+  name: {de: "Schloss Esterházy", en: "Esterházy Palace"}
+  reason:
+    de: Das Eisenstädter Schloss war ein Wirkungsort Joseph Haydns am Hof der Esterházy.
+    en: Joseph Haydn worked at the Esterházy court in this Eisenstadt palace.
+- id: burg-forchtenstein
+  qid: Q877030
+  revision: 2574355285
+  revisionSha256: e397f289e1cdd9e81c706399e02e085c4c7aafbd49fd772f7fec0251b785b14b
+  lon: 16.331688888888888
+  lat: 47.709738888888886
+  name: {de: "Burg Forchtenstein", en: "Forchtenstein Castle"}
+  reason:
+    de: Die Höhenburg beherbergt Sammlungen der Familie Esterházy.
+    en: This hilltop castle houses collections of the Esterházy family.
+- id: schattenburg
+  qid: Q690288
+  revision: 2574355208
+  revisionSha256: a086aceb3b934798f1931522fee9508184d6cb02af949660b7f70e1c1ff2c1b3
+  lon: 9.59934
+  lat: 47.2365
+  name: {de: "Schattenburg", en: "Schattenburg"}
+  reason:
+    de: Die Höhenburg über Feldkirch erinnert an die Grafen von Montfort.
+    en: The castle overlooking Feldkirch recalls the Counts of Montfort.
+
+# Technology
+- id: grossglockner-hochalpenstrasse
+  qid: Q694270
+  revision: 2550081220
+  revisionSha256: c95f698ffd5e44310e8abd87604cea271c47c3cee4919905e9227ef3b9d959ca
+  lon: 12.84222222
+  lat: 47.0825
+  name: {de: "Großglockner-Hochalpenstraße", en: "Grossglockner High Alpine Road"}
+  reason:
+    de: Die Passstraße verbindet Salzburg und Kärnten über den Alpenhauptkamm.
+    en: The mountain road links Salzburg and Carinthia across the main Alpine ridge.
+- id: wiener-riesenrad
+  qid: Q697578
+  revision: 2432271267
+  revisionSha256: 58f498ea51e32c8be67856f9008177693abffb6c6836c2264265bee7c4fc142e
+  lon: 16.395919444444445
+  lat: 48.21683055555555
+  name: {de: "Wiener Riesenrad", en: "Wiener Riesenrad"}
+  reason:
+    de: Das Riesenrad mit seinen geschlossenen Wagen ist ein Wahrzeichen des Wiener Praters.
+    en: The Ferris wheel with its enclosed cabins is a landmark of Vienna’s Prater.
+- id: bergisel-schanze
+  qid: Q672833
+  revision: 2461641573
+  revisionSha256: 833fbbc0ba1631a5ed7d72d1c26d5b49dffe07dd6db153fbd94d4432cd855b51
+  lon: 11.399166666667
+  lat: 47.248888888889
+  name: {de: "Bergiselschanze", en: "Bergiselschanze"}
+  reason:
+    de: Der Schanzenturm steht über Innsbruck an einem Austragungsort der Vierschanzentournee.
+    en: The jump tower stands above Innsbruck at a venue of the Four Hills Tournament.
+- id: kraftwerk-kaprun
+  qid: Q1786130
+  revision: 1936795872
+  revisionSha256: bb137a7119a7da18f97080eba6f6fc9aa82031b5a2956e93a3b0ce375c4faa58
+  lon: 12.7214
+  lat: 47.1786
+  name: {de: "Kraftwerk Kaprun", en: "Kaprun Hydroelectric Power Plants"}
+  reason:
+    de: Die Kraftwerksgruppe nutzt Wasser aus dem Mooserboden und dem Wasserfallboden zur Stromerzeugung.
+    en: The power scheme uses water from the Mooserboden and Wasserfallboden reservoirs to generate electricity.
+- id: kalte-rinne-viadukt
+  qid: Q83353732
+  revision: 2550707871
+  revisionSha256: e65bddeb7bd04aecbb6034c4d9e4e531df1f9d0af195ea279f84bc865604639b
+  lon: 15.80565
+  lat: 47.65725
+  name: {de: "Kalte-Rinne-Viadukt", en: "Kalte Rinne Viaduct"}
+  reason:
+    de: Zwei übereinanderliegende Bogenreihen tragen die Semmeringbahn über die Kalte Rinne.
+    en: Two tiers of arches carry the Semmering railway across the Kalte Rinne.
+- id: koelnbrein-staumauer
+  qid: Q378432
+  revision: 2485202114
+  revisionSha256: a0c950ae8f07860c697d2c2e89f6bd8791ed0beb001a76115e33a6046b25b701
+  lon: 13.33952
+  lat: 47.07939
+  name: {de: "Kölnbrein-Staumauer", en: "Kölnbrein Dam"}
+  reason:
+    de: Die Bogenstaumauer hält den Kölnbreinspeicher im oberen Maltatal zurück.
+    en: The arch dam impounds the Kölnbrein Reservoir in the upper Malta valley.
+- id: europabruecke
+  qid: Q520543
+  revision: 2419075050
+  revisionSha256: 104604817bf343848f9837b7e76e0e63a769772514b98484abe10b7d4bc2602d
+  lon: 11.401944
+  lat: 47.202222
+  name: {de: "Europabrücke", en: "Europabrücke"}
+  reason:
+    de: Die Brücke trägt die Brennerautobahn hoch über die Sill.
+    en: The bridge carries the Brenner motorway high above the Sill.
+- id: schafbergbahn
+  qid: Q871828
+  revision: 2220640766
+  revisionSha256: 395eb3d7e2876111f9c967a1782634562e252316f7b882953b449f72ae4f4556
+  lon: 13.4304
+  lat: 47.7565
+  name: {de: "Schafbergbahn", en: "Schafberg Railway"}
+  reason:
+    de: Die Zahnradbahn steigt vom Wolfgangsee zum Schafberg auf.
+    en: The rack railway climbs from Wolfgangsee to the Schafberg.
+- id: arlberg-strassentunnel
+  qid: Q669602
+  revision: 2443346859
+  revisionSha256: fb7805cb8e7bedf7e78a9ba5e3e74e6adaeb930431c1da6fab7960ab1be4fe13
+  lon: 10.186388888888889
+  lat: 47.12694444444445
+  name: {de: "Arlberg Straßentunnel", en: "Arlberg Road Tunnel"}
+  reason:
+    de: Der Straßentunnel verbindet Tirol und Vorarlberg unter dem Arlbergpass.
+    en: The road tunnel connects Tyrol and Vorarlberg beneath the Arlberg Pass.
+- id: erzberg
+  qid: Q700232
+  revision: 2568096467
+  revisionSha256: a622059d86533e2bc122f7d64909cdc868485248fe0d38af047abb0a142a06e6
+  lon: 14.911666666667
+  lat: 47.525
+  name: {de: "Erzberg", en: "Erzberg Mine"}
+  reason:
+    de: Der Eisenerzabbau hat den Berg in eine weithin sichtbare Abfolge von Terrassen verwandelt.
+    en: Open-pit iron ore mining has carved a distinctive series of terraces into the mountain.
+- id: zwentendorf
+  qid: Q593463
+  revision: 2549145024
+  revisionSha256: bc096ea185eb3d7949d3521047e37811a9161590c93505ea3e5bd774894210a7
+  lon: 15.8847
+  lat: 48.3544
+  name: {de: "Kernkraftwerk Zwentendorf", en: "Zwentendorf Nuclear Power Plant"}
+  reason:
+    de: Das fertig gebaute Kernkraftwerk ging nach der Volksabstimmung von 1978 nie in Betrieb.
+    en: The completed nuclear plant never entered service after the 1978 referendum.

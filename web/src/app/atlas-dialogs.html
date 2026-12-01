@@ -1,0 +1,158 @@
+<dialog id="about-sources" #sources aria-labelledby="sources-title" (close)="onSourcesClose()">
+  <div class="dialog-heading">
+    <h2 id="sources-title">{{ i18n.text('about') }}</h2>
+    <button type="button" (click)="closeSources()">{{ i18n.text('close') }}</button>
+  </div>
+  <p>
+    <a [href]="'/legal/#' + i18n.language()">{{ i18n.text('legal') }}</a>
+  </p>
+  @if (state.release(); as current) {
+    <p class="help-intro">{{ i18n.text('mapSourceSummary') }}</p>
+    <section class="dialog-release" aria-labelledby="edition-title">
+      <h3 id="edition-title">{{ i18n.text('edition') }}</h3>
+      <p>
+        {{ i18n.label(current.manifest.title) }} <span>{{ current.manifest.releaseId }}</span>
+      </p>
+      @if (
+        current.manifest.audience === 'public' && current.manifest.databaseLicence === 'ODbL-1.0'
+      ) {
+        <p>
+          {{ i18n.text('databaseLicence') }}
+          <a
+            href="https://opendatacommons.org/licenses/odbl/1-0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ODbL-1.0</a
+          >
+          ·
+          <a [href]="databaseDownload(current.manifest.releaseId)" download>{{
+            i18n.text('databaseDownload')
+          }}</a>
+        </p>
+        <p>{{ i18n.text('databaseThirdPartyTerms') }}</p>
+      }
+      @if (state.editionArchive().length) {
+        <details>
+          <summary>{{ i18n.text('earlierEditions') }}</summary>
+          <ul>
+            @for (edition of state.editionArchive(); track edition.id) {
+              <li>
+                <a [href]="link.releaseHref(edition.id)" [title]="edition.id">{{
+                  edition.label
+                }}</a>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </section>
+    @if (siteLicences) {
+      <p>
+        <a href="/LICENSE">MIT</a> ·
+        <a href="/LICENSE-ASSETS">{{ i18n.text('assetLicences') }}</a> ·
+        <a href="/LICENSES/CC-BY-4.0.txt">CC BY 4.0</a> ·
+        <a href="/LICENSES/CC0-1.0.txt">CC0 1.0</a> ·
+        <a href="/THIRD-PARTY-NOTICES.md">{{ i18n.text('thirdPartyNotices') }}</a> ·
+        <a href="/3rdpartylicenses.txt">{{ i18n.text('softwareNotices') }}</a>
+      </p>
+    }
+    @if (startup.creditsStatus(); as status) {
+      <app-source-status [status]="status" />
+    } @else {
+      <ul class="credit-list">
+        @for (credit of current.credits; track credit.source) {
+          <li [id]="'source-' + credit.source" tabindex="-1">
+            <h3>
+              <a [href]="credit.url" target="_blank" rel="noopener noreferrer">{{ credit.name }}</a>
+            </h3>
+            <p>
+              {{
+                credit.source === 'osm' && credit.attribution === '© OpenStreetMap contributors'
+                  ? i18n.text('osmCredit')
+                  : credit.attribution
+              }}
+            </p>
+            <p>
+              @if (credit.licenceUrl) {
+                <a [href]="credit.licenceUrl" target="_blank" rel="noopener noreferrer">
+                  {{ credit.licence }}
+                </a>
+              } @else {
+                {{ credit.licence }}
+              }
+            </p>
+            @for (notice of credit.notices; track $index) {
+              <p>{{ notice }}</p>
+            }
+            @if (credit.changes) {
+              <p>{{ credit.changes }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  } @else if (state.error(); as error) {
+    <p role="alert">{{ state.errorText(error) }}</p>
+    <button type="button" (click)="state.reload()">{{ i18n.text('refresh') }}</button>
+  }
+</dialog>
+
+<dialog id="atlas-help" #help aria-labelledby="help-title" (close)="onHelpClose()">
+  <div class="dialog-heading">
+    <h2 id="help-title">{{ i18n.text('help') }}</h2>
+    <button type="button" (click)="closeHelp()">{{ i18n.text('close') }}</button>
+  </div>
+  <button class="help-tour" type="button" [disabled]="!state.release()" (click)="startTour()">
+    {{ i18n.text('tourName') }}
+  </button>
+  <p class="help-pitch">{{ i18n.text('startHint') }}</p>
+  <p class="help-intro">{{ i18n.text('helpIntro') }}</p>
+  <dl class="help-terms">
+    <div>
+      <dt>{{ i18n.text('helpTile') }}</dt>
+      <dd>{{ i18n.text('helpTileDefinition') }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.text('helpMapView') }}</dt>
+      <dd>{{ i18n.text('helpMapViewDefinition') }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.text('helpYields') }}</dt>
+      <dd>{{ i18n.text('helpYieldTopics') }} {{ i18n.text('yieldScoreDefinition') }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.text('explorerEstimateLegend') }}</dt>
+      <dd>{{ i18n.text('helpModelDefinition') }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.text('explorerNotReportedLegend') }}</dt>
+      <dd>{{ i18n.text('helpNotReportedDefinition') }}</dd>
+    </div>
+    <div>
+      <dt>{{ i18n.text('explorerMissingLegend') }}</dt>
+      <dd>{{ i18n.text('helpMissingDefinition') }}</dd>
+    </div>
+  </dl>
+  <table class="shortcuts">
+    <caption>
+      {{
+        i18n.text('helpShortcuts')
+      }}
+    </caption>
+    <tbody>
+      @for (row of shortcutRows; track row.keys) {
+        <tr>
+          <th scope="row">
+            @for (key of row.keys.split(' '); track $index) {
+              <kbd>{{ key }}</kbd>
+            }
+          </th>
+          <td>{{ i18n.text(row.text) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="help-intro">{{ i18n.text('helpLayerControls') }}</p>
+  <p class="help-intro">{{ i18n.text('helpExplorerScope') }}</p>
+  <p class="help-intro">{{ i18n.text('helpSources') }}</p>
+</dialog>

@@ -1,0 +1,91 @@
+<dialog
+  #dialog
+  aria-labelledby="advisors-heading"
+  (close)="onClose()"
+  (keydown.escape)="$event.stopPropagation()"
+>
+  <header>
+    <h2 id="advisors-heading">{{ i18n.text('advisors') }}</h2>
+    <ng-container [ngTemplateOutlet]="closeButton" [ngTemplateOutletContext]="{ phone: true }" />
+    @if (!sourcesStatus()) {
+      <div class="intro">
+        <label for="advisor-scope">{{ i18n.text('advisorArea') }}</label>
+        <select id="advisor-scope" #areaSelect autofocus (change)="selected.set(areaSelect.value)">
+          @for (option of scopes(); track option.kind === 'country' ? 'AT' : option.id) {
+            @let id = option.kind === 'country' ? 'AT' : option.id;
+            <option [value]="id" [selected]="selected() === id">{{ option.name }}</option>
+          }
+        </select>
+      </div>
+    }
+    <ng-container [ngTemplateOutlet]="closeButton" />
+  </header>
+  <ng-template #closeButton let-phone="phone">
+    <button
+      type="button"
+      class="close"
+      [class.phone-close]="phone"
+      [attr.aria-label]="i18n.text('close')"
+      (click)="dialog.close()"
+    >
+      ×
+    </button>
+  </ng-template>
+  <div class="advisor-content">
+    @if (sourcesStatus(); as status) {
+      <app-source-status [status]="status" />
+    } @else if (loading()) {
+      <p role="status">{{ i18n.text('loading') }}</p>
+    } @else if (failed()) {
+      <p role="alert">{{ i18n.text('invalidError') }}</p>
+      <button type="button" (click)="load()">{{ i18n.text('retry') }}</button>
+    } @else {
+      @let line = yieldLine();
+      @if (line || briefs().length) {
+        <details class="reading-help" [class.yield-line]="line">
+          <summary>
+            <span>{{ guideLead() }}</span>
+            <strong>{{ i18n.text('advisorHowToRead') }}</strong>
+          </summary>
+          <div class="reading-note">
+            @if (briefs().length) {
+              <p>{{ reportingNote() }}</p>
+            }
+            @if (medianNote(); as note) {
+              <p>{{ note }}</p>
+            }
+            @if (line) {
+              <p class="yield-lead">{{ line.text }}</p>
+              <ul class="yield-legend" [attr.aria-label]="i18n.text('yields')">
+                @for (entry of yieldLegend(); track entry.name) {
+                  <li><app-yield-icon [name]="entry.name" />{{ entry.label }}</li>
+                }
+              </ul>
+              <p>{{ i18n.text('yieldScoreDefinition') }} {{ i18n.text(allocationNote()) }}</p>
+              <button type="button" (click)="choosePlace(line.id)">
+                {{ i18n.text('advisorOpenMunicipality').replace('{name}', line.name) }}
+              </button>
+              @if (yieldLens()) {
+                <button type="button" class="yield-lens" (click)="showYields()">
+                  {{ i18n.text('yieldAdvisorLens') }} →
+                </button>
+              }
+            }
+          </div>
+        </details>
+      }
+      <app-advisor-statements
+        [briefs]="briefs()"
+        [credits]="release().credits"
+        [register]="true"
+        [localScope]="scope().kind === 'municipality'"
+        [showScope]="false"
+        [voiceRelease]="release().manifest.releaseId"
+        (placeChosen)="choosePlace($event)"
+      />
+    }
+  </div>
+  @if (!sourcesStatus() && briefs().length) {
+    <footer class="fiction">{{ i18n.text('advisorFiction') }}</footer>
+  }
+</dialog>

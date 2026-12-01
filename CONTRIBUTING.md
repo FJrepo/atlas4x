@@ -1,0 +1,44 @@
+# Contributing to Atlas4X
+
+Start with the [Quick start](README.md#quick-start) on Linux x86_64. The mock release is enough for most web changes. Use the [data pipeline](docs/pipeline.md) when a change needs real geography, staging or publication.
+
+## Workflow
+
+1. Open an issue for proposed features, new sources or changes to published data. Describe the problem, affected edition and expected result.
+2. Create a branch from `main`. Keep changes focused, include regression coverage where behavior changes, and update the README and affected docs.
+3. Run the checks below and list the commands and results in your pull request. For visible changes, show the affected map view in both themes and include a narrow viewport when layout changes.
+4. Keep credentials, downloads, releases and diagnostic captures in local storage. Small synthetic regression fixtures belong under `fixtures/`.
+
+Report vulnerabilities using [SECURITY.md](SECURITY.md).
+
+## Checks
+
+| Change | Commands |
+| --- | --- |
+| Any change | `make check` |
+| Java, SQL or pipeline | `./mvnw -B verify`. For database tests, run `make setup && make up` followed by `make test-java` |
+| Angular, TypeScript or CSS | `npm --prefix web ci`, `npm --prefix web run format`, `npm --prefix web test` |
+| Browser behavior | Run `npx playwright install chromium` from `web/` once, then `make e2e` from the root |
+
+Publishing regression tests run locally with a mock GitHub destination and disposable source snapshots:
+
+```bash
+scripts/test-public-export.sh
+scripts/test-release-zip.sh
+scripts/test-site-promotion.sh
+scripts/test-doc-refs.sh
+node --test web/scripts/assemble-site.test.mjs web/scripts/share-previews.test.mjs
+```
+
+Install web dependencies before `make check` to make Prettier available. The check also uses Docker for repository guards. Java integration tests report skips when the database or real fixture inputs are absent. State those skips in the pull request. The browser suite uses synthetic releases on a fresh checkout and exercises installed editions when available.
+
+Run `make clean-procs` to recover an interrupted local build or test.
+
+## Style and contracts
+
+- Use Java 25 and the Maven wrapper. Keep `atlas-core` framework-free. Use Jackson 3 in `atlas-cli` and put country-specific production logic in country modules or world configuration.
+- Run Prettier for web changes. Maintain the German and English strings together when changing UI copy.
+- Write Bash scripts with `#!/usr/bin/env bash` and `set -euo pipefail`. Run `make shellcheck`. Use the documented non-default ports and check availability before starting services.
+- Use the pre-commit hook installed by `make setup`. Consult the [licence table](README.md#licences) before adding assets or fixtures.
+
+Discuss changes to the [grid](docs/grid.md) or [release format](docs/release-format.md) before implementing them. A grid proposal needs maintainer agreement and matching Java, TypeScript and SQL behavior, verified against shared vectors. For release-format changes, coordinate the publisher, verifier, web reader and conformance fixtures. Bump `formatVersion` for incompatible changes and describe the compatibility or migration plan. Propose additions to the existing version as optional fields when older readers can still open the release.

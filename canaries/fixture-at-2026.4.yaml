@@ -1,0 +1,10 @@
+schemaVersion: 1
+world: fixture-at
+canaries:
+  - {id: workplace-conservation, type: populationTotal, metric: workplace.total, min: 4884763, max: 4884763}
+  - {id: ams-conservation, type: populationTotal, metric: unemployment.ams, min: 314499, max: 314499}
+  - {id: workplace-bregenz, type: explorerRange, at: {place: 'AT:gem:2026:80207'}, metric: workplace.total, min: 21407, max: 21407}
+  - {id: secondary-bregenz, type: explorerRange, at: {place: 'AT:gem:2026:80207'}, metric: education.secondary, min: 0.506, max: 0.506}
+  - {id: tertiary-bregenz, type: explorerRange, at: {place: 'AT:gem:2026:80207'}, metric: education.tertiary, min: 0.163, max: 0.163}
+  - {id: aest-rate-bregenz, type: explorerRange, at: {place: 'AT:gem:2026:80207'}, metric: unemployment.aest, min: 0.082, max: 0.082}
+  - {id: ams-bregenz, type: explorerRange, at: {place: 'AT:gem:2026:80207'}, metric: unemployment.ams, min: 1271, max: 1271}

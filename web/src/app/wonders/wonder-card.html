@@ -1,0 +1,120 @@
+@let feature = wonder();
+@let compact = tile() !== undefined && (feature.kind === 'curated' || feature.kind === 'unesco');
+<article class="wonder-card" [class.tile-card]="compact">
+  @if (compact) {
+    <div class="tile-card-title">
+      <h3>{{ i18n.label(feature.name) }}</h3>
+      <span
+        class="tile-card-kind"
+        [class.heritage]="feature.kind === 'unesco'"
+        [class.built]="feature.kind === 'curated'"
+      >
+        <span class="glyph" aria-hidden="true"></span>
+        {{ feature.kind === 'unesco' ? i18n.text('inspectorUnescoBadge') : heading(feature.kind) }}
+      </span>
+    </div>
+    <details>
+      <summary>
+        <app-disclosure-chevron />
+        {{ i18n.text('inspectorDetailsSources') }}
+      </summary>
+      <ng-container [ngTemplateOutlet]="facts" />
+      <ng-container [ngTemplateOutlet]="sourceList" />
+    </details>
+  } @else {
+    <div class="kind" [class.built]="feature.kind === 'unesco' || feature.kind === 'curated'">
+      <span class="glyph" aria-hidden="true"></span>
+      {{ heading(feature.kind) }}
+    </div>
+    <h3>{{ i18n.label(feature.name) }}</h3>
+    @if (municipality() && feature.kind === 'unesco') {
+      @let count = localSites().length;
+      <details class="local-components">
+        <summary>
+          {{
+            i18n
+              .text(count === 1 ? 'cityUnescoOneComponent' : 'cityUnescoComponents')
+              .replace('{count}', i18n.number(count))
+          }}
+          <span class="component-info" aria-hidden="true">ⓘ</span>
+        </summary>
+        <p>{{ i18n.text('cityUnescoComponentMethod') }}</p>
+      </details>
+    } @else {
+      <ng-container [ngTemplateOutlet]="statistic" />
+    }
+    @if (feature.reason; as reason) {
+      <p>{{ i18n.label(reason) }}</p>
+    }
+    <details>
+      <summary>{{ i18n.text('sources') }}</summary>
+      <ng-container [ngTemplateOutlet]="sourceList" />
+    </details>
+  }
+  @if (feature.id === 'curated-zwentendorf' && tile() !== undefined && localSites().length) {
+    @defer (on immediate) {
+      <app-zwentendorf-egg [tile]="tile()!" />
+    }
+  }
+  @if (isRiesenradVisit() && riesenrad; as egg) {
+    @if (egg.visits() >= 2 && egg.state() === 'idle') {
+      <button class="riesenrad-hint" type="button" (click)="egg.open()">
+        {{ viewCopy().hint }}
+      </button>
+    }
+  }
+</article>
+
+<ng-template #facts>
+  <ng-container [ngTemplateOutlet]="statistic" />
+  @if (feature.reason; as reason) {
+    <p>{{ i18n.label(reason) }}</p>
+  }
+</ng-template>
+
+<ng-template #statistic>
+  @if (feature.statistic; as stat) {
+    <dl>
+      @if (formattedStatistic(); as formatted) {
+        <div class="stat">
+          <dt>
+            {{
+              feature.id === modelPoint
+                ? i18n.text('wonderHighestModelPoint')
+                : i18n.label(stat.name)
+            }}
+          </dt>
+          <dd>{{ formatted.text }}</dd>
+        </div>
+      }
+      <div class="method">
+        <dt>{{ i18n.text(feature.kind === 'unesco' ? 'wonderEntryType' : 'wonderResolution') }}</dt>
+        <dd>{{ i18n.label(stat.resolution) }}</dd>
+      </div>
+    </dl>
+    <p>{{ i18n.label(stat.method) }}</p>
+  }
+</ng-template>
+
+<ng-template #sourceList>
+  <ul>
+    @for (source of sources(); track source.source) {
+      <li>
+        <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a> ·
+        {{ source.licence }}
+      </li>
+    }
+    @if (feature.kind === 'unesco') {
+      <li><a [href]="propertyUrl()" target="_blank" rel="noopener">UNESCO</a></li>
+    }
+    @for (site of localSites(); track site.id) {
+      @if (site.qid) {
+        <li>
+          <a [href]="'https://www.wikidata.org/wiki/' + site.qid" target="_blank" rel="noopener">
+            {{ i18n.label(site.name) }} · {{ site.qid }}
+          </a>
+        </li>
+      }
+    }
+  </ul>
+</ng-template>

@@ -1,0 +1,48 @@
+<div class="inspector-head">
+  <div class="inspector-heading">
+    <h2 id="area-heading">{{ name() }}</h2>
+    <button
+      class="inspector-close"
+      type="button"
+      [attr.aria-label]="i18n.text('clearRegion')"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
+  </div>
+  <p class="tile-admin">{{ i18n.text(placeLevelKey(area())) }}</p>
+  <div class="area-actions">
+    @if (release().explorer) {
+      <button type="button" (click)="explore.emit()">
+        {{ exploreLabel() }}
+      </button>
+    }
+    <button type="button" (click)="inspect.emit(area().tile)">{{ i18n.text('inspectHex') }}</button>
+  </div>
+</div>
+<div class="area-summary">
+  @if (totals.isLoading()) {
+    <p role="status">{{ i18n.text('loading') }}</p>
+  } @else if (totals.error()) {
+    <p role="status">{{ i18n.text('areaTotalsUnavailable') }}</p>
+    <button type="button" (click)="totals.reload()">{{ i18n.text('retry') }}</button>
+  } @else if (totals.hasValue() && totals.value().length) {
+    <dl class="tile-details">
+      @for (row of totals.value(); track row.column.id) {
+        <div>
+          <dt>{{ i18n.label(row.column.label) }}</dt>
+          <dd>
+            @if (row.value !== null) {
+              @let value = metricValue(i18n, row.column, row.value);
+              {{ value.text }} {{ value.unit }}
+            } @else {
+              {{ statusText(row.status) }}
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  } @else {
+    <p>{{ i18n.text('areaTotalsUnavailable') }}</p>
+  }
+</div>

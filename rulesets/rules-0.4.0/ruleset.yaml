@@ -1,0 +1,176 @@
+# Atlas4X ruleset (schema 1). Terrain, corridors, passability and lakes inherit rules-0.3.0.
+# See docs/ruleset.md for yield semantics, thresholds and rationale.
+schemaVersion: 1
+id: rules-0.4.0
+name:
+  de: "Regelwerk 0.4 (Gelände und Erträge)"
+  en: "Ruleset 0.4 (terrain and yields)"
+
+# Terrain by AREA SHARE. Rules are tried in this order, the first match wins:
+#   water → glacier → valley → mountains → hills → plains → grassland.
+# Facts (metric ids of the facts release): water.share, glacier.share, built.share, lowland.share (25 m cells with
+# elevation ≤ tile p10 + 100 m and slope < 12°), slope.share.gt30, slope.share.lt5, slope.mean, elev.p10/p50/p90.
+terrain:
+  water:
+    # Lakes: at least half of the tile is water (Bodensee). ARCHITECTURE §8: water share > 50 % → water tile.
+    minShare: 0.5
+    # …unless the LAND part of the tile is built up: built.share / (1 − water.share) ≥ this. Lake-shore towns
+    # (Bregenz 20 %, Lindau 17 %, Rorschach 18 % of their land) stay land; Hard (4 %) and open lake stay water.
+    settledLandMinBuiltShare: 0.15
+  glacier:
+    # Ice-covered at least this share (OSM natural=glacier). 0.15 keeps the two Silvretta tiles around Piz Buin
+    # (39 % and 19 % ice); the Austrian side of the Silvretta (≤ 6 %) is mountains with glaciers, not a glacier tile.
+    minShare: 0.15
+  valley:
+    # A real valley floor with mountains rising inside the tile. Both of:
+    #  - the floor (elev.p10) at most this high (m): keeps high cirques, passes and plateaus (Bielerhöhe 1,870 m,
+    #    Arlberg pass tile 1,720 m) out, keeps St. Anton (1,410 m) and Klösterle (1,270 m) in;
+    maxFloorElevation: 1450
+    # and one of:
+    #  - BROAD floor: valley-floor share at least this (Walgau 0.27–0.36, Bludenz 0.45, Tschagguns 0.24, Innsbruck
+    #    0.51, Schwaz 0.44, Spitz in the Wachau 0.23) …
+    broadMinLowlandShare: 0.2
+    #    … with relief elev.p90 − elev.p10 at least this (m). 0.2.0: 500 → 250. A broad floor fills more than the
+    #    lowest 10 % of the tile, so p10 and p90 both sit on or near the floor and the relief INSIDE a 5 km tile is
+    #    small even under high mountains: Innsbruck 399 m, Telfs 359, Hall 409, Wattens 321, Imst 449, Admont 451,
+    #    Leoben 386, Dürnstein (Wachau) 259. With 500 m the Inn valley from Imst to Wattens was hills. The flat Rhine
+    #    valley floor (relief < 200 m) stays plains, Melk (187) grassland, Grein (Strudengau, 249) hills. In the
+    #    fixture the broad floors of the Bregenzer Ach (Egg, Andelsbuch/Bezau, Hittisau) become valleys too;
+    broadMinRelief: 250
+    #    … and a share of slopes > 30° at least this. 0.2.0: new (0.1.0: none). Mountains rise inside a valley
+    #    tile; the rolling Waldviertel/Mühlviertel and the Styrian foreland have broad floors and 250–400 m relief
+    #    but almost no steep cells (0.00–0.04) and stay hills/grassland. Inn valley tiles 0.07–0.29, Wachau 0.06–0.16;
+    #    Radstadt (0.04) stays hills;
+    broadMinSteepShare: 0.05
+    #  - NARROW floor between steep slopes: relief at least minRelief, valley-floor share at least
+    #    narrowMinLowlandShare AND share of slopes > 30° at least narrowMinSteepShare. A 5 km tile across a narrow
+    #    Alpine valley (Klostertal, Montafon, Stanzertal) has only 4–10 % floor, pure mountain tiles mostly ≤ 3 %
+    #    (a threshold of ~0.12 loses the Klostertal).
+    minRelief: 500
+    narrowMinLowlandShare: 0.035
+    #    0.2.0: 0.25 → 0.22. The Salzach at Bischofshofen (0.23), the Wipptal at Steinach (0.24), the Enns at Liezen
+    #    (0.22) and the Kleinwalsertal at Mittelberg (0.24) have forested sides that are steep but rarely > 30°.
+    #    The pre-Alpine Bregenzerwald uplands (552_625: 0.21; the tests' pre-Alps tile 0.2499 → hills in 0.1.0)
+    #    stay out; 0.20 would turn them into valleys. False positives on massif flanks are removed by the
+    #    enclosure condition below;
+    narrowMinSteepShare: 0.22
+    #    … and the narrow floor must be ENCLOSED by higher ground: at least this many of the six neighbours have
+    #    a floor (elev.p10) ≥ this tile's floor − enclosingTolerance. Neighbours without facts / outside the world
+    #    are left out and the count is scaled to six, so edge tiles of a smaller world (the fixture) get the same
+    #    class as in a larger one. 0.2.0: new (neighbour-aware). A narrow "floor" that lies above the floors of most
+    #    neighbours is a gully on the flank of a massif, not a valley: the Ötscher (2 enclosing), Schneeberg (1),
+    #    Dobratsch (1), Hochstuhl (0) were valleys in 0.1.0. Real narrow valleys have 4–6 (Flirsch 6, Pettneu 6,
+    #    St. Anton 6, Bad Gastein 4); 39 Austrian narrow-valley tiles of 0.1.0 had ≤ 2;
+    narrowMinEnclosingNeighbours: 3
+    #    … tolerance (m) for "higher": a neighbour downstream in the same valley is lower by 20–200 m (Strengen →
+    #    Landeck 330 m), so a tile needs at least 3 neighbours not more than 100 m below its floor.
+    enclosingTolerance: 100
+  mountains:
+    # Steep: share of slopes > 30° at least this (5 km tiles of the Rätikon, Silvretta, Lechtal Alps: 0.4–0.6).
+    minSteepShare: 0.35
+    # …or high: median elevation at least this (m), for high but less steep terrain (Silvretta plateaus).
+    # 0.2.0: 1,800 → 1,700. The karst plateaus of the Totes Gebirge (p50 1,620–1,750 m) and the Dachstein
+    # (1,740 m) have few slopes > 30° and were hills; the rounded Nockberge tops (1,650–1,690 m) stay hills, the
+    # high valley floors are protected by the valley rule before this one (Davos at 1,560 m becomes mountains:
+    # its floor is above maxFloorElevation anyway).
+    minMedianElevation: 1700
+    # …or RUGGED: mean slope at least ruggedMinMeanSlope (°) AND median elevation at least ruggedMinMedianElevation
+    # (m). 0.2.0: new. The forested limestone and crystalline ranges of the eastern Alps are steep on average but
+    # have few cells > 30° (the 25 m DEM smooths cliffs; forest grows on 25–30° slopes): Rax plateau 0.30 steep /
+    # 23.7°, Schneeberg 0.32 / 24.5°, Seetal and Niedere Tauern tiles 0.2–0.3 / 23–26°; 0.1.0 showed them as hills.
+    # 23° keeps the Wipptal (Matrei 22.4°, Steinach 22.3°) and the Salzach at Taxenbach (22.3°) passable; the
+    # Bregenzerwald hills are 18–22°. The median ≥ 1,000 m keeps steep low gorge country (Wachau flanks, the
+    # Ybbstal and Wienerwald pre-Alps, p50 500–950 m) as hills.
+    ruggedMinMeanSlope: 23
+    ruggedMinMedianElevation: 1000
+  hills:
+    # Mean slope at least this (°): Bregenzerwald, Appenzell, the Rhine valley flanks.
+    minMeanSlope: 10
+  plains:
+    # Flat (share of slopes < 5°) at least this AND median elevation below this (m): Rhine valley, Lake shore.
+    minFlatShare: 0.5
+    maxMedianElevation: 700
+  # Everything else is grassland (gentle, mid-elevation land).
+  # Category colours (legend order). Own palette, checked against the map background #f4f6f8, the "outside"
+  # fill #efefef and the fog transform (docs/map-palettes.md): glacier is a saturated light ice blue, not white-grey.
+  categories:
+    water:     {color: "#3b78b8", label: {de: "Wasser", en: "Water"}}
+    glacier:   {color: "#74c7ec", label: {de: "Gletscher", en: "Glacier"}}
+    mountains: {color: "#8a6a55", label: {de: "Gebirge", en: "Mountains"}}
+    hills:     {color: "#c9a464", label: {de: "Hügelland", en: "Hills"}}
+    valley:    {color: "#3f9a4c", label: {de: "Tal", en: "Valley"}}
+    plains:    {color: "#e6dd8c", label: {de: "Ebene", en: "Plains"}}
+    grassland: {color: "#a7d17c", label: {de: "Grasland", en: "Grassland"}}
+
+# Corridors: an edge with a road or railway crossing (facts: edges/crossings.json) becomes a corridor in
+# edges/corridors.json. Tunnels and bridges count (Arlberg road and rail tunnels). Kind: road, rail or road+rail.
+corridors:
+  # Movement cost per highest road class crossing the edge; classes not listed make no corridor.
+  roadCost: {motorway: 1, trunk: 1, primary: 1, secondary: 2}
+  # Cost of a main or branch railway crossing. A road+rail edge costs the cheaper of both.
+  railCost: 1
+  # Tertiary roads count only if at least one endpoint has impassable terrain.
+  tertiaryImpassableCost: 3
+
+# Minimum named lake area inside a classified land tile (km²). Applies per lake name.
+lakes:
+  minAreaKm2: 2
+
+# Passability: a tile is passable unless water, glacier or mountains (also tiles outside known countries: terrain is
+# EU-wide data, so fog/outside tiles never cut a link). An edge is passable if both tiles are passable OR a corridor
+# crosses it. Published as the categorical metric terrain.passable and the lens "passable".
+passability:
+  categories:
+    "yes": {color: "#5aae61", label: {de: "passierbar", en: "passable"}}
+    "no":  {color: "#a6503f", label: {de: "unpassierbar", en: "impassable"}}
+
+# Each inclusive threshold awards one more pip. Score at or above the last threshold earns five pips.
+yields:
+  food:
+    label: {de: "Nahrung", en: "Food"}
+    transform: OPEN_GENTLE_SHARE
+    inputs: [slope.share.lt5, lowland.share, forest.share, built.share, water.share, glacier.share]
+    thresholds: [0.10, 0.25, 0.45, 0.65, 0.85]
+    description:
+      de: "Näherung für landwirtschaftlich nutzbare Fläche. Der größere Anteil aus Flachland und Talboden wird mit dem offenen Flächenanteil multipliziert."
+      en: "Farmland proxy. Multiply the larger of the flat and valley-floor shares by the open-area share."
+  production:
+    label: {de: "Produktion", en: "Production"}
+    transform: IDENTITY
+    inputs: [workplace.total]
+    thresholds: [100, 500, 2000, 8000, 32000]
+    description:
+      de: "Geschätzte Zahl der Erwerbstätigen am Arbeitsort im Kartenfeld."
+      en: "Estimated number of employed people by place of work in the tile."
+  gold:
+    label: {de: "Gold", en: "Gold"}
+    transform: IDENTITY
+    inputs: [gdp.total]
+    thresholds: [5, 25, 100, 500, 2000]
+    description:
+      de: "Auf das Kartenfeld verteiltes Bruttoinlandsprodukt in Mio. Euro."
+      en: "Gross domestic product allocated to the tile in millions of euros."
+  science:
+    label: {de: "Wissenschaft", en: "Science"}
+    transform: IDENTITY
+    inputs: [education.tertiary.estimated]
+    thresholds: [50, 250, 1000, 4000, 16000]
+    description:
+      de: "Geschätzte Zahl der Einwohnerinnen und Einwohner ab 15 Jahren mit Tertiärabschluss. Sie ist der Zähler von education.tertiary."
+      en: "Estimated residents aged 15 and over with a tertiary qualification, the numerator of education.tertiary."
+  culture:
+    label: {de: "Kultur", en: "Culture"}
+    transform: SUM
+    inputs: [heritage.monuments, heritage.unesco.components]
+    thresholds: [1, 5, 20, 75, 250]
+    description:
+      de: "Verortete Baudenkmale laut BDA plus verortete Bestandteile von UNESCO-Welterbestätten."
+      en: "Geolocated listed monuments plus geolocated UNESCO World Heritage components."
+  tourism:
+    label: {de: "Tourismus", en: "Tourism"}
+    transform: SUM
+    inputs: [tourism.summer.nights, tourism.winter.nights]
+    thresholds: [5000, 25000, 100000, 250000, 500000]
+    description:
+      de: "Summe der auf das Kartenfeld verteilten Sommer- und Winternächtigungen."
+      en: "Sum of summer and winter overnight stays allocated to the tile."

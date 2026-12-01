@@ -1,0 +1,35 @@
+# Atlas4X world definition, schema 1 (see docs/pipeline.md).
+# The fixture with Austria only: same grid, bbox and staged data as `fixture`, but LI and CH are not loaded, so
+# their area is "outside" (like Germany). `atlas compare` checks that Austria's tiles and contributions are the same
+# in both worlds (docs/pipeline.md#compare).
+#   atlas fetch/stage --world fixture         -> staged data shared with this world (stagingWorld)
+#   atlas reconcile --world fixture-at        -> PostGIS schema w_fixture_at
+#   atlas publish --world fixture-at --ruleset default -> fixture-at alias (fixture-at-public with --audience public)
+schemaVersion: 1
+id: fixture-at
+releaseRevision: 3
+name: "Austria-only fixture for comparison with the full fixture"
+gridId: eu3035-hex5k-v1
+# Reuse the staged data and the lock of this world (stg_* schemas, data/staging/fixture/, worlds/fixture.lock.json).
+# bbox and stagingHaloM must equal that world's; this world has no inputs of its own.
+stagingWorld: fixture
+bbox:
+  epsg3035: [4271000, 2631000, 4352000, 2724000]
+  wgs84: [9.35, 46.80, 10.40, 47.62]
+  wgs84WithHalo: [9.20, 46.69, 10.55, 47.72]
+stagingHaloM: 10000
+countries:
+  - code: AT
+    role: full
+    boundarySource: bev-boundaries
+# One facts id = one data state (worlds/facts-registry.json); fixture-at-2026.0 is retired.
+# New facts for population reference periods and labour coverage.
+release:
+  facts: fixture-at-2026.5
+  title:
+    de: "Testregion Vorarlberg (nur Österreich)"
+    en: "Fixture Vorarlberg (Austria only)"
+reconcile:
+  undeterminedWaters:
+    - osmKey: r1156846
+      name: Bodensee (Obersee)

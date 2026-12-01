@@ -1,0 +1,22 @@
+schemaVersion: 1
+world: at
+canaries:
+  - {id: unesco-hallstatt, type: unesco, at: {xy: [4595479, 2722961]}, in: ['806bis']}
+  - {id: unesco-salzburg, type: unesco, at: {xy: [4549443, 2747608]}, in: ['784']}
+  - {id: unesco-vienna, type: unesco, at: {xy: [4794160, 2808751]}, in: ['1033']}
+  - id: monument-density-vienna-centre
+    description: The highest BDA count per 5 km tile occurs in Wien Innere Stadt.
+    type: maxNear
+    metric: heritage.monuments
+    country: AT
+    point: [4794160, 2808751]
+    withinKm: 2.8
+  - {id: tourism-summer-conservation, type: populationTotal, metric: tourism.summer.nights, min: 83418239, max: 83418239}
+  - {id: tourism-winter-conservation, type: populationTotal, metric: tourism.winter.nights, min: 72383069, max: 72383069}
+  - {id: tourism-winter-soelden, type: explorerRank, at: {place: 'AT:gem:2026:70220'}, metric: tourism.winter.intensity, max: 15}
+  - {id: tourism-winter-saalbach, type: explorerRank, at: {place: 'AT:gem:2026:50618'}, metric: tourism.winter.intensity, max: 15}
+  - {id: tourism-winter-ischgl, type: explorerRank, at: {place: 'AT:gem:2026:70608'}, metric: tourism.winter.intensity, max: 15}
+  - {id: tourism-summer-grosshoeflein-missing, type: explorerMissing, at: {place: 'AT:gem:2026:10303'}, metric: tourism.summer.nights}
+  - {id: tourism-winter-grosshoeflein-missing, type: explorerMissing, at: {place: 'AT:gem:2026:10303'}, metric: tourism.winter.intensity}
+  - {id: tourism-tweng-joint-report, type: explorerMissing, at: {place: 'AT:gem:2026:50512'}, metric: tourism.winter.nights}
+  - {id: tourism-untertauern-joint-report, type: explorerMissing, at: {place: 'AT:gem:2026:50422'}, metric: tourism.winter.nights}

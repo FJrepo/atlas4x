@@ -1,0 +1,20 @@
+<div class="lens-menu-groups">
+  @for (group of scene.lensGroups(); track group.id) {
+    <section [attr.aria-labelledby]="'lens-group-' + group.id">
+      <h2 [id]="'lens-group-' + group.id">{{ i18n.text(group.id) }}</h2>
+      <ul>
+        @for (lens of group.lenses; track lens.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="scene.activeLens()?.id === lens.id"
+              (click)="chooseGroupedLens(lens)"
+            >
+              {{ i18n.label(lens.label) }}
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

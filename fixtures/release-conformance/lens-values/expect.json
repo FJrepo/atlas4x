@@ -1,0 +1,60 @@
+{
+  "valid": true,
+  "perCapita": {
+    "lens": "per-capita",
+    "values": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0,
+      0.25,
+      2,
+      20,
+      -20,
+      null,
+      -2,
+      4,
+      null
+    ],
+    "status": {
+      "0": "suppressed",
+      "1": "outside",
+      "2": "missing",
+      "3": "not_reported",
+      "4": "outside",
+      "5": "missing",
+      "6": "missing",
+      "12": "missing",
+      "15": "suppressed"
+    }
+  },
+  "fills": {
+    "absolute": {
+      "7": "#440154",
+      "8": "#21918c",
+      "9": "#fde725",
+      "10": "#fde725",
+      "11": "#440154"
+    },
+    "diverging": {
+      "7": "#f7f7f7",
+      "10": "#e58368",
+      "11": "#053061",
+      "12": "#6bacd1",
+      "14": "#fbceb6"
+    },
+    "per-capita": {
+      "0": "#d9d9d9",
+      "1": "#efefef",
+      "4": "#efefef",
+      "9": "#27a882",
+      "10": "#fde725",
+      "11": "#440154"
+    }
+  },
+  "osmCredit": true
+}

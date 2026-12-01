@@ -1,0 +1,154 @@
+# Atlas4X world definition, schema 1 (see docs/pipeline.md).
+#   atlas fetch --world fixture   -> raw cache + worlds/fixture.lock.json
+#   atlas stage --world fixture   -> PostGIS stg_* schemas + data/staging/fixture/
+#   atlas reconcile / publish     -> PostGIS schema w_fixture -> data/releases/fixture-2026.5+facts/
+# Sources and assets refer to sources.yaml. `items` expand an asset into concrete files: `params` fill the braced
+# URL placeholders (a list repeats a query parameter), `file` names the cache file (default: last URL segment),
+# `sparql` is a query file (repository-relative) POSTed to the asset URL.
+schemaVersion: 1
+id: fixture
+releaseRevision: 3
+name: "Fixture: Vorarlberg, Liechtenstein, Rhine valley, a strip of Switzerland, edge of Tyrol and Bavaria"
+gridId: eu3035-hex5k-v1
+bbox:
+  # Normative release footprint, EPSG:3035 [minX, minY, maxX, maxY] (x = easting, y = northing).
+  epsg3035: [4271000, 2631000, 4352000, 2724000]
+  # Nominal WGS84 source bbox [west, south, east, north] (sources.yaml). The projected rectangle is slightly larger.
+  wgs84: [9.35, 46.80, 10.40, 47.62]
+  # Outward-rounded WGS84 envelope of epsg3035 + stagingHaloM (densified transform: 9.2008 46.6995 10.5461 47.7196).
+  # Used where a WGS84 box is needed (osmium extract, Wikidata box). `atlas stage` re-checks that it covers the halo.
+  wgs84WithHalo: [9.20, 46.69, 10.55, 47.72]
+# Date the raw snapshot (worlds/fixture.lock.json) was pinned. Fills {accessDate} in the credits, so releases do not
+# depend on when a machine's raw cache was downloaded. Update it whenever the lock is re-pinned.
+snapshotDate: "2026-11-26"
+# Everything is staged for epsg3035 grown by this halo (slope, resampling edges, allocation denominators).
+stagingHaloM: 10000
+countries:
+  - code: AT
+    role: full
+    boundarySource: bev-boundaries
+  - code: LI
+    role: full
+    boundarySource: swissboundaries3d
+  - code: CH
+    role: fog
+    boundarySource: swissboundaries3d
+  - code: DE
+    role: fog
+    note: No redistributable German boundary source in the registry yet (candidate BKG VG250, docs/sources-audit.md).
+# Facts release written by `atlas publish` (data/releases/<facts>+facts/), see docs/pipeline.md.
+# The facts id names ONE data state: it is registered with its facts digest in worlds/facts-registry.json. A new data
+# state needs a new id here (publish once with --register, commit the registry). fixture-2026.0 is retired.
+# New facts for population reference periods and labour coverage.
+release:
+  facts: fixture-2026.5
+  title:
+    de: "Testregion Vorarlberg–Liechtenstein"
+    en: "Fixture Vorarlberg–Liechtenstein"
+# `atlas reconcile` settings.
+reconcile:
+  # Lake Constance's Obersee has no agreed border: the part of a tile inside this OSM polygon that no AT/CH/LI unit
+  # covers gets the country code "undetermined" (docs/pipeline.md#fragments-and-country-shares).
+  undeterminedWaters:
+    - osmKey: r1156846
+      name: Bodensee (Obersee)
+inputs:
+  - source: statat-aest-municipal
+    asset: ogd-csv
+    items: [{}]
+  - source: statat-aest-municipal
+    asset: labour-force-2024
+    items: [{file: aest-labour-force-2024.csv}]
+  - source: ams-unemployment
+    asset: municipal-csv
+    items: [{}]
+  # --- Boundaries -------------------------------------------------------------------------------------------
+  - source: bev-boundaries
+    asset: states
+    items:
+      - params: {state: Vorarlberg}
+      - params: {state: Tirol}
+  - source: swissboundaries3d
+    asset: gpkg-2026
+    items:
+      - {}
+  # --- Statistical tables -----------------------------------------------------------------------------------
+  - source: statat-municipality-register-2026
+    asset: workbook
+    items:
+      - {}
+  - source: statat-population-2026
+    asset: ogd-csv
+    items:
+      - params: {suffix: ""}
+      - params: {suffix: "_HEADER"}
+      - params: {suffix: "_C-A10-0"}
+      - params: {suffix: "_C-C11-0"}
+      - params: {suffix: "_C-GRGEMAKT-0"}
+      - params: {suffix: "_C-GALTEJ112-0"}
+  - source: li-population
+    asset: annual-workbook
+    items:
+      - {}
+  - source: eurostat-gdp-nuts3
+    asset: statistics-api
+    note: NUTS-3 regions of the AT municipalities in the fixture bbox (Außerfern, Tiroler Oberland, Bludenz-Bregenzer Wald, Rheintal-Bodenseegebiet; checked by atlas stage); 2023 is the latest populated year.
+    items:
+      - params: {nuts3: [AT331, AT334, AT341, AT342], year: "2023"}
+        file: nama_10r_3gdp_MIO_EUR_2023.json
+  # --- Terrain, land cover, hydrography ---------------------------------------------------------------------
+  - source: copernicus-dem-glo30
+    asset: aws-cog
+    items:
+      - params: {tile: Copernicus_DSM_COG_10_N46_00_E009_00_DEM}
+      - params: {tile: Copernicus_DSM_COG_10_N46_00_E010_00_DEM}
+      - params: {tile: Copernicus_DSM_COG_10_N47_00_E009_00_DEM}
+      - params: {tile: Copernicus_DSM_COG_10_N47_00_E010_00_DEM}
+  - source: corine-land-cover
+    asset: clc2018-status
+    requiresCredential: clms
+    note: The CLMS download requires a service key and JWT bearer authentication.
+  - source: eu-hydro
+    asset: basin-packages
+    requiresCredential: clms
+    note: The Rhine basin package requires CLMS authentication.
+  # --- Population and settlement weights --------------------------------------------------------------------
+  - source: ghsl
+    asset: built-s
+    items:
+      - params: {epoch: "2020", tile: R4_C19}
+  - source: ghsl
+    asset: built-s-nres
+    items:
+      - params: {epoch: "2020", tile: R4_C19}
+  - source: ghsl
+    asset: pop
+    items:
+      - params: {epoch: "2020", tile: R4_C19}
+  - source: eurostat-geostat-2021
+    asset: census-grid-v3
+    items:
+      - {}
+  # --- OpenStreetMap ----------------------------------------------------------------------------------------
+  - source: osm
+    asset: alpine-extracts
+    items:
+      - params: {region: austria}
+      - params: {region: switzerland}
+      - params: {region: liechtenstein}
+  - source: osm
+    asset: german-subregions
+    note: Geofabrik Schwaben and Tübingen extract polygons intersect the fixture; Freiburg's does not.
+    items:
+      - params: {state: bayern, region: schwaben}
+      - params: {state: baden-wuerttemberg, region: tuebingen-regbez}
+  # --- Wikidata ---------------------------------------------------------------------------------------------
+  - source: wikidata
+    asset: sparql
+    items:
+      - sparql: worlds/queries/wikidata-heritage.rq
+        file: heritage.json
+      - sparql: worlds/queries/wikidata-visitors.rq
+        file: visitors.json
+      - sparql: worlds/queries/wikidata-mountains.rq
+        file: mountains.json

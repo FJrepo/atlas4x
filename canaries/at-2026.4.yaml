@@ -1,0 +1,19 @@
+# Independent national / Vienna totals from Statistik Austria and the AMS October 2026 report.
+schemaVersion: 1
+world: at
+canaries:
+  - {id: workplace-national, type: populationTotal, metric: workplace.total, min: 4884763, max: 4884763}
+  - {id: ams-national, type: populationTotal, metric: unemployment.ams, min: 314499, max: 314499}
+  - {id: workplace-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: workplace.total, min: 1192163, max: 1192163}
+  - {id: workplace-density-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: workplace.density, min: 2800, max: 3000}
+  - {id: ams-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: unemployment.ams, min: 121892, max: 121892}
+  - {id: secondary-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: education.secondary, min: 0.4774, max: 0.4775}
+  - {id: tertiary-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: education.tertiary, min: 0.2637, max: 0.2638}
+  - {id: aest-rate-vienna, type: explorerRange, at: {place: 'AT:gem:2026:90001'}, metric: unemployment.aest, min: 0.1219, max: 0.1221}
+  - {id: workplace-fuerstenfeld-merged, type: explorerRange, at: {place: 'AT:gem:2026:62280'}, metric: workplace.total, min: 5914, max: 5914}
+  - {id: tertiary-fuerstenfeld-weighted, type: explorerRange, at: {place: 'AT:gem:2026:62280'}, metric: education.tertiary, min: 0.1349, max: 0.1351}
+  - {id: workplace-gramais, type: explorerRange, at: {place: 'AT:gem:2026:70812'}, metric: workplace.total, min: 14, max: 14}
+  - {id: ams-gramais-zero, type: explorerRange, at: {place: 'AT:gem:2026:70812'}, metric: unemployment.ams, min: 0, max: 0}
+  - {id: secondary-duenserberg, type: explorerRange, at: {place: 'AT:gem:2026:80403'}, metric: education.secondary, min: 0.748, max: 0.748}
+  - {id: tertiary-graz, type: explorerRange, at: {place: 'AT:gem:2026:60101'}, metric: education.tertiary, min: 0.307, max: 0.307}
+  - {id: aest-rate-duenserberg, type: explorerRange, at: {place: 'AT:gem:2026:80403'}, metric: unemployment.aest, min: 0, max: 0}

@@ -1,0 +1,187 @@
+.column-head,
+.topic > summary {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.8fr) 1.25rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+}
+.column-head {
+  color: var(--muted-strong);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  span:first-child {
+    grid-column: span 2;
+  }
+  span:last-child {
+    text-align: end;
+  }
+}
+.brief.topic {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+}
+.topic {
+  > summary {
+    list-style: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+  }
+  &[open] > summary,
+  > summary:hover {
+    background: var(--surface-hover);
+  }
+  .avatar {
+    grid-area: auto;
+    align-self: center;
+    inline-size: 100%;
+    border-radius: 50%;
+  }
+  .topic-name strong {
+    font: 600 1.1rem/1.2 var(--font-heading);
+  }
+  small,
+  .speaker-name {
+    display: block;
+    color: var(--muted-strong);
+    font-size: 0.82rem;
+  }
+  .leading-value {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .topic-mark {
+    color: var(--accent);
+    text-align: center;
+    font-size: 1.25rem;
+  }
+  .topic-mark::before {
+    content: '+';
+  }
+  &[open] .topic-mark::before {
+    content: '−';
+  }
+  .topic-body {
+    display: grid;
+    grid-template-areas: 'bubbles';
+    gap: 0.35rem 1rem;
+    padding: 0.8rem;
+    background: var(--card);
+  }
+  .topic-body.has-portrait {
+    grid-template-columns: 11.25rem minmax(0, 1fr);
+    grid-template-areas: 'portrait speaker' 'portrait bubbles';
+    grid-template-rows: auto 1fr;
+  }
+  .topic-illustration {
+    inline-size: 100%;
+  }
+  .speaker-name {
+    grid-area: speaker;
+    align-self: center;
+  }
+  .bubbles {
+    list-style: none;
+  }
+  .bubble {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0.45rem 0;
+  }
+  .bubble + .bubble {
+    border-block-start: 1px solid var(--line);
+  }
+  .statement-metric {
+    color: var(--muted-strong);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .comparison-fact {
+    display: block;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted-strong);
+    font-size: 0.82rem;
+    white-space: normal;
+  }
+  .place-link {
+    margin: 0;
+  }
+  .meta {
+    gap: 0.3rem 0.8rem;
+  }
+  .bubble::before {
+    display: none;
+  }
+}
+@container council (max-width: 36rem) {
+  .column-head {
+    display: none;
+  }
+  .topic {
+    > summary {
+      grid-template-columns: 3rem minmax(0, 1fr) 1rem;
+      grid-template-areas: 'portrait topic mark' 'portrait finding mark' 'portrait value mark';
+      gap: 0.1rem 0.65rem;
+      padding: 0.55rem 0.25rem;
+    }
+    .avatar {
+      grid-area: portrait;
+    }
+    .topic-name {
+      grid-area: topic;
+    }
+    .topic-name small {
+      display: none;
+    }
+    .finding {
+      grid-area: finding;
+      font-size: 0.81rem;
+      color: var(--muted-strong);
+    }
+    .finding small {
+      display: inline;
+    }
+    .finding small::before {
+      content: ' · ';
+    }
+    .leading-value {
+      grid-area: value;
+      text-align: start;
+      font-size: 0.92rem;
+    }
+    .topic-mark {
+      grid-area: mark;
+    }
+    .topic-body.has-portrait {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      grid-template-areas: 'portrait speaker' 'bubbles bubbles';
+    }
+
+    .meta {
+      flex-wrap: wrap;
+    }
+    .voice,
+    .more,
+    .place-link {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+    }
+  }
+}

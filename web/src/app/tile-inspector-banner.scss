@@ -1,0 +1,189 @@
+// Light and dark banner tones for the seven terrain classes.
+$terrain-bands: (
+  water: light-dark(#b8cee5, #28466b),
+  glacier: light-dark(#add8eb, #1e4967),
+  mountains: light-dark(#d7cac1, #594033),
+  hills: light-dark(#e2d2b6, #594116),
+  valley: light-dark(#b9dfbe, #234e28),
+  plains: light-dark(#eae4ae, #4e4615),
+  grassland: light-dark(#cce2b6, #3e4a1d),
+);
+
+@each $terrain, $band in $terrain-bands {
+  .inspector-head[data-terrain='#{$terrain}'] {
+    --terrain-band: #{$band};
+  }
+}
+
+.inspector-head[data-terrain] {
+  isolation: isolate;
+  border-block-start: 3px solid var(--terrain-color);
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--terrain-band) 0%, transparent 78%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--terrain-band) 55%, var(--surface-head)),
+      var(--surface-head) 72%
+    );
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: var(--ink);
+    opacity: 0.09;
+    mask-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='41.57' viewBox='0 0 24 41.57' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M12 0L24 6.93V20.78L12 27.71L0 20.78V6.93Z M12 27.71V41.57'/%3E%3C/svg%3E"),
+      linear-gradient(to left, black, transparent 62%);
+    mask-size:
+      24px 41.57px,
+      100% 100%;
+    mask-composite: intersect;
+  }
+
+  .inspector-close {
+    z-index: 1;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  .tile-identity {
+    gap: 0.8rem;
+  }
+
+  app-tile-badge {
+    --tile-badge-width: 64px;
+    --tile-badge-height: 74px;
+    --tile-badge-rim-width: 5px;
+    --tile-badge-rim-height: 5.8px;
+    --tile-badge-rim: linear-gradient(
+      155deg,
+      light-dark(#4f9c84, #b6f3e6),
+      var(--accent) var(--tile-badge-accent-stop, 45%),
+      light-dark(#163a2c, #1f7a6d)
+    );
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.45));
+  }
+
+  .tile-identity-text h2 {
+    font-size: 1.55rem;
+  }
+
+  .tile-key {
+    color: var(--ink);
+    opacity: 0.86;
+  }
+
+  .active-lens-reading {
+    min-block-size: 2.4rem;
+    padding-inline-start: 0.75rem;
+    border-color: color-mix(in srgb, var(--terrain-color) 30%, var(--line));
+    border-inline-start: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+    &:has(.terrain-swatch) {
+      border-inline-start-color: var(--terrain-color);
+    }
+
+    strong {
+      font: 650 1.15rem / 1.2 var(--font-heading);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .tile-actions button {
+    min-block-size: 2.4rem;
+
+    @media (width > 640px) {
+      &.tile-profile {
+        border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+        background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+
+        &:hover {
+          background: color-mix(in srgb, var(--gold) 14%, var(--surface-hover));
+        }
+      }
+
+      &.reach-action {
+        border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+        background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+        &:hover {
+          background: color-mix(in srgb, var(--accent) 12%, var(--surface-hover));
+        }
+      }
+    }
+  }
+
+  .profile-chevron {
+    color: var(--gold);
+  }
+}
+
+:host-context([data-theme='dark']) app-tile-badge {
+  --tile-badge-accent-stop: 38%;
+}
+
+.inspector-head[data-terrain] + .inspector-body .metric-group[open] > summary {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 70%
+  );
+  box-shadow: inset 3px 0 0 var(--accent);
+
+  > app-disclosure-chevron {
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 640px) {
+  .inspector-head[data-terrain] {
+    padding-block: 0.5rem;
+
+    .tile-identity {
+      gap: 0.6rem;
+    }
+
+    app-tile-badge {
+      --tile-badge-width: 50px;
+      --tile-badge-height: 57px;
+    }
+
+    .tile-identity-text h2 {
+      font-size: 1.3rem;
+    }
+
+    .tile-actions button {
+      min-block-size: 2.25rem;
+    }
+
+    .active-lens-reading {
+      min-block-size: 2.1rem;
+      margin-block-start: 0.4rem;
+    }
+  }
+}
+
+@media (width <= 640px) {
+  .inspector-head .tile-actions button.tile-profile {
+    color: #211c12;
+    background: #edc761;
+    border-color: #826519;
+    .profile-icon,
+    .profile-chevron {
+      color: inherit;
+    }
+  }
+  .inspector-head .tile-actions button.reach-action {
+    color: var(--accent);
+    background: var(--surface);
+    border-color: var(--line);
+  }
+}

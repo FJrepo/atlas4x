@@ -1,0 +1,76 @@
+<div
+  class="map-canvas"
+  #mapElement
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="i18n.text('map')"
+  aria-describedby="map-help"
+  (pointerdown)="focusMap($event)"
+  (keydown)="moveSelection($event)"
+>
+  @for (reading of placeBadges(); track $index) {
+    <span class="visually-hidden" role="img" [attr.aria-label]="reading"></span>
+  }
+</div>
+@if (riesenradTarget(); as target) {
+  <button
+    class="riesenrad-target"
+    type="button"
+    [style.left.px]="target.box.left"
+    [style.top.px]="target.box.top"
+    [style.width.px]="target.box.right - target.box.left"
+    [style.height.px]="target.box.bottom - target.box.top"
+    [attr.aria-label]="target.name"
+    aria-describedby="riesenrad-help"
+    (keydown)="ignoreRepeat($event)"
+    (click)="riesenradPicked.emit(target)"
+  ></button>
+  <p id="riesenrad-help" class="visually-hidden">{{ i18n.text('riesenradKeyboard') }}</p>
+}
+<p id="map-help" class="visually-hidden">{{ i18n.text('mapHelp') }}</p>
+<p class="visually-hidden" role="status">
+  @if (selection(); as tile) {
+    {{ i18n.text('key') }} {{ tile.key }} {{ tile.municipality }}
+  }
+</p>
+<div #tooltip class="map-tooltip" aria-hidden="true" [hidden]="!hover()">
+  @if (hover(); as tile) {
+    @if (place(); as place) {
+      <p class="tooltip-place">
+        <strong>{{ place.name }}</strong>
+      </p>
+      @for (reading of place.readings ?? []; track $index) {
+        <p>{{ reading }}</p>
+      }
+    } @else if (landmark(); as landmark) {
+      <p class="tooltip-landmark">{{ landmark.name }}</p>
+    }
+    <p>
+      @if (place()) {
+        {{ i18n.text('tileAddress') }} {{ tile.key }}
+      } @else {
+        <strong>{{ tile.key }}</strong>
+      }
+      @if (tile.municipality && tile.municipality !== place()?.name) {
+        · {{ tile.municipality }}
+      }
+    </p>
+    @if (tile.terrain) {
+      <p>{{ tile.terrain }}</p>
+    }
+    <p>
+      {{ tile.label }} ·
+      @if (tile.value !== null) {
+        {{ tile.value }} {{ scene.legendUnit() }}
+        @if (tile.status) {
+          · {{ statusText(tile.status) }}
+        }
+      } @else {
+        {{ statusText(tile.status) }}
+      }
+    </p>
+    @if (tile.fog) {
+      <p>{{ i18n.text('fog') }}</p>
+    }
+  }
+</div>

@@ -1,0 +1,426 @@
+<svg class="figure-defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <symbol id="city-figure" viewBox="0 0 12 22">
+      <circle cx="6" cy="4" r="3.2" />
+      <path d="M1.2 21v-8.2C1.2 9.8 3.2 8.4 6 8.4s4.8 1.4 4.8 4.4V21Z" />
+    </symbol>
+  </defs>
+</svg>
+
+@let place = profile().city()!;
+@switch (tab()) {
+  @case ('overview') {
+    <div class="stat-cards">
+      @if (profile().population(); as pop) {
+        <section class="stat-card population" [attr.aria-label]="i18n.label(pop.column.label)">
+          <h3>{{ i18n.label(pop.column.label) }}</h3>
+          @if (profile().populationValue(); as value) {
+            <p class="stat-value">{{ profile().display(pop.column, value) }}</p>
+            <p class="stat-sub">{{ i18n.unit(pop.column.unit) }}</p>
+            @if (pop.column.method === 'modelled') {
+              <p class="stat-sub">{{ i18n.method(pop.column.method) }}</p>
+            }
+          } @else {
+            <p>{{ profile().statusText(pop.status) }}</p>
+          }
+          <ng-container *ngTemplateOutlet="ranks(); context: { $implicit: pop }" />
+          <details>
+            <summary>{{ i18n.text('sources') }}</summary>
+            <ng-container
+              *ngTemplateOutlet="creditsList(); context: { $implicit: pop.column.sources }"
+            />
+          </details>
+        </section>
+      }
+      @if (profile().gdp(); as money) {
+        <section class="stat-card" [attr.aria-label]="i18n.text('cityGdp')">
+          <h3>
+            {{ i18n.text('cityGdp') }}
+            <ng-container
+              *ngTemplateOutlet="
+                sourceLink();
+                context: { $implicit: ['gdp.total', 'pop.total'], label: i18n.text('cityGdp') }
+              "
+            />
+          </h3>
+          @if (money.total) {
+            <p class="stat-value">{{ money.total }}</p>
+            @if (money.modelled) {
+              <p class="stat-sub">{{ i18n.text('cityGdpEstimate') }}</p>
+            }
+            @if (money.perPerson) {
+              <p class="stat-sub">{{ money.perPerson }} {{ i18n.text('perPerson') }}</p>
+            }
+          } @else {
+            <p>{{ profile().statusText(money.status) }}</p>
+          }
+        </section>
+      }
+    </div>
+
+    @if (standout(); as entry) {
+      <section
+        class="city-iso-standout"
+        [class.low]="entry.category.flag === 'low'"
+        aria-labelledby="city-iso-standout-title"
+      >
+        <span class="standout-art" aria-hidden="true">
+          @if (standoutArt(); as style) {
+            <span class="iso-standout-figure" [ngStyle]="style"></span>
+          } @else {
+            {{ entry.category.flag === 'high' ? '▲' : '▼' }}
+          }
+        </span>
+        <div class="standout-copy">
+          <h3 id="city-iso-standout-title">
+            {{ i18n.text('cityIsoStandout') }}
+          </h3>
+          <span class="standout-topic">{{ i18n.text(entry.topic.title) }}</span>
+          <strong>{{ i18n.label(entry.category.column.label) }}</strong>
+          <p>
+            {{
+              i18n.text('cityIsoStandoutRatio').replace('{ratio}', profile().number(entry.ratio, 2))
+            }}
+            <span aria-hidden="true">{{ entry.category.flag === 'high' ? '▲' : '▼' }}</span>
+          </p>
+        </div>
+        <ng-container
+          *ngTemplateOutlet="
+            sourceLink();
+            context: {
+              $implicit: [entry.category.column.id],
+              label: i18n.label(entry.category.column.label),
+            }
+          "
+        />
+      </section>
+    }
+
+    @if (profile().populationTrend(); as trend) {
+      <section class="city-population-trend" aria-labelledby="city-trend-title">
+        <h3 id="city-trend-title">{{ i18n.text('cityPopulationTrend') }}</h3>
+        @if (trend.status === null) {
+          <div class="trend-line">
+            <p>
+              <strong>{{ signedChange(trend.change) }}</strong>
+              @if (trend.relative !== null) {
+                <span>{{ signedChange(trend.relative, true) }}</span>
+              }
+              <span class="trend-years">{{ trend.startYear }}–{{ trend.endYear }}</span>
+            </p>
+            <svg viewBox="0 0 120 34" aria-hidden="true" focusable="false">
+              <polyline [attr.points]="trend.points" />
+            </svg>
+          </div>
+          <details>
+            <summary>{{ i18n.text('cityPopulationTrendYears') }}</summary>
+            <dl>
+              @for (observation of trend.observations; track observation.year) {
+                <div>
+                  <dt>{{ observation.year }}</dt>
+                  <dd>{{ i18n.number(observation.value) }}</dd>
+                </div>
+              }
+            </dl>
+            <ng-container
+              *ngTemplateOutlet="creditsList(); context: { $implicit: trend.sources }"
+            />
+          </details>
+        } @else {
+          <p class="note">
+            {{
+              i18n.text('cityTrendStatus').replace('{status}', profile().statusText(trend.status))
+            }}
+          </p>
+        }
+      </section>
+    }
+
+    <app-city-yields [profile]="profile()" [sourceLink]="sourceLink()" />
+
+    @if (profile().nationalRanks().length) {
+      <section class="national-ranks" aria-labelledby="city-ranks">
+        <h3 id="city-ranks">{{ profile().nationalRankLabel(true) }}</h3>
+        @let common = profile().sharedRankCount();
+        @if (common) {
+          <p id="city-rank-count">{{ profile().coverageText(common) }}</p>
+        }
+        <table
+          aria-labelledby="city-ranks"
+          [attr.aria-describedby]="common ? 'city-rank-count' : null"
+        >
+          <tbody>
+            @for (row of profile().nationalRanks(); track row.id) {
+              <tr>
+                <th scope="row">{{ i18n.text(row.label) }}</th>
+                <td>
+                  <span class="visually-hidden">{{ profile().nationalRankLabel() }} </span>
+                  <span aria-hidden="true">#</span
+                  ><strong [class.top-three]="row.rank <= 3">{{ i18n.number(row.rank) }}</strong>
+                  @if (!common) {
+                    <small>
+                      {{ i18n.text('cityOf') }} {{ profile().coverageText(row.count) }}</small
+                    >
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @if (comparisons().standouts().length) {
+      <section class="standouts" aria-labelledby="city-standouts">
+        <h3 id="city-standouts">{{ i18n.text('cityStandouts') }}</h3>
+        <ul>
+          @for (entry of comparisons().standouts(); track entry.id) {
+            <li [class]="entry.standout === 'high' ? 'up' : 'down'">
+              <span class="standout-mark" aria-hidden="true">{{
+                entry.standout === 'high' ? '▲' : '▼'
+              }}</span>
+              <div>
+                <strong>{{ entry.label }}</strong>
+                <p>
+                  {{ entry.text }} · {{ entry.comparisonLabel }} {{ entry.nationalText }} ·
+                  {{ entry.coverage }} · {{ comparisons().ratioText(entry) }}
+                  <span class="visually-hidden">{{
+                    entry.standout === 'high'
+                      ? comparisons().highStandoutText()
+                      : comparisons().lowStandoutText()
+                  }}</span>
+                </p>
+              </div>
+              <ng-container
+                *ngTemplateOutlet="
+                  sourceLink();
+                  context: { $implicit: entry.columns, label: entry.label }
+                "
+              />
+            </li>
+          }
+        </ul>
+        <p class="note">
+          {{
+            i18n
+              .text('cityStandoutNote')
+              .replace('{high}', comparisons().highStandoutText())
+              .replace('{low}', comparisons().lowStandoutText())
+          }}
+        </p>
+      </section>
+    }
+
+    <div class="tile-actions">
+      <button
+        type="button"
+        class="action"
+        [title]="profile().key(place.labelTile)"
+        (click)="showOnMap.emit()"
+      >
+        {{ i18n.text('cityLabelTile') }}
+      </button>
+      <button type="button" class="action" (click)="inspect.emit()">
+        {{ i18n.text('inspector') }}
+      </button>
+    </div>
+  }
+
+  @case ('people') {
+    @if (structure().length) {
+      <app-city-iso-rows [rows]="structure()" [profile]="profile()" [sourceLink]="sourceLink()" />
+    }
+    @if (!structure().some(hasAttainment)) {
+      @if (comparisons().education(); as edu) {
+        <section class="pictogram-block" aria-labelledby="city-education">
+          <h3 id="city-education">{{ i18n.text('cityEducation') }}</h3>
+          <div
+            class="pictogram"
+            role="img"
+            [attr.aria-label]="
+              i18n
+                .text('cityEducationAria')
+                .replace('{t}', comparisons().percentText(edu.tertiary.value!))
+                .replace('{s}', comparisons().percentText(edu.secondary.value!))
+                .replace('{coverage}', profile().comparisonCountry())
+                .replace(
+                  '{reference}',
+                  edu.marker === null ? '–' : comparisons().percentText(edu.marker)
+                )
+            "
+          >
+            <div class="figures">
+              @for (figure of edu.figures; track $index) {
+                <svg [class]="'figure ' + figure.kind"><use href="#city-figure" /></svg>
+              }
+            </div>
+            @if (edu.marker !== null) {
+              <div
+                class="marker"
+                [style.inset-inline-start.%]="edu.marker * 100"
+                aria-hidden="true"
+              >
+                <span>▲</span>
+              </div>
+            }
+          </div>
+          <p class="note">
+            {{ i18n.text('cityEachFigureShare') }}
+            @if (edu.marker !== null) {
+              <span aria-hidden="true">▲</span>
+              {{
+                i18n
+                  .text('cityEducationMarker')
+                  .replace('{coverage}', profile().comparisonCountry())
+              }}
+              · {{ edu.tertiary.coverage }}
+            }
+          </p>
+          <ul class="key">
+            <li>
+              <span class="swatch tertiary"></span>{{ edu.tertiary.label }}
+              {{ edu.tertiary.text }}
+            </li>
+            <li>
+              <span class="swatch secondary"></span>{{ edu.secondary.label }}
+              {{ edu.secondary.text }}
+            </li>
+            <li>
+              <span class="swatch other"></span>{{ i18n.text('cityEducationOther') }}
+              {{ comparisons().percentText(edu.other) }}
+            </li>
+          </ul>
+          <p class="note">{{ i18n.text('cityEducationRounding') }}</p>
+        </section>
+      }
+    }
+    @if (!profile().topicUnavailable('people')) {
+      <section class="compare-block" aria-labelledby="city-people">
+        <h3 id="city-people">
+          {{ i18n.text('cityBenchmarks') }}
+        </h3>
+        @for (
+          id of ['education.tertiary', 'education.secondary', 'unemployment.aest', 'pop.density'];
+          track id
+        ) {
+          <ng-container
+            *ngTemplateOutlet="comparison(); context: { $implicit: comparisons().entry(id) }"
+          />
+        }
+        @if (profile().count('unemployment.ams'); as registered) {
+          <div class="compare-row">
+            <div class="compare-head">
+              <span class="compare-label">{{ i18n.text('cityRegisteredUnemployed') }}</span>
+              <strong>{{ registered }}</strong>
+              <ng-container
+                *ngTemplateOutlet="
+                  sourceLink();
+                  context: {
+                    $implicit: ['unemployment.ams'],
+                    label: i18n.text('cityRegisteredUnemployed'),
+                  }
+                "
+              />
+            </div>
+          </div>
+        }
+      </section>
+    }
+  }
+
+  @case ('work') {
+    @if (comparisons().workforce(); as work) {
+      <section class="pictogram-block" aria-labelledby="city-work">
+        <h3 id="city-work">{{ i18n.text('cityWorkforce') }}</h3>
+        <p class="figure-scale">{{ comparisons().perFigureText(work.perFigure) }}</p>
+        <div class="pictogram-row">
+          <span class="row-label">{{ i18n.text('cityResidents') }}</span>
+          <span class="row-value">{{ profile().compact(work.residents.value) }}</span>
+          <div
+            class="figures"
+            role="img"
+            [attr.aria-label]="
+              i18n.text('cityResidents') + ' ' + profile().compact(work.residents.value)
+            "
+          >
+            @for (figure of work.residents.figures; track $index) {
+              <svg [class]="'figure residents'" [class.half]="figure.half">
+                <use href="#city-figure" />
+              </svg>
+            }
+          </div>
+        </div>
+        <div class="pictogram-row">
+          <span class="row-label">{{ i18n.text('cityJobs') }}</span>
+          <span class="row-value">{{ profile().compact(work.jobs.value) }}</span>
+          <div class="figures-track">
+            <div
+              class="figures"
+              role="img"
+              [attr.aria-label]="i18n.text('cityJobs') + ' ' + profile().compact(work.jobs.value)"
+            >
+              @for (figure of work.jobs.figures; track $index) {
+                <svg [class]="'figure jobs'" [class.half]="figure.half">
+                  <use href="#city-figure" />
+                </svg>
+              }
+            </div>
+            @if (work.marker !== null) {
+              <div
+                class="marker"
+                [style.inset-inline-start.%]="work.marker * 100"
+                aria-hidden="true"
+              >
+                <span>▲</span>
+              </div>
+            }
+          </div>
+        </div>
+        @if (work.marker !== null) {
+          <p class="note">
+            <span aria-hidden="true">▲</span>
+            {{
+              profile().city()?.iso === 'AT'
+                ? i18n.text('cityJobsMarker')
+                : i18n
+                    .text('cityJobsMarkerOther')
+                    .replace('{coverage}', profile().comparisonCountry())
+            }}
+            @if (work.ratio?.nationalText; as reference) {
+              · {{ reference }}
+            }
+          </p>
+        }
+      </section>
+    }
+    @if (structure().length) {
+      <app-city-iso-rows [rows]="structure()" [profile]="profile()" [sourceLink]="sourceLink()" />
+    }
+    @if (!profile().topicUnavailable('work')) {
+      <section class="compare-block" aria-labelledby="city-work-compare">
+        <h3 id="city-work-compare">
+          {{ i18n.text('cityBenchmarks') }}
+        </h3>
+        @if (profile().count('workplace.total'); as jobs) {
+          <div class="compare-row">
+            <div class="compare-head">
+              <span class="compare-label">{{ profile().columnTitle('workplace.total') }}</span>
+              <strong>{{ jobs }}</strong>
+              <ng-container
+                *ngTemplateOutlet="
+                  sourceLink();
+                  context: { $implicit: ['workplace.total'], label: i18n.text('cityJobs') }
+                "
+              />
+            </div>
+          </div>
+        }
+        @for (id of ['jobsPerResident', 'workplace.density', 'gdpPerPerson']; track id) {
+          <ng-container
+            *ngTemplateOutlet="comparison(); context: { $implicit: comparisons().entry(id) }"
+          />
+        }
+      </section>
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "layer": "rivers",
+  "features": [
+    {
+      "class": 1,
+      "coords": [[-2000, 0], [500, 500]]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "layer": "rivers",
+  "features": [
+    {
+      "class": 1,
+      "feature": 0,
+      "part": 1,
+      "previous": [-2000, 0],
+      "coords": [[-1250, 0], [500, 500]]
+    },
+    {
+      "class": 2,
+      "feature": 1,
+      "part": 1,
+      "coords": [[-1250, -2165.0635094610966], [-1250, 0]]
+    }
+  ]
+}

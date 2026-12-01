@@ -1,0 +1,244 @@
+@if (map.desktopDock()) {
+  <button
+    class="dock-legend dock-pill"
+    type="button"
+    [attr.aria-expanded]="scene.legendOpen()"
+    [title]="i18n.text(scene.legendOpen() ? 'legendHide' : 'legendShow')"
+    aria-controls="map-legend"
+    (click)="scene.toggleLegend()"
+  >
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="3" y="4" width="3.4" height="3.4" rx=".6" />
+      <rect x="3" y="8.3" width="3.4" height="3.4" rx=".6" />
+      <rect x="3" y="12.6" width="3.4" height="3.4" rx=".6" />
+      <path d="M9.5 5.7H17M9.5 10H17M9.5 14.3H17" />
+    </svg>
+    <span class="dock-legend-label">{{ i18n.text('legendShort') }}</span>
+    <span class="panel-chevron" aria-hidden="true"></span>
+  </button>
+  <span class="dock-separator" aria-hidden="true"></span>
+}
+<div class="lens-cluster panel">
+  <nav class="lens-bar" [attr.aria-label]="i18n.text('lenses')">
+    @for (lens of dockLenses(); track lens.id) {
+      <button
+        type="button"
+        [attr.aria-pressed]="scene.activeLens()?.id === lens.id"
+        (click)="scene.changeLens(lens)"
+      >
+        {{ i18n.label(lens.label) }}
+      </button>
+    }
+    @let moreLensLabel = i18n.text('allLenses');
+    @let moreShort = i18n.text(map.phoneControls() ? 'dockViews' : 'moreLenses');
+    @let currentLens = groupedLens();
+    <button
+      type="button"
+      #lensTrigger
+      class="lens-menu-trigger"
+      [attr.aria-busy]="pendingMenu() ? true : null"
+      (blur)="pendingMenu.set(null)"
+      (keydown.escape)="pendingMenu.set(null)"
+      [class.current]="currentLens"
+      [attr.title]="currentLens"
+      [attr.aria-label]="moreLensLabel + ' · ' + (currentLens || moreShort)"
+      popovertarget="lens-menu"
+    >
+      <span class="lens-menu-label">
+        {{ currentLens || moreLensLabel }}
+      </span>
+      <span class="lens-menu-short">
+        {{ currentLens || moreShort }}
+      </span>
+      <span aria-hidden="true" class="panel-chevron"></span>
+    </button>
+    <div
+      #lensMenu
+      id="lens-menu"
+      class="lens-menu panel"
+      popover="auto"
+      [attr.aria-label]="moreShort"
+      (toggle)="revealActiveView($event, lensMenu)"
+      (beforetoggle)="prepareLensMenu($event, lensTrigger)"
+    >
+      @if (map.phoneControls()) {
+        <header class="view-sheet-heading">
+          <h2>{{ i18n.text('dockViews') }}</h2>
+          <button
+            type="button"
+            popovertarget="lens-menu"
+            popovertargetaction="hide"
+            [attr.aria-label]="i18n.text('close')"
+          >
+            ×
+          </button>
+        </header>
+      }
+      @defer (when firstFrame() || pendingMenu()) {
+        <app-atlas-lens-menu #choices [menu]="lensMenu" />
+      }
+    </div>
+  </nav>
+  @if (layers().length) {
+    <span class="dock-separator" aria-hidden="true"></span>
+    <div class="layer-slot">
+      <button
+        class="layers-trigger dock-pill"
+        type="button"
+        popovertarget="mobile-layers"
+        [attr.aria-description]="activeLayersDescription() || null"
+        [attr.title]="activeLayersDescription() || null"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m2 7 8-4 8 4-8 4-8-4Zm0 3.5 8 4 8-4M2 14l8 4 8-4" />
+        </svg>
+        <span>{{ i18n.text('layers') }}</span>
+        <span class="panel-chevron" aria-hidden="true"></span>
+      </button>
+    </div>
+    @if (!map.phoneControls()) {
+      <ng-container [ngTemplateOutlet]="layerNames" />
+    }
+    <div id="mobile-layers" class="panel layer-popover" popover="auto">
+      <h2>{{ i18n.text('layers') }}</h2>
+      @if (map.phoneControls()) {
+        <ng-container [ngTemplateOutlet]="layerNames" />
+      }
+      <ng-container
+        [ngTemplateOutlet]="layerControls"
+        [ngTemplateOutletContext]="{ lightMenuId: 'relief-light-sheet' }"
+      />
+    </div>
+  }
+</div>
+<div class="map-footer">
+  <div class="scale-slot">
+    @if (map.mapScale(); as scale) {
+      <div
+        class="map-scale panel"
+        role="img"
+        [attr.aria-label]="i18n.text('mapScale') + ' · ' + scale.label"
+      >
+        <span aria-hidden="true">{{ scale.label }}</span>
+        <span class="scale-rule" aria-hidden="true" [style.width.px]="scale.width"></span>
+      </div>
+    }
+  </div>
+  <span class="dock-separator" aria-hidden="true"></span>
+  <div class="map-credit panel">
+    @if (state.release()?.hasOsmAttribution || state.creditsBySource().has('osm')) {
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="i18n.text('osmCredit')"
+        >{{ map.phoneControls() ? '© OpenStreetMap' : i18n.text('osmCredit') }}</a
+      >
+      <span class="credit-separator" aria-hidden="true">·</span>
+    }
+    <div class="credit-navigation">
+      <a
+        href="#about-sources"
+        aria-haspopup="dialog"
+        [attr.aria-label]="i18n.text('about')"
+        (click)="sources.emit($event)"
+        >{{ map.phoneControls() ? i18n.text('sources') : i18n.text('about') }}</a
+      >
+      <a class="legal-link" [href]="'/legal/#' + i18n.language()">
+        <span>{{ i18n.text('legal') }}</span>
+      </a>
+    </div>
+  </div>
+  @if (!map.phoneControls()) {
+    <span class="dock-separator" aria-hidden="true"></span>
+    <button
+      class="dock-help"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="atlas-help"
+      [attr.title]="i18n.text('keyboard')"
+      [attr.aria-label]="i18n.text('keyboard')"
+      (click)="help.emit($event)"
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1.75" y="4.5" width="16.5" height="11" rx="1.8" />
+        <path d="M5 8h.5M8.1 8h.5m2.8 0h.5m2.6 0h.5M5 12h.5m2.6 0h3.8m2.6 0h.5" />
+      </svg>
+    </button>
+    <ng-container [ngTemplateOutlet]="zoomControls()" />
+  }
+</div>
+
+<ng-template #layerNames>
+  @if (activeLayers().length) {
+    <div class="layer-names" aria-hidden="true">
+      @for (layer of activeLayers(); track layer.label) {
+        <span>
+          {{
+            i18n.text(
+              map.phoneControls() && layer.label === 'transport'
+                ? 'transportShort'
+                : (layer.shortLabel ?? layer.label)
+            )
+          }}
+        </span>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #layerControls let-lightMenuId="lightMenuId">
+  @for (layer of layers(); track layer.label) {
+    <label class="layer-toggle">
+      <input
+        #toggle
+        type="checkbox"
+        [checked]="layer.checked"
+        [disabled]="layer.disabled ?? false"
+        [attr.aria-describedby]="layer.hint ? lightMenuId + '-' + layer.hint : null"
+        (change)="layer.change(toggle.checked)"
+      />
+      {{ i18n.text(layer.label) }}
+    </label>
+    @if (layer.hint) {
+      <p class="layer-hint" [id]="lightMenuId + '-' + layer.hint">
+        {{ i18n.text(layer.hint) }}
+      </p>
+    }
+    @if (layer.label === 'relief' && scene.reliefShown() && scene.reliefLightingAvailable()) {
+      <button
+        type="button"
+        class="relief-light-trigger"
+        [attr.popovertarget]="lightMenuId"
+        [attr.aria-label]="i18n.text('reliefLight') + ' · ' + reliefLightText()"
+        [attr.title]="i18n.text('reliefLight') + ' · ' + reliefLightText()"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.4" />
+          <path
+            d="M10 2.2v2.3M10 15.5v2.3M2.2 10h2.3M15.5 10h2.3M4.5 4.5l1.6 1.6M13.9 13.9l1.6 1.6M4.5 15.5l1.6-1.6M13.9 6.1l1.6-1.6"
+          />
+        </svg>
+      </button>
+      <div
+        #lightMenu
+        [id]="lightMenuId"
+        class="relief-light-menu panel"
+        popover="auto"
+        role="group"
+        [attr.aria-label]="i18n.text('reliefLight')"
+      >
+        <h2>{{ i18n.text('reliefLight') }}</h2>
+        @for (choice of reliefChoices; track choice) {
+          <button
+            type="button"
+            [attr.aria-pressed]="(scene.reliefLightChoice() ?? 'auto') === choice"
+            (click)="chooseReliefLight(choice); lightMenu.hidePopover()"
+          >
+            {{ i18n.text(reliefChoiceLabel(choice)) }}
+          </button>
+        }
+      </div>
+    }
+  }
+</ng-template>

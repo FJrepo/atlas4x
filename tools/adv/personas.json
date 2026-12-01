@@ -1,0 +1,178 @@
+{
+  "comment": "Fictional advisor personas. Affectionate Austrian profession archetypes; no likeness of any real person. Source of truth for tools/adv/portraits.sh and tools/adv/voices.sh; web/src/assets/advisors/advisors.json is generated from it.",
+  "voiceModel": "google/gemini-3.8-flash-tts",
+  "imageModel": "openai/gpt-image-2.6-sunburst",
+  "personas": [
+    {
+      "id": "climate",
+      "name": "Dr. Hemma Kogler",
+      "title": {
+        "de": "Meteorologin",
+        "en": "Alpine meteorologist"
+      },
+      "character": {
+        "de": "Hat dreißig Winter auf Bergwetterstationen verbracht und traut keiner Prognose, die nicht nach draußen geschaut hat.",
+        "en": "Spent thirty winters on mountain weather stations and trusts no forecast that has not looked out of the window."
+      },
+      "voice": "Sulafat",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten österreichischen Akzent. Eine warme, kompetente Meteorologin Ende fünfzig, ruhig und etwas verschmitzt, in natürlichem Tempo.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. A warm, competent alpine meteorologist in her late fifties, calm and a little wry, at a natural pace."
+      },
+      "portrait": "a friendly Austrian alpine meteorologist in her late 50s, sharp kind eyes, silver hair in a practical bun, weathered cheeks from years on mountain weather stations. She wears a dark-green loden jacket with horn buttons over a knitted cardigan, a small brass barometer brooch, and holds a vintage anemometer (wind gauge). A small alpine weather-station hut and a snowy peak with drifting clouds sit behind her shoulder. Warm, competent, a little wry."
+    },
+    {
+      "id": "economy",
+      "name": "Dr. Gertraud Wimmer",
+      "title": {
+        "de": "Hofrätin im Ministerium",
+        "en": "Senior ministry official"
+      },
+      "character": {
+        "de": "Führt seit Jahrzehnten die Statistik der Sektion und findet jede Kommastelle, bevor der Kaffee kalt ist.",
+        "en": "Has kept the section's statistics for decades and finds every misplaced decimal before her coffee gets cold."
+      },
+      "voice": "Gacrux",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten Wiener Akzent. Eine präzise, höfliche hohe Beamtin um die sechzig, trocken humorvoll, bestimmt, in gemessenem Tempo.",
+        "en": "Speak English with a clear, natural German accent, the way an educated native German speaker from Germany or Austria speaks English: German vowels, slightly hard consonants, 'w' close to 'v', 'th' close to 's' or 'z', a soft German r. Keep the same accent consistently for the whole sentence. A precise, courteous senior civil servant around sixty, dryly humorous and firm, at a measured pace."
+      },
+      "portrait": "a sharp Austrian ministry official (Hofrätin) in her mid-forties. Her face must be clearly distinct from a typical friendly grandmother type: a long, angular face with high cheekbones, a narrow straight nose, dark arched eyebrows and dark brown eyes, an olive-toned complexion, a composed, very slightly amused expression with closed lips. Dark brown, almost black hair pulled back into a sleek low chignon, small pearl studs, thin rimless rectangular glasses. She wears a charcoal pinstripe wool blazer over a high-collared white blouse and holds a slim tablet-sized leather folder and a fountain pen. Behind her shoulder: a small stylised neoclassical ministry facade with columns and a tiny rising bar chart on a stand. Precise, courteous, dryly humorous.",
+      "voiceByLanguage": {
+        "en": "Kore"
+      }
+    },
+    {
+      "id": "work",
+      "name": "Ferdinand „Ferdl“ Aigner",
+      "title": {
+        "de": "Werkmeister",
+        "en": "Plant foreman"
+      },
+      "character": {
+        "de": "Werkmeister in einem oberösterreichischen Werk; zählt Arbeitsplätze wie andere Leute Schrauben – genau und gern.",
+        "en": "Foreman at an Upper Austrian plant; counts jobs the way other people count bolts – carefully and gladly."
+      },
+      "voice": "Algenib",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten oberösterreichischen Akzent. Ein bodenständiger Werkmeister Mitte fünfzig, kernig und herzlich, direkt, in ruhigem Tempo.",
+        "en": "Speak English as a native speaker of Austrian German would, with a consistent Austrian-German accent from the first word to the last — never drifting into another accent. German vowel quality, final consonants slightly devoiced, 'w' leaning towards 'v', 'th' leaning towards 's' or 'z', and a soft, unrolled German-style r (not trilled). Calm, slightly sing-song Austrian sentence melody. It must not sound British, American, Italian, Spanish or Greek. A down-to-earth plant foreman in his mid fifties, hearty and direct, at a steady pace."
+      },
+      "portrait": "a sturdy Austrian plant foreman (Werkmeister) in his mid 50s, short grey-brown hair, a neatly trimmed moustache, laugh lines, broad friendly face. He wears a dark-blue work jacket with a small embroidered gear badge over a checked shirt, a pencil behind his ear, safety glasses pushed up on his forehead, and holds a large steel wrench resting on his shoulder. Behind his shoulder: a small stylised Upper Austrian factory hall with a sawtooth roof and a chimney with a wisp of steam. Hearty, direct, proud of good work.",
+      "voiceByLanguage": {
+        "en": "Alnilam"
+      }
+    },
+    {
+      "id": "people",
+      "name": "Mag. Daniel Novak",
+      "title": {
+        "de": "Standesbeamter",
+        "en": "Civil registrar"
+      },
+      "character": {
+        "de": "Hat schon tausende Paare getraut und kennt die Gemeinden nach Kopf und Herz – Geburten, Hochzeiten, Zuzüge.",
+        "en": "Has married thousands of couples and knows every municipality by its heads and hearts – births, weddings, newcomers."
+      },
+      "voice": "Achird",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten Wiener Akzent. Ein freundlicher, feierlich-herzlicher Standesbeamter Anfang vierzig, zugewandt, in angenehmem Tempo.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. Regional colour: Viennese. A friendly, warmly ceremonious civil registrar in his early forties, attentive, at a pleasant pace."
+      },
+      "portrait": "a kind Austrian civil registrar (Standesbeamter) in his early 40s, dark wavy hair neatly combed, short dark beard, round tortoiseshell glasses, a warm attentive smile. He wears a charcoal three-piece suit with a burgundy tie and a small red-white-red ribbon pin, and holds an open leather-bound register book with a ribbon bookmark. Behind his shoulder: a small stylised town hall with a clock tower and a little arch of flowers. Friendly, ceremonious, welcoming."
+    },
+    {
+      "id": "education",
+      "name": "Mag. Ingrid Stadlmayr",
+      "title": {
+        "de": "Frau Professor (Gymnasium)",
+        "en": "Grammar-school teacher"
+      },
+      "character": {
+        "de": "Unterrichtet Geografie und Mathematik am Gymnasium und hat noch nie eine Statistik ohne Quellenangabe gelten lassen.",
+        "en": "Teaches geography and maths at a Gymnasium and has never accepted a statistic without its source."
+      },
+      "voice": "Erinome",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten österreichischen Akzent. Eine klare, ermutigende Gymnasiallehrerin Ende vierzig, deutlich artikuliert, ein wenig streng und mit Augenzwinkern.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. A clear, encouraging grammar-school teacher in her late forties, well articulated, slightly strict with a twinkle."
+      },
+      "portrait": "an Austrian grammar-school teacher (Frau Professor) in her late 40s. Her face must be clearly distinct from the other women in the set (no generic rosy-cheeked friendly face): a round, soft face with a broad forehead, wide-set grey-green eyes, a small upturned nose, a few freckles across the nose, and short cropped salt-and-pepper curls. Red-framed glasses, an encouraging half-smile with one raised eyebrow. She wears a mustard-yellow cardigan over a white collared blouse and a patterned scarf, and holds a small classroom globe under one arm and a piece of chalk in her other hand. Behind her shoulder: a small stylised grammar-school building with a bell tower and a little blackboard. Warm, sharp, patient."
+    },
+    {
+      "id": "environment",
+      "name": "Theresa Gasteiger",
+      "title": {
+        "de": "Nationalpark-Rangerin",
+        "en": "National park ranger"
+      },
+      "character": {
+        "de": "Rangerin im Nationalpark; erklärt Murmeltieren und Schulklassen gleichermaßen geduldig, warum man auf dem Weg bleibt.",
+        "en": "National park ranger who explains to marmots and school classes alike, with equal patience, why you stay on the path."
+      },
+      "voice": "Autonoe",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten Tiroler Akzent. Eine junge, begeisterte Nationalpark-Rangerin Ende zwanzig, hell und lebendig, natürlich und freundlich.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. Regional colour: Tyrolean. Avoid drifting into an American or British announcer accent. Sound like a bright, friendly young national park ranger talking to visitors. Read every supplied word and number exactly at a natural pace."
+      },
+      "portrait": "a young Austrian national park ranger in her late 20s. Her face must be clearly distinct from the other women in the set (no generic rosy-cheeked friendly face): a long oval face with a strong square jaw, straight dark eyebrows, deep-set hazel eyes, a slightly aquiline nose and a weathered, sun-tanned complexion; short dark-blonde hair tied in a low practical knot under a green ranger cap (no braid). A focused, confident half-smile. She wears an olive-green ranger fleece jacket with a small edelweiss patch, a rolled-up map in a chest pocket, and holds binoculars on a leather strap. Behind her shoulder: a small stylised alpine meadow with a larch tree, a wooden trail sign and a marmot. Calm, outdoorsy, quietly funny."
+    },
+    {
+      "id": "heritage",
+      "name": "Dr. Konrad Steinwender",
+      "title": {
+        "de": "Denkmalpfleger",
+        "en": "Monument conservator"
+      },
+      "character": {
+        "de": "Denkmalpfleger kurz vor der Pension; kann zu jedem Barockportal einen Vortrag halten und tut es, wenn man ihn lässt.",
+        "en": "Monument conservator on the verge of retirement; can lecture on any baroque portal and will, if you let him."
+      },
+      "voice": "Sadaltager",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten österreichischen Akzent. Ein gelehrter, liebenswürdiger Denkmalpfleger Mitte sechzig, bedächtig und begeistert für Details, in ruhigem Tempo.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. A learned, amiable monument conservator in his mid sixties, deliberate and delighted by details, at a calm pace."
+      },
+      "portrait": "a learned Austrian monument conservator (Denkmalpfleger) in his mid 60s, white hair swept back, bushy white eyebrows, clean-shaven, gentle amused eyes. He wears a tweed jacket over a dark-green waistcoat and a bow tie, a pencil in the breast pocket, and holds a brass magnifying glass and a small carved stone fragment of a baroque capital. Behind his shoulder: a small stylised baroque church portal with an onion-dome tower and scaffolding. Erudite, amiable, delighted by details."
+    },
+    {
+      "id": "terrain",
+      "name": "DI Valentin Brandstätter",
+      "title": {
+        "de": "Vermessungsingenieur",
+        "en": "Surveying engineer"
+      },
+      "character": {
+        "de": "Vermessungsingenieur, der jeden Gipfel mindestens zweimal gemessen hat – einmal für die Karte, einmal für die Aussicht.",
+        "en": "Surveying engineer who has measured every summit at least twice – once for the map, once for the view."
+      },
+      "voice": "Iapetus",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten steirischen Akzent. Ein sachlicher, gut gelaunter Vermessungsingenieur Mitte dreißig, klar und genau, mit trockenem Humor.",
+        "en": "Speak English with a clear, natural German accent, the way an educated native German speaker from Germany or Austria speaks English: German vowels, slightly hard consonants, 'w' close to 'v', 'th' close to 's' or 'z', a soft German r. Keep the same accent consistently for the whole sentence. A matter-of-fact, good-humoured surveying engineer in his mid thirties, clear and precise, with dry humour."
+      },
+      "portrait": "an Austrian surveying engineer in his mid 30s, short dark-blond hair, light stubble, focused friendly eyes with a slight squint. He wears a high-visibility orange-and-grey softshell vest over a blue fleece, a field notebook in his pocket, and rests one hand on a brass-and-green theodolite on a wooden tripod beside him. Behind his shoulder: a small stylised mountain ridge with contour lines and a red-and-white survey marker pole. Precise, good-humoured, practical.",
+      "voiceByLanguage": {
+        "en": "Orus"
+      }
+    },
+    {
+      "id": "tourism",
+      "name": "Resi Hollaus",
+      "title": {
+        "de": "Wirtin",
+        "en": "Innkeeper"
+      },
+      "character": {
+        "de": "Führt in dritter Generation einen Gasthof mit Fremdenzimmern und weiß genau, wann die Saison kommt – meistens vor dem Kalender.",
+        "en": "Runs her family's guesthouse in its third generation and knows exactly when the season starts – usually before the calendar does."
+      },
+      "voice": "Laomedeia",
+      "instructions": {
+        "de": "Sprich Deutsch mit einem leichten Tiroler Akzent. Eine herzliche, tatkräftige Wirtin Mitte vierzig, gastfreundlich und flott, mit einem Lächeln in der Stimme.",
+        "en": "Speak English as a native Austrian German speaker would: a clear but unmistakable Austrian-German accent throughout — German-influenced vowels, softened consonants (b/d/g close to p/t/k at word ends, a slightly clipped 'th' that leans towards 's'/'d'), a lightly rolled or tongue-tip r, and the gentle, slightly sing-song Austrian sentence melody. Not British, not American, not Mediterranean or Greek. Regional colour: Tyrolean. A hearty, energetic innkeeper in her mid forties, hospitable and brisk, with a smile in her voice."
+      },
+      "portrait": "a hearty Austrian innkeeper (Wirtin) in her mid 40s. Her face must be clearly distinct from the other women in the set (no generic rosy-cheeked friendly face): a broad heart-shaped face with strong dark eyebrows, dark brown eyes, deep dimples and laugh lines, a wide mouth, and jet-black hair braided into a crown around her head. A big welcoming grin. She wears a dark-red dirndl with a green apron and a white blouse with puffed sleeves, and carries a big antique brass room key with a wooden tag. Behind her shoulder: a small stylised alpine guesthouse with wooden balconies full of red geraniums. Generous, quick-witted, a born host."
+    }
+  ]
+}

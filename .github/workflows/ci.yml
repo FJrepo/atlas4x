@@ -1,0 +1,193 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java:
+    name: Java build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Temurin JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5.1+2'
+          cache: maven
+
+      - name: Verify Java build
+        # PostGIS integration tests skip when ATLAS_JDBC_URL is unset.
+        run: ./mvnw -B verify
+
+  postgis:
+    name: Java PostGIS integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgis:
+        # Keep this image in sync with docker/compose.yml.
+        image: postgis/postgis:19-3.7@sha256:fb3b0686833282d392a6af200c6c5234ed2d671ef372fa245106ec39b5c95945
+        env:
+          POSTGRES_USER: atlas
+          # Disposable credential for this job's service.
+          POSTGRES_PASSWORD: atlas-ci-test
+          POSTGRES_DB: atlas_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U atlas -d atlas_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Temurin JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5.1+2'
+          cache: maven
+
+      - name: Run synthetic database tests
+        shell: bash
+        env:
+          POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
+          ATLAS_DB_NAME: atlas_ci
+          ATLAS_DB_USER: atlas
+          ATLAS_DB_PASSWORD: atlas-ci-test
+          ATLAS_CACHE_DIR: ${{ runner.temp }}/atlas4x-cache
+        run: |
+          # The GDAL wrapper reads .env and reaches PostGIS at postgis:5432 on atlas4x.
+          (umask 077; printf 'POSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=%s\n' \
+            "$ATLAS_DB_USER" "$ATLAS_DB_PASSWORD" "$ATLAS_DB_NAME" > .env)
+          expected_image=$(docker compose -f docker/compose.yml config --images postgis)
+          actual_image=$(docker inspect --format '{{.Config.Image}}' "$POSTGIS_CONTAINER")
+          if [[ "$actual_image" != "$expected_image" ]]; then
+            echo "PostGIS service image must match docker/compose.yml ($expected_image)" >&2
+            exit 1
+          fi
+          docker network create atlas4x
+          docker network connect --alias postgis atlas4x "$POSTGIS_CONTAINER"
+
+          # ReconcileStagingCommandTest and the DB method in ExplorerWriterTest need the real staged fixture.
+          tests=(AllocationPipelineTest GhslMosaicTest LakeAndCrossCheckTest PublishRegistryTest
+                 RebuildScratchTest StageIntegrationTest StagingGenerationsTest SuppressionTest ViennaPopulationTest)
+          test_pattern=$(IFS=,; echo "${tests[*]}")
+          # The published service port is not reliably reachable from the runner host; use the container's
+          # address on the atlas4x network instead.
+          pg_ip=$(docker inspect --format '{{(index .NetworkSettings.Networks "atlas4x").IPAddress}}' "$POSTGIS_CONTAINER")
+          [[ -n "$pg_ip" ]] || { echo 'PostGIS container has no address on atlas4x' >&2; exit 1; }
+          timeout 10 bash -c "until </dev/tcp/$pg_ip/5432; do sleep 1; done" \
+            || { echo "PostGIS not reachable at $pg_ip:5432" >&2; exit 1; }
+          export ATLAS_JDBC_URL="jdbc:postgresql://$pg_ip:5432/atlas_ci"
+          echo "Using $ATLAS_JDBC_URL"
+          ./mvnw -B -pl atlas-cli -am verify -Dtest="$test_pattern" -Dsurefire.failIfNoSpecifiedTests=false
+
+          # Local tests use assumptions when the database is absent. In CI every selected class must run.
+          python3 - "${tests[@]}" <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          reports = Path("atlas-cli/target/surefire-reports")
+          for test in sys.argv[1:]:
+              for x in reports.glob(f"TEST-*.{test}.xml"):
+                  for sk in ET.parse(x).getroot().iter('skipped'):
+                      print(f"SKIP {test}: {sk.attrib.get('message')}")
+              matches = list(reports.glob(f"TEST-*.{test}.xml"))
+              if len(matches) != 1:
+                  sys.exit(f"Expected one Surefire report for {test}, got {len(matches)}")
+              result = ET.parse(matches[0]).getroot()
+              count = int(result.attrib["tests"])
+              skipped = int(result.attrib["skipped"])
+              if not count or skipped:
+                  sys.exit(f"{test}: expected tests without skips, found {count} tests and {skipped} skipped")
+          PY
+
+  web:
+    name: Web build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.3'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Generate mock release
+        run: npm run mock-release
+
+      - name: Run unit tests and grid parity tests
+        env:
+          # An explicit path makes a missing fixture fail the test.
+          ATLAS_GRID_VECTORS: ${{ github.workspace }}/fixtures/grid/eu3035-hex5k-v1.vectors.json
+        run: npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Install Playwright Chromium and dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        id: e2e
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npm run e2e -- --reporter=line,html
+
+      - name: Upload Playwright report
+        if: failure() && steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+
+  guards:
+    name: Repository guards and shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check files and scan for secrets
+        run: scripts/check-repo.sh
+
+      - name: Lint Bash scripts
+        run: scripts/shellcheck.sh

@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+.angular
+release-data
+voice-data
+src/assets/landmarks/landmarks.json
+src/assets/advisors/advisors.json

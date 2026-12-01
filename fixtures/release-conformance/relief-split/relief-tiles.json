@@ -1,0 +1,22 @@
+{
+  "files": {
+    "relief/0/-1_-1.webp": "sha256:22b24c062abac9e2d733701a222ce954a9bed4777151f27a2d71147f4e5a4e1a",
+    "relief/0/-1_0.webp": "sha256:6b196ee4b2360606594eb242da5cb56452386dbdb48e988aba87f092b77a3756",
+    "relief/0/0_-1.webp": "sha256:7ac4c21965a48500f4a650d02a33fa46a18e1b619ac2619e07b9c326fa7d1363",
+    "relief/0/0_0.webp": "sha256:87acb8026a1dc43f2346e1f065e33327b573e6b63af8c869e0814a26808c601a",
+    "relief/1/-1_-1.webp": "sha256:cf2d36ca0126760045f43c2d0cde3226da283a00f672b95f32cb1d4fb015fe91",
+    "relief/1/-1_0.webp": "sha256:6ef587ce3cadc6c62346134df6672b6aa66a8ee0031c279820f8eff903719069",
+    "relief/1/0_-1.webp": "sha256:29d1220a17732174a728567682adb01def54c8670768c95000e58f0863b23c18",
+    "relief/1/0_0.webp": "sha256:01633123858678cd155b154abb834a72215935608bf9428a9123a7021251cb66"
+  },
+  "sizes": {
+    "relief/0/-1_-1.webp": 50,
+    "relief/0/-1_0.webp": 58,
+    "relief/0/0_-1.webp": 54,
+    "relief/0/0_0.webp": 50,
+    "relief/1/-1_-1.webp": 48,
+    "relief/1/-1_0.webp": 44,
+    "relief/1/0_-1.webp": 44,
+    "relief/1/0_0.webp": 38
+  }
+}

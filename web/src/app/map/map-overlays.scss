@@ -1,0 +1,432 @@
+:where(app-root) {
+  .map-tools {
+    position: absolute;
+    inset: auto 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .zoom-tools {
+    display: flex;
+    button {
+      display: grid;
+      place-items: center;
+      inline-size: 2.35rem;
+      block-size: 2.35rem;
+      padding: 0;
+      color: var(--ink);
+      font-size: 1.25rem;
+      background: transparent;
+      border: 0;
+      border-radius: 0.25rem;
+      &:not(:last-child) {
+        border-inline-end: 1px solid var(--line);
+      }
+      &:hover {
+        background: var(--surface-hover);
+      }
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+  }
+  .fit-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+    background: radial-gradient(circle, currentColor 18%, transparent 21%);
+  }
+
+  .map-footer {
+    display: flex;
+    align-items: end;
+    gap: 0.35rem;
+    width: 100%;
+  }
+  .layer-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    min-inline-size: 0;
+    max-block-size: 2.35rem;
+    margin-inline-start: 0.3rem;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .layer-names > span {
+    padding: 0.1rem 0.32rem;
+    border-radius: 1rem;
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .map-scale {
+    flex: none;
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 0.12rem;
+    padding: 0.15rem 0.36rem 0.26rem;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .scale-rule {
+    height: 0.32rem;
+    border: 2px solid currentColor;
+    border-top: 0;
+  }
+  .layer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    input {
+      accent-color: var(--accent-strong);
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+  }
+
+  .credit-separator {
+    display: none;
+  }
+  .map-credit {
+    margin-inline-start: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.25rem 0.45rem;
+    font-size: 0.73rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 1.5rem;
+    }
+  }
+  .credit-navigation {
+    display: contents;
+  }
+  .map-credit .legal-link {
+    font-size: 0.68rem;
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dock-help {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    color: var(--accent);
+    background: var(--surface-hover);
+
+    &:hover {
+      border-color: currentColor;
+    }
+
+    svg {
+      inline-size: 1.42rem;
+      block-size: 1.42rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  @media (width > 640px) {
+    .map-footer {
+      align-items: center;
+      justify-content: center;
+      width: auto;
+    }
+
+    .map-credit {
+      flex: none;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .credit-separator {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 76rem) {
+    .bottom-bar .dock-separator {
+      display: block;
+      flex: none;
+      inline-size: 1px;
+      block-size: 1.55rem;
+      margin-inline: 0.5rem;
+      background: var(--line);
+    }
+
+    .scale-slot {
+      flex: none;
+      inline-size: 9.5rem;
+    }
+
+    .credit-navigation {
+      display: grid;
+      // Allow two 24px targets inside the dock's 48px height and 1px top border.
+      margin-block-start: -1px;
+
+      // Size this column from the About link so the legal label cannot widen the dock.
+      .legal-link {
+        contain: inline-size;
+      }
+    }
+  }
+
+  @media (640px < width < 46rem) {
+    .map-footer {
+      gap: 0.2rem;
+
+      .map-credit {
+        column-gap: 0.25rem;
+        padding-inline: 0.25rem;
+      }
+
+      .zoom-tools button {
+        inline-size: 2rem;
+      }
+    }
+  }
+
+  @media (max-width: 640px) {
+    .zoom-tools button {
+      inline-size: 44px;
+      block-size: 44px;
+    }
+
+    .atlas > .bottom-bar {
+      row-gap: 0.3rem;
+    }
+
+    .map-footer {
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .map-scale {
+      inline-size: max-content;
+    }
+
+    .map-credit {
+      flex-wrap: nowrap;
+      min-inline-size: 0;
+      column-gap: 0.35rem;
+      padding: 0 0.35rem;
+      white-space: nowrap;
+
+      a {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+        justify-content: center;
+      }
+
+      a:not(.legal-link) {
+        flex: none;
+      }
+
+      .legal-link {
+        inline-size: 4.65rem;
+        line-height: 1;
+        text-align: center;
+      }
+    }
+  }
+
+  @media (max-width: 350px) {
+    .map-credit {
+      flex-wrap: wrap;
+    }
+  }
+
+  .map-meta {
+    position: absolute;
+    inset: auto auto 0 0;
+    display: grid;
+    justify-items: start;
+    align-content: end;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 1.5rem);
+    pointer-events: none;
+  }
+
+  .map-meta[hidden] {
+    display: none;
+  }
+
+  .map-meta:has(app-strategy-legend) {
+    inline-size: min(25rem, calc(100% - 9rem));
+  }
+
+  @media (width < 76rem) {
+    .map-meta:has([appMapLegend]) {
+      inset-inline: 7px;
+      inline-size: auto;
+      max-inline-size: none;
+    }
+  }
+
+  @media (width <= 640px) {
+    .map-meta > [appMapLegend] {
+      // The disclosure and zoom controls share a row. The sheet uses the full .map-meta width.
+      max-inline-size: calc(100% - 7.5rem);
+    }
+
+    .map-meta:has(app-strategy-legend) {
+      inset-inline-start: var(--edge);
+    }
+  }
+
+  .panel-chevron {
+    flex: none;
+    inline-size: 0.42rem;
+    block-size: 0.42rem;
+    border: solid currentColor;
+    border-width: 0.12rem 0 0 0.12rem;
+    // The panel opens above the control and folds back down.
+    transform: translateY(0.1rem) rotate(45deg);
+  }
+
+  .dock-legend[aria-expanded='true'] .panel-chevron {
+    transform: translateY(-0.1rem) rotate(225deg);
+  }
+
+  .map-message,
+  .lens-feedback {
+    position: absolute;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    max-inline-size: 90%;
+    padding: 0.55rem 0.8rem;
+    text-align: center;
+  }
+  .map-message {
+    inset-block-start: 50%;
+    transform: translate(-50%, -50%);
+    max-block-size: 95%;
+    overflow: auto;
+    button,
+    li {
+      margin-block-start: 0.7rem;
+    }
+  }
+  .lens-feedback {
+    inset-block-end: 0;
+    font-size: 0.85rem;
+    z-index: 1;
+
+    button {
+      margin-inline-start: 0.4rem;
+      min-block-size: 24px;
+      border: 1px solid var(--line);
+      border-radius: 0.3rem;
+      padding-inline: 0.4rem;
+    }
+  }
+  .release-recovery {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    min-inline-size: min(20rem, 90%);
+    text-align: start;
+    overflow-wrap: anywhere;
+    select {
+      max-inline-size: 100%;
+    }
+  }
+  .map-tooltip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-inline-size: min(13.5rem, 75dvw);
+    border-radius: 0.45rem;
+    background: var(--tooltip);
+    color: var(--tooltip-ink);
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    padding: 0.4rem 0.6rem;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    p + p {
+      margin-block-start: 0.18rem;
+    }
+    .tooltip-landmark {
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+  }
+}
+
+:where(app-root) {
+  .compass-rose {
+    position: absolute;
+    inset: 0.75rem auto auto 0.75rem;
+    inline-size: 4.25rem;
+    block-size: 4.25rem;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+    .rose-ring {
+      fill: color-mix(in srgb, var(--surface) 70%, transparent);
+      stroke: var(--line);
+      stroke-width: 1.2;
+    }
+    .rose-ring-inner {
+      fill: none;
+      stroke-dasharray: 1.5 3;
+    }
+    .rose-minor {
+      fill: var(--text-muted);
+      opacity: 0.55;
+    }
+    .rose-east-west,
+    .rose-south {
+      fill: var(--text-muted);
+    }
+    .rose-north {
+      fill: var(--ink);
+    }
+    .rose-north-shade {
+      fill: var(--accent);
+    }
+    .rose-hub {
+      fill: var(--surface);
+      stroke: var(--ink);
+      stroke-width: 1;
+    }
+    .rose-label {
+      fill: var(--ink);
+      font:
+        750 11px / 1 system-ui,
+        sans-serif;
+    }
+  }
+  @media (width < 64rem) {
+    .compass-rose {
+      display: none;
+    }
+  }
+}

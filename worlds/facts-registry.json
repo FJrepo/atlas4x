@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "factsId": "at-2026.1",
+      "world": "at",
+      "digest": "sha256:b9ad6494713b26fbaf88d9adca88d8b11b3b42fc504760a025b47853fed440e6",
+      "status": "active",
+      "note": "Phase 1: exact rasters, apportionment fix, explorer files, input lineage, fog census, line LOD"
+    },
+    {
+      "factsId": "at-2026.10",
+      "world": "at",
+      "digest": "sha256:5b52c297d93ec1b969531fdb4bcb5c4104098f2fde00bcb19180b2c8be0d8bc4",
+      "status": "active",
+      "note": "Phase 2 H5-cli corrects the German UNESCO component label for Mondsee–See (1363-061)"
+    },
+    {
+      "factsId": "at-2026.11",
+      "world": "at",
+      "digest": "sha256:1e2ddc57e1c88a6ab8c446a97e6d6036c53e53f74a36e798f9817323e1e934e1",
+      "status": "active",
+      "note": "Phase 2 NATURA: Austrian Habitats and Birds directive union coverage, reference 2025-12-31"
+    },
+    {
+      "factsId": "at-2026.12",
+      "world": "at",
+      "digest": "sha256:b97f3e6f1d68d5ca3b1f19abd3f4fd9ec3fdb644d512e122044124e255612fec",
+      "status": "active",
+      "note": "Official Austrian municipality status by GKZ from Statistik Austria's 2026 register."
+    },
+    {
+      "factsId": "at-2026.13",
+      "world": "at",
+      "digest": "sha256:b4a819a75cda1b6fbacb2045bc018f933c78e05f277c8dc8edf684aeae2f3ddd",
+      "status": "active",
+      "note": "Phase 2 DATA-2: workplace-weighted GDP, built-up-weighted tourism, Natural Earth fog boundaries."
+    },
+    {
+      "factsId": "at-2026.14",
+      "world": "at",
+      "digest": "sha256:a259addd5bd8b0366554924cdc67880a5c0f8df2c98d07d5e632e57051fc18ec",
+      "status": "active",
+      "note": "Phase 2 LIC and COPY: revised wonder wording, verified STATatlas tourism reuse and the public ODbL database edition."
+    },
+    {
+      "factsId": "at-2026.15",
+      "world": "at",
+      "digest": "sha256:e8cc7543eda7be88e9f7bbc2e6505f15e1f86325880a3320095c398dc2ac5362",
+      "status": "active",
+      "note": "Phase 2 DATA-3: Austrian municipal structure, 2020–2026 population series and Großvenediger spelling"
+    },
+    {
+      "factsId": "at-2026.16",
+      "world": "at",
+      "digest": "sha256:cc93c8aff20b4acb831c8abcc6b28be65b5532f61eeb69e389f338696bd1f4b5",
+      "status": "active",
+      "note": "Phase 2 data review corrections"
+    },
+    {
+      "factsId": "at-2026.2",
+      "world": "at",
+      "digest": "sha256:860ed8aff1687d63497a30077c2dd8e87cd5c01adb8f4b70e96f874c860ac5d7",
+      "status": "active",
+      "note": "Phase 1 hardening: fog census denominators over all named countries, explorer sources from lineage"
+    },
+    {
+      "factsId": "at-2026.3",
+      "world": "at",
+      "digest": "sha256:ed65e4373c3b9cfb937820cdb770dff8089b2acb743593d0bd60d95a13e04a2e",
+      "status": "active",
+      "note": "Phase 2 R3: tertiary OSM road crossings"
+    },
+    {
+      "factsId": "at-2026.4",
+      "world": "at",
+      "digest": "sha256:e2841576333fd53942a495499bd1d6dcce93232590c8316b4e48d4da382a5048",
+      "status": "active",
+      "note": "Phase 2 B1: AEST workplace employment and education/labour shares (2024), AMS registered unemployed (October 2026)"
+    },
+    {
+      "factsId": "at-2026.5",
+      "world": "at",
+      "digest": "sha256:ba53e113d3a561cc2ec30dfadc612b939e4d50b3c9cf475a6ab817b0b7ce987c",
+      "status": "active",
+      "note": "Phase 2 B2: Umweltbundesamt national park coverage and GeoSphere SPARTACUS climate normals (1991–2020)"
+    },
+    {
+      "factsId": "at-2026.6",
+      "world": "at",
+      "digest": "sha256:53fb8646a38523d401b98a4905d8500a21d9e9bcb22256d3759dcfeea93f8aef",
+      "status": "active",
+      "note": "Phase 2 B3: BDA listed monuments with verified HERIS coordinates, Wikidata World Heritage components and STATatlas seasonal overnight stays"
+    },
+    {
+      "factsId": "at-2026.7",
+      "world": "at",
+      "digest": "sha256:19c6c9aeff2990bab03eb5eb7e2b6ee14a81e81aa57eb24c514e71cae7cb19cc",
+      "status": "active",
+      "note": "Phase 2 C1: named Austrian wonders from native DEM, OSM, park boundaries, Wikidata and repository curation"
+    },
+    {
+      "factsId": "at-2026.8",
+      "world": "at",
+      "digest": "sha256:def8635e1441d838dbacb3fc3b971ff68890254103111b5d86358c9b62d33e25",
+      "status": "active",
+      "note": "Phase 2 LM-data: 48 added curated landmarks and two updated landmarks; Großglockner merged into the highest-peak wonder"
+    },
+    {
+      "factsId": "at-2026.9",
+      "world": "at",
+      "digest": "sha256:cf8849415babecf25788a65c2dcc7ab63b71ae17fbe4cc9d075ab5b72681a841",
+      "status": "active",
+      "note": "Phase 2 H4: pinned Wikidata entity revision lineage for curated Austrian landmarks"
+    },
+    {
+      "factsId": "fixture-2026.0",
+      "world": "fixture",
+      "digest": "sha256:a48dde7061f72ccba157916061867166be1e7416ee12ba553a32c44c9f727a34",
+      "status": "retired",
+      "note": "pre-hardening measurements (Phase 0 review); never reuse"
+    },
+    {
+      "factsId": "fixture-2026.1",
+      "world": "fixture",
+      "digest": "sha256:a48dde7061f72ccba157916061867166be1e7416ee12ba553a32c44c9f727a34",
+      "status": "active",
+      "note": "Phase 0 closure: corrected fixture (hardening P1/P2, closure package Q)"
+    },
+    {
+      "factsId": "fixture-2026.2",
+      "world": "fixture",
+      "digest": "sha256:c95b648b5c21c4daad26899695088d2a484a15dbbf93524fe371c94a56288d8f",
+      "status": "active",
+      "note": "Phase 1: exact rasters, apportionment fix, explorer files, input lineage, fog census, line LOD"
+    },
+    {
+      "factsId": "fixture-2026.3",
+      "world": "fixture",
+      "digest": "sha256:ff5060bd21d1b5d87488de81724de03081480159d43b9af84fa81c8a4eac64e1",
+      "status": "active",
+      "note": "Phase 2 R3: tertiary OSM road crossings"
+    },
+    {
+      "factsId": "fixture-2026.4",
+      "world": "fixture",
+      "digest": "sha256:ff48210e2aac9e02fd3b500b72c4a70d67adc0007bf28b9d0c29a3ac61ae0988",
+      "status": "active",
+      "note": "Phase 2 B1: Austrian AEST workplace employment and education/labour shares (2024), AMS registered unemployed (October 2026)"
+    },
+    {
+      "factsId": "fixture-2026.5",
+      "world": "fixture",
+      "digest": "sha256:bfed528ca3f77298a1d50d55412654d88e139e1be697e48d27c3645ea8356916",
+      "status": "active",
+      "note": "Phase 2 FIX-PIPE: reference periods by area and outside status for undetermined-only labour tiles"
+    },
+    {
+      "factsId": "fixture-at-2026.0",
+      "world": "fixture-at",
+      "digest": "sha256:d0d78514e4a2dcf94bf25f3b89343dee025ba409ea9ead5ad96b74273466b6d9",
+      "status": "retired",
+      "note": "pre-hardening measurements (Phase 0 review); never reuse"
+    },
+    {
+      "factsId": "fixture-at-2026.1",
+      "world": "fixture-at",
+      "digest": "sha256:d0d78514e4a2dcf94bf25f3b89343dee025ba409ea9ead5ad96b74273466b6d9",
+      "status": "active",
+      "note": "Phase 0 closure: corrected fixture, Austria only (hardening P1/P2, closure package Q)"
+    },
+    {
+      "factsId": "fixture-at-2026.2",
+      "world": "fixture-at",
+      "digest": "sha256:490d74a961968d97cc77e0d0bed454fdd88ff93eed941fdf037b6be709859179",
+      "status": "active",
+      "note": "Phase 1: exact rasters, apportionment fix, explorer files, input lineage, fog census, line LOD"
+    },
+    {
+      "factsId": "fixture-at-2026.3",
+      "world": "fixture-at",
+      "digest": "sha256:fd907e179c58a6b4960f9eb32c65dac5dd671e69456616cacb53c8a8f68f3d82",
+      "status": "active",
+      "note": "Phase 2 R3: tertiary OSM road crossings"
+    },
+    {
+      "factsId": "fixture-at-2026.4",
+      "world": "fixture-at",
+      "digest": "sha256:7e3ca8b2a998777c25c1f5737b24a2429cb42a2a847d3f5e7aef98a622b64627",
+      "status": "active",
+      "note": "Phase 2 B1: Austrian AEST workplace employment and education/labour shares (2024), AMS registered unemployed (October 2026)"
+    },
+    {
+      "factsId": "fixture-at-2026.5",
+      "world": "fixture-at",
+      "digest": "sha256:6dec75b4000a70eb9c7d7d9baa67cd2d3961f4442a66b527627c599fb09a61c3",
+      "status": "active",
+      "note": "Phase 2 FIX-PIPE: reference periods by area and outside status for undetermined-only labour tiles"
+    }
+  ]
+}

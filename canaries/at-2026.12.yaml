@@ -1,0 +1,57 @@
+schemaVersion: 1
+world: at
+includes: [at-2026.11.yaml]
+canaries:
+  - id: municipality-status-coverage
+    type: municipalityStatus
+    iso: AT
+    min: 2092
+    max: 2092
+  - id: municipality-status-statutory-city-count
+    type: municipalityStatus
+    iso: AT
+    status: statutory-city
+    min: 15
+    max: 15
+  - id: municipality-status-town-count
+    type: municipalityStatus
+    iso: AT
+    status: town
+    min: 190
+    max: 190
+  - id: municipality-status-market-count
+    type: municipalityStatus
+    iso: AT
+    status: market
+    min: 770
+    max: 770
+  - id: municipality-status-municipality-count
+    type: municipalityStatus
+    iso: AT
+    status: municipality
+    min: 1117
+    max: 1117
+  - id: municipality-status-wien
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:90001"}
+    status: statutory-city
+  - id: municipality-status-graz
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:60101"}
+    status: statutory-city
+  - id: municipality-status-rust
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:10201"}
+    status: statutory-city
+  - id: municipality-status-hallstatt
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:40709"}
+    status: market
+  - id: municipality-status-rattenberg
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:70521"}
+    status: town
+  - id: municipality-status-gramais
+    type: municipalityStatus
+    at: {place: "AT:gem:2026:70812"}
+    status: municipality

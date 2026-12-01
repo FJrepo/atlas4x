@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atlas4X</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Austria in 5 km map tiles, built from real public data and presented in a game style."
+    />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b1424" />
+    <meta property="og:url" content="/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Atlas4X" />
+    <meta
+      property="og:description"
+      content="Austria in 5 km map tiles, built from real public data and presented in a game style."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Atlas4X: Österreich in 5-km-Kartenfeldern. Geländekarte mit Städten und Einwohnerzahlen."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Atlas4X" />
+    <meta
+      name="twitter:description"
+      content="Austria in 5 km map tiles, built from real public data and presented in a game style."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Atlas4X: Österreich in 5-km-Kartenfeldern. Geländekarte mit Städten und Einwohnerzahlen."
+    />
+    <script>
+      // Pick the theme before the first paint (core/theme.ts keeps the same rule).
+      try {
+        var theme = localStorage.getItem('atlas4x.theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

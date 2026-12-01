@@ -1,0 +1,178 @@
+@let style = scene.activeStyle()!;
+@let title = i18n.label(scene.activeLens()!.label);
+@if (embedded()) {
+  <div id="legend-body" class="legend-body panel">
+    <ng-container [ngTemplateOutlet]="classes" />
+    @defer (on immediate) {
+      <app-map-legend-signs [signs]="signs()" />
+    }
+  </div>
+} @else if (map.desktopDock()) {
+  @if (scene.legendOpen()) {
+    <div class="legend-strip">
+      <ng-container [ngTemplateOutlet]="classes" />
+      <button
+        class="legend-signs-trigger dock-pill"
+        type="button"
+        popovertarget="legend-signs"
+        aria-controls="legend-signs"
+        [attr.aria-expanded]="signsOpen()"
+      >
+        {{ i18n.text('legendSigns') }}
+        <span class="legend-sign-count">{{ signs().base.length + signs().optional.length }}</span>
+        <span class="panel-chevron" aria-hidden="true"></span>
+      </button>
+      <div
+        id="legend-signs"
+        class="legend-signs panel"
+        popover="auto"
+        role="group"
+        [attr.aria-label]="i18n.text('legendSigns')"
+        (beforetoggle)="trackSigns($event)"
+      >
+        @defer (when signsOpen()) {
+          <app-map-legend-signs [signs]="signs()" />
+        }
+      </div>
+    </div>
+  }
+} @else {
+  <button
+    #legendTrigger
+    class="legend-heading panel"
+    type="button"
+    [attr.aria-label]="i18n.text('legendShort') + ': ' + title"
+    [attr.aria-expanded]="scene.legendOpen()"
+    aria-controls="legend-body"
+    (click)="scene.toggleLegend()"
+  >
+    {{ i18n.text('legendShort') }}
+    <span class="legend-mini" [style.background]="style.ramp?.gradient ?? null" aria-hidden="true">
+      @for (swatch of style.swatches; track $index) {
+        <span [style.background-color]="style.ramp?.gradient ? null : swatch.color"></span>
+      }
+    </span>
+    <span class="panel-chevron" aria-hidden="true"></span>
+  </button>
+  <div id="legend-body" class="legend-body legend-sheet panel" [hidden]="!scene.legendOpen()">
+    <div class="legend-sheet-bar">
+      <span class="legend-handle" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="legend-close"
+        [attr.aria-label]="i18n.text('legendHide')"
+        (click)="scene.toggleLegend(); legendTrigger.focus()"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div class="legend-sheet-scroll" tabindex="0" role="region" [attr.aria-label]="title">
+      <ng-container [ngTemplateOutlet]="classes" />
+      @defer (when scene.legendOpen()) {
+        <app-map-legend-signs [signs]="signs()" />
+      }
+    </div>
+  </div>
+}
+
+<ng-template #classes>
+  <header class="legend-metric">
+    <h2>{{ title }}</h2>
+    @if (unit(); as name) {
+      <p class="legend-unit">{{ name }}</p>
+    }
+  </header>
+  @if (style.ramp; as ramp) {
+    <div class="legend-ramp" [class.continuous]="ramp.gradient" [class.open-top]="ramp.openTop">
+      <span class="ramp-direction ramp-low">{{ i18n.text('legendLess') }}</span>
+      <ol class="swatches ramp" [style.background]="ramp.gradient ?? null" role="list">
+        @for (swatch of style.swatches; track $index) {
+          <li [style.background-color]="ramp.gradient ? null : swatch.color">
+            <span class="swatch-label visually-hidden">{{ rangeLabel(swatch) }}</span>
+          </li>
+        }
+      </ol>
+      <span class="ramp-direction ramp-high">{{ i18n.text('legendMore') }}</span>
+      @if (ramp.marks.length) {
+        <div class="ramp-marks" [style.--marks]="ramp.marks.length" aria-hidden="true">
+          @for (mark of ramp.marks; track $index) {
+            <span [style.inset-inline-start.%]="ramp.positions?.[$index]">
+              {{ i18n.label(mark) }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <ol class="swatches" [class.terrain-thumbnails]="terrain()" role="list">
+      @for (swatch of style.swatches; track $index) {
+        @let tile = terrain() ? terrainIndex(swatch.code) : -1;
+        <li>
+          <span
+            class="swatch-color hex-swatch"
+            [class.terrain-swatch]="tile >= 0"
+            [class.flat-water-swatch]="terrain() && swatch.code === 'water' && hasLakeShapes()"
+            [style.--terrain-index]="tile"
+            [style.--fill]="swatchColor(swatch)"
+            aria-hidden="true"
+          ></span>
+          <span class="swatch-label">{{ i18n.label(swatch.label) }}</span>
+        </li>
+      }
+    </ol>
+  }
+  @if (scene.activeYield()) {
+    <div class="yield-symbol">
+      @defer (on immediate) {
+        <span class="yield-symbol-icons" aria-hidden="true">
+          @if (singleYield(); as name) {
+            <app-yield-icon [name]="name" />
+          } @else {
+            @for (name of yieldNames(); track name) {
+              <app-yield-icon [name]="name" />
+            }
+          }
+        </span>
+      }
+      {{ i18n.text('yieldPipSymbol') }}
+    </div>
+  }
+  @if (scene.hasFog() || scene.hasNoData() || scene.hasOutside()) {
+    <ul class="legend-fills">
+      @if (scene.hasFog()) {
+        <li class="fog-key">
+          <span
+            class="hex-swatch fog-swatch"
+            [style.--fill]="style.fogColor"
+            aria-hidden="true"
+          ></span>
+          <span>
+            <span class="fog-label">{{ i18n.text('fogSymbol') }}</span>
+            <span>{{ i18n.text('fogCoverageHint') }}</span>
+          </span>
+        </li>
+      }
+      @if (scene.hasNoData()) {
+        <li>
+          <span
+            class="hex-swatch no-value-symbol"
+            [style.--fill]="scene.mapTheme().noValue"
+            [style.--hatch-color]="scene.mapTheme().hatch"
+            aria-hidden="true"
+          ></span>
+          {{ i18n.text('missingLegend') }}
+        </li>
+      }
+      @if (scene.hasOutside()) {
+        <li>
+          <span
+            class="hex-swatch"
+            [style.--fill]="scene.mapTheme().outside"
+            aria-hidden="true"
+          ></span>
+          {{ i18n.text('legendOutside') }}
+        </li>
+      }
+    </ul>
+  }
+</ng-template>

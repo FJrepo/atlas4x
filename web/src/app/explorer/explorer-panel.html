@@ -1,0 +1,418 @@
+<section
+  class="explorer"
+  id="atlas-explorer"
+  aria-labelledby="explorer-heading"
+  [class.phone-plot]="scatter() && plot() && presentation() === 'plot'"
+>
+  <header>
+    <h2 id="explorer-heading">{{ i18n.text('explorer') }}</h2>
+    @if (levels().length) {
+      <div class="filters">
+        <select
+          class="level-filter"
+          #levelInput
+          [attr.aria-label]="i18n.text('explorerLevel')"
+          [value]="level()"
+          (change)="changeLevel(levelInput.value)"
+        >
+          @for (item of levels(); track item.id) {
+            <option [value]="item.id" [selected]="item.id === level()">
+              {{ i18n.label(item.label) }}
+            </option>
+          }
+        </select>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.25" />
+            <path d="m12.5 12.5 4.5 4.5" />
+          </svg>
+          <input
+            #nameInput
+            type="search"
+            [placeholder]="i18n.text(phone() ? 'explorerName' : 'explorerSearch')"
+            [attr.aria-label]="i18n.text('explorerSearch')"
+            [value]="query()"
+            (input)="filter(nameInput.value, parent())"
+          />
+        </label>
+        <select
+          class="region-filter"
+          #parentInput
+          [attr.aria-label]="i18n.text('explorerParent')"
+          [value]="parent()"
+          (change)="filter(query(), parentInput.value)"
+        >
+          <option value="" [selected]="parent() === ''">
+            {{ i18n.text('explorerAllParents') }}
+          </option>
+          @for (group of parents(); track group.level) {
+            @if (group.options.length) {
+              <optgroup
+                [label]="
+                  i18n.text(group.level === 'state' ? 'explorerStates' : 'explorerDistricts')
+                "
+              >
+                @for (unit of group.options; track unit.id) {
+                  <option [value]="unit.id" [selected]="parent() === unit.id">
+                    {{ unit.name }}
+                  </option>
+                }
+              </optgroup>
+            }
+          }
+        </select>
+      </div>
+    }
+    <div class="header-actions">
+      @if (!phone() && canPlot()) {
+        <button
+          type="button"
+          class="scatter-toggle"
+          [attr.aria-label]="i18n.text('scatter')"
+          [attr.aria-pressed]="scatter() !== null"
+          (click)="toggleScatter()"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path class="axes" d="M3 3v14h14" />
+            <circle cx="7" cy="12.5" r="1.6" />
+            <circle cx="10.5" cy="8.5" r="1.6" />
+            <circle cx="14.5" cy="5.5" r="1.6" />
+            <circle cx="13" cy="11" r="1.6" />
+          </svg>
+          <span>{{ i18n.text('scatter') }}</span>
+        </button>
+      }
+      <select
+        #sheetHeight
+        class="sheet-height"
+        [attr.aria-label]="i18n.text('sheetHeight')"
+        [value]="sheet()"
+        (change)="resizeSheet(sheetHeight.value)"
+      >
+        <option value="peek">{{ i18n.text('sheetPeek') }}</option>
+        <option value="half">{{ i18n.text('sheetHalf') }}</option>
+        <option value="full">{{ i18n.text('sheetFull') }}</option>
+      </select>
+      <button
+        type="button"
+        class="reset"
+        [attr.aria-label]="i18n.text('explorerReset')"
+        [title]="i18n.text('explorerReset')"
+        (click)="resetRequested.emit()"
+      >
+        <span class="reset-text">{{ i18n.text('explorerReset') }}</span>
+        <span class="reset-icon" aria-hidden="true">↺</span>
+      </button>
+      <button
+        #closeButton
+        type="button"
+        class="close"
+        [attr.aria-label]="i18n.text('closeExplorer')"
+        (click)="closed.emit()"
+      >
+        ×
+      </button>
+    </div>
+  </header>
+  @if (loading()) {
+    <p class="feedback" role="status">{{ i18n.text('loading') }}</p>
+  } @else if (error() && !table()) {
+    <p class="feedback" role="alert">{{ errorText(error()) }}</p>
+    <button type="button" class="retry" (click)="retry()">{{ i18n.text('refresh') }}</button>
+  } @else if (table()) {
+    @if (columnError(); as error) {
+      <p class="feedback" role="alert">{{ errorText(error) }}</p>
+      <button type="button" class="retry" [disabled]="refreshing()" (click)="retry()">
+        {{ i18n.text(refreshing() ? 'loading' : 'refresh') }}
+      </button>
+    }
+    @if (pinned(); as row) {
+      <div class="pinned-place">
+        <span id="explorer-pinned-label">{{ i18n.text('explorerPinned') }}</span>
+        <button
+          type="button"
+          class="pinned-row"
+          [attr.data-unit]="row.id"
+          (click)="chosen.emit(row)"
+        >
+          {{ row.name }} <span class="open-cue" aria-hidden="true"></span>
+        </button>
+        <button
+          [appRowMapPin]="row.name"
+          [attr.aria-describedby]="'explorer-pinned-label'"
+          (click)="mapChosen.emit(row)"
+        ></button>
+      </div>
+    }
+    <div class="results-bar">
+      @if (phone() && canPlot()) {
+        <div class="presentation" role="group" [attr.aria-label]="i18n.text('explorerDisplay')">
+          <button
+            type="button"
+            class="scatter-toggle"
+            [attr.aria-pressed]="!!scatter() && presentation() === 'plot'"
+            (click)="scatter() ? show('plot') : toggleScatter()"
+          >
+            {{ i18n.text('explorerPlot') }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="!scatter() || presentation() === 'table'"
+            (click)="show('table')"
+          >
+            {{ i18n.text('explorerTable') }}
+          </button>
+        </div>
+      }
+      <p class="result" role="status">
+        @if (brushed(); as selection) {
+          {{ i18n.number(plotRows().length) }} {{ resultNoun() }} ·
+          {{ i18n.text('scatterSelected').replace('{count}', i18n.number(selection.size)) }}
+        } @else {
+          {{ i18n.number(displayRows().length) }} {{ resultNoun() }} · {{ resultScope() }}
+        }
+      </p>
+    </div>
+    @if (phone() && !displayRows().length && (query() || parent() || brushed())) {
+      <div class="filter-empty">
+        <p role="status">
+          {{ i18n.text('noPlaces') }}
+          @if (query()) {
+            · {{ query() }}
+          }
+        </p>
+        <button type="button" (click)="clearFilters()">{{ i18n.text('resetFilters') }}</button>
+      </div>
+    }
+    <div
+      class="explorer-content"
+      [class.plot-active]="presentation() === 'plot'"
+      [class.with-scatter]="scatter() !== null && !!plot()"
+    >
+      @if (scatter(); as state) {
+        @if (plot(); as chart) {
+          @defer {
+            <app-explorer-scatter
+              [columns]="scatterColumns()"
+              [plot]="chart"
+              [state]="state"
+              [activeUnit]="activeUnit()"
+              (chosen)="chosen.emit($event)"
+              (stateChanged)="changeScatter($event)"
+              (settingsChanged)="plotSettings($event)"
+            />
+          } @loading {
+            <p class="feedback" role="status">{{ i18n.text('loading') }}</p>
+          }
+        }
+      }
+      <div class="explorer-table">
+        @if (brushed()) {
+          <div class="brush-filter">
+            <button
+              type="button"
+              [attr.aria-label]="i18n.text('scatterClearTableFilter')"
+              (click)="changeScatter({ brush: null }); resultGrid.focus({ preventScroll: true })"
+            >
+              {{ i18n.text('scatterTableFilter') }} <span aria-hidden="true">· ×</span>
+            </button>
+          </div>
+        }
+        <div class="view-bar">
+          @if (sets().length > 1) {
+            <div class="column-sets" role="group" [attr.aria-label]="i18n.text('explorerColumns')">
+              @for (set of sets(); track set.id) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="set.id === columnSet()"
+                  [attr.data-set]="set.id"
+                  [attr.aria-description]="setDescription(set)"
+                  (click)="chooseSet(set.id)"
+                >
+                  <span>{{ setLabel(set.id) }}</span>
+                  @if (set.id !== 'overview') {
+                    <span class="set-count">{{ set.columns.length }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <div
+          #resultGrid
+          class="grid"
+          tabindex="0"
+          role="grid"
+          aria-labelledby="explorer-heading"
+          [attr.aria-rowcount]="displayRows().length + 1"
+          [attr.aria-colcount]="visibleColumns().length + 1"
+          [attr.aria-activedescendant]="
+            visibleCursor() === null ? null : 'explorer-row-' + visibleCursor()
+          "
+          [style.--metric-count]="visibleColumns().length"
+          [style.--gdp-count]="hasGdp() ? 1 : 0"
+          [style.--tracks]="tracks()"
+          [style.--row-height.px]="rowHeight()"
+          (keydown)="keys($event)"
+        >
+          <div
+            #headingScroll
+            class="heading-scroll"
+            (scroll)="syncScroll(headingScroll, tableScroll.elementRef.nativeElement)"
+          >
+            <div role="row" class="row heading" aria-rowindex="1">
+              <div role="columnheader" class="name-column" [attr.aria-sort]="ariaSort('name')">
+                <button type="button" (click)="sort('name')">
+                  <span class="column-label">
+                    {{ i18n.text('explorerName') }}
+                    @if (ariaSort('name')) {
+                      <span class="sort" aria-hidden="true">{{ descending() ? '↓' : '↑' }}</span>
+                    }
+                  </span>
+                  <small aria-hidden="true"></small>
+                </button>
+              </div>
+              @for (column of visibleColumns(); track column.id) {
+                @let label = shortLabel(column);
+                @let unit = i18n.unit(column.unit);
+                @let marker = headerMarker(column);
+                <div
+                  role="columnheader"
+                  class="metric-heading"
+                  [class.numeric]="column.kind !== 'categorical'"
+                  [attr.aria-label]="unit ? label + ' ' + unit : label"
+                  [attr.aria-sort]="ariaSort(column.id)"
+                >
+                  <button
+                    type="button"
+                    [attr.aria-label]="unit ? label + ' ' + unit : label"
+                    (click)="sort(column.id)"
+                  >
+                    <span class="column-label">
+                      @if (ariaSort(column.id)) {
+                        <span class="sort" aria-hidden="true">{{ descending() ? '↓' : '↑' }}</span>
+                      }
+                      <span class="label-text">{{ label }}</span>
+                    </span>
+                  </button>
+                  <div class="heading-unit">
+                    <button
+                      #methodButton
+                      type="button"
+                      class="method"
+                      [class.approximate]="marker === '≈'"
+                      [attr.aria-label]="i18n.text('explorerMethod').replace('{column}', label)"
+                      [attr.aria-expanded]="detailSource() === methodButton"
+                      aria-controls="explorer-value-details"
+                      (click)="showDetails($event, columnDetails(column))"
+                    >
+                      <span aria-hidden="true">{{ marker }}</span>
+                    </button>
+                    @if (unit) {
+                      <small aria-hidden="true">{{ unit }}</small>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+          <cdk-virtual-scroll-viewport
+            #tableScroll
+            class="table-scroll"
+            (scroll)="syncScroll(tableScroll.elementRef.nativeElement, headingScroll)"
+            role="rowgroup"
+            [itemSize]="rowHeight()"
+            [minBufferPx]="300"
+            [maxBufferPx]="600"
+          >
+            <div
+              *cdkVirtualFor="let row of displayRows(); let index = index; trackBy: trackRow"
+              role="row"
+              class="row entry"
+              [id]="'explorer-row-' + index"
+              [attr.aria-rowindex]="index + 2"
+              [attr.aria-selected]="selectedRow() === row.id"
+              [attr.data-unit]="row.id"
+              [attr.data-label-tile]="row.labelTile"
+              [class.active]="selectedRow() === row.id"
+              [class.odd]="index % 2 === 1"
+              [class.cursor]="visibleCursor() === index"
+              (click)="choose(row, index)"
+            >
+              @let qualifier = placeQualifier(row);
+              @let name = query().trim() ? searchPlaceName(row) : row.name;
+              <div
+                role="gridcell"
+                class="name-column"
+                [attr.aria-label]="qualifier ? name + ' · ' + qualifier : name"
+              >
+                <span class="name">
+                  <span>{{ name }} <span class="open-cue" aria-hidden="true"></span></span>
+                  @if (qualifier) {
+                    <span class="qualifier">· {{ qualifier }}</span>
+                  }
+                </span>
+                <button
+                  class="row-pin"
+                  [appRowMapPin]="qualifier ? row.name + ' · ' + qualifier : row.name"
+                  [attr.tabindex]="visibleCursor() === index ? 0 : -1"
+                  (click)="$event.stopPropagation(); mapChosen.emit(row)"
+                ></button>
+              </div>
+              @for (column of visibleColumns(); track column.id) {
+                @let cell =
+                  column
+                    | explorerCell
+                      : row.index
+                      : formats().get(column.id)!
+                      : terrainLabels()
+                      : i18n.language();
+                <div
+                  role="gridcell"
+                  [class.numeric]="column.kind !== 'categorical'"
+                  [class.unavailable]="cell.reason"
+                >
+                  @if (cell.reason; as reason) {
+                    <button
+                      #reasonButton
+                      type="button"
+                      class="cell-reason"
+                      tabindex="-1"
+                      [title]="reason"
+                      [attr.aria-label]="reason"
+                      [attr.aria-expanded]="detailSource() === reasonButton"
+                      aria-controls="explorer-value-details"
+                      (click)="showDetails($event, reason)"
+                    >
+                      {{ cell.text }}
+                    </button>
+                  } @else {
+                    {{ cell.text }}
+                  }
+                </div>
+              }
+            </div>
+          </cdk-virtual-scroll-viewport>
+        </div>
+        <p class="table-legend">
+          <span>{{ i18n.text('explorerMissingLegend') }}</span>
+          <span>{{ i18n.text('explorerNotReportedLegend') }}</span>
+          @if (hasEstimates()) {
+            <span>{{ i18n.text('explorerEstimateLegend') }}</span>
+          }
+        </p>
+        <div
+          #details
+          id="explorer-value-details"
+          class="value-details"
+          popover="auto"
+          (toggle)="detailsClosed()"
+        >
+          <span role="status">{{ detailText() }}</span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <p class="feedback" role="status">{{ i18n.text('explorerEmpty') }}</p>
+  }
+</section>

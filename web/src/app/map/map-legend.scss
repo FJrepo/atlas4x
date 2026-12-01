@@ -1,0 +1,483 @@
+:host {
+  display: block;
+  max-inline-size: 100%;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.18;
+}
+
+.legend-strip {
+  anchor-name: --map-legend-strip;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.35rem, 0.8vw, 1rem);
+  block-size: 4.75rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.85rem;
+}
+
+:host(.panel),
+.legend-body {
+  border-block-start: 2px solid var(--gold);
+  background: linear-gradient(
+    color-mix(in srgb, var(--gold) 9%, var(--panel)),
+    var(--panel) 2.4rem
+  );
+}
+
+.legend-strip .legend-metric {
+  flex: none;
+  max-inline-size: 13.5rem;
+  align-self: stretch;
+  align-content: center;
+  padding-inline-end: 0.65rem;
+  border-inline-end: 1px solid var(--line);
+}
+
+.legend-metric {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+
+  h2 {
+    margin: 0;
+    color: var(--ink);
+    font: 650 1.08rem / 1.12 var(--font-heading);
+  }
+}
+
+.legend-unit,
+.legend-fills {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.legend-unit {
+  margin: 0.1rem 0 0;
+}
+
+.swatches,
+.legend-fills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.24rem 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.34rem;
+    min-inline-size: 0;
+  }
+}
+
+.swatch-label {
+  overflow-wrap: anywhere;
+}
+
+.hex-swatch {
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  display: block;
+  position: relative;
+  flex: none;
+  inline-size: 0.9rem;
+  block-size: 1rem;
+  border: 0;
+  background: var(--swatch-border);
+  clip-path: var(--hex);
+
+  &::before {
+    position: absolute;
+    inset: 1px;
+    background: var(--fill);
+    clip-path: var(--hex);
+    content: '';
+  }
+}
+
+.legend-fills .hex-swatch {
+  inline-size: 0.76rem;
+  block-size: 0.85rem;
+}
+
+.legend-fills .fog-swatch {
+  background: var(--swatch-border);
+  inline-size: 0.95rem;
+  block-size: 1.05rem;
+}
+
+.legend-fills .fog-key {
+  white-space: normal;
+
+  .fog-label {
+    display: block;
+    color: var(--ink);
+    font-weight: 650;
+  }
+}
+
+.open-top .ramp-marks {
+  font-size: 0.66rem;
+
+  span:last-child {
+    white-space: nowrap;
+  }
+}
+
+.no-value-symbol::before {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 3px, var(--hatch-color) 3px 4px), var(--fill);
+}
+
+.legend-ramp {
+  flex: 0 1 24rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'low bar high' '. marks .';
+  align-items: center;
+  column-gap: 0.45rem;
+  min-inline-size: min(13.5rem, 100%);
+  inline-size: 24rem;
+
+  &.continuous {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'marks';
+    flex-basis: 19rem;
+    inline-size: 19rem;
+
+    .ramp-direction {
+      display: none;
+    }
+  }
+}
+
+.ramp-direction {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.ramp-low {
+  grid-area: low;
+}
+
+.ramp-high {
+  grid-area: high;
+}
+
+.legend-strip .legend-fills {
+  flex: 0 1 auto;
+  max-inline-size: 20rem;
+
+  li {
+    white-space: nowrap;
+  }
+}
+
+.swatches.terrain-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem 0.2rem;
+
+  li {
+    flex-direction: column;
+    justify-content: start;
+    gap: 0.12rem;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+}
+
+.legend-strip .terrain-thumbnails {
+  flex: 0 1 auto;
+  grid-template-columns: repeat(7, minmax(2.65rem, 1fr));
+  inline-size: 25.5rem;
+  min-inline-size: 20rem;
+
+  li {
+    font-size: clamp(0.64rem, 0.8vw, 0.72rem);
+    white-space: nowrap;
+  }
+}
+
+.terrain-swatch {
+  inline-size: 2.5rem;
+  block-size: 2.9rem;
+  background: color-mix(in srgb, var(--gold) 55%, var(--swatch-border));
+
+  &::before {
+    inset: 1.5px;
+    background:
+      url('/assets/terrain-art/terrain-legend.png') calc(var(--terrain-index) * 100% / 6) center /
+        700% 100% no-repeat,
+      var(--fill);
+  }
+
+  &.flat-water-swatch::before {
+    background: var(--fill);
+  }
+}
+
+.legend-ramp .ramp {
+  flex-wrap: nowrap;
+  gap: 0;
+  grid-area: bar;
+  block-size: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--swatch-border);
+  border-radius: 0.3rem;
+
+  li {
+    flex: 1;
+  }
+}
+
+.ramp-marks {
+  grid-area: marks;
+  display: grid;
+  grid-template-columns: repeat(var(--marks), minmax(0, 1fr));
+  margin-inline: calc(50% / (var(--marks) + 1));
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  span {
+    display: grid;
+    justify-items: center;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+
+    &::before {
+      inline-size: 1px;
+      block-size: 0.3rem;
+      background: var(--gold);
+      content: '';
+    }
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.continuous .ramp-marks {
+  position: relative;
+  display: block;
+  block-size: 1.2rem;
+  margin-inline: 0;
+
+  span {
+    position: absolute;
+    inline-size: max-content;
+    transform: translateX(-50%);
+  }
+
+  span:first-child:not(:only-child) {
+    justify-items: start;
+    transform: none;
+  }
+
+  span:last-child:not(:only-child) {
+    justify-items: end;
+    transform: translateX(-100%);
+  }
+}
+
+.yield-symbol,
+.yield-symbol-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.16rem;
+}
+
+.yield-symbol {
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  --yield-icon-size: 0.95rem;
+}
+
+.legend-signs-trigger {
+  min-block-size: 2rem;
+  padding-block: 0.25rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+
+.legend-sign-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.3rem;
+  block-size: 1.1rem;
+  border-radius: 1rem;
+  background: var(--chip);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.legend-signs-trigger, .legend-heading) .panel-chevron {
+  color: var(--accent);
+}
+
+:is(.legend-signs-trigger, .legend-heading)[aria-expanded='true'] .panel-chevron {
+  transform: translateY(-0.1rem) rotate(225deg);
+}
+
+.legend-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 0.35rem 0.65rem;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 730;
+  text-align: start;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.legend-mini {
+  display: flex;
+  gap: 1px;
+  block-size: 0.7rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: 0.16rem;
+  box-shadow: 0 0 0 1px var(--swatch-border);
+
+  span {
+    inline-size: 0.62rem;
+  }
+}
+
+.legend-body,
+.legend-signs:popover-open {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem 0.65rem;
+}
+
+.legend-signs {
+  position: fixed;
+  inset: auto auto calc(var(--dock-height) + 5.25rem) 1rem;
+  inline-size: 21.5rem;
+  max-block-size: min(40dvh, 21rem);
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+
+  @supports (position-area: block-start) {
+    position-anchor: --map-legend-strip;
+    position-area: block-start span-inline-start;
+    justify-self: end;
+    align-self: end;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    margin-block-end: 0.45rem;
+  }
+}
+
+.legend-body[hidden] {
+  display: none;
+}
+
+.legend-sheet {
+  position: absolute;
+  inset: auto 0 calc(100% + 0.4rem);
+  z-index: 2;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-block-size: min(24rem, 40dvh);
+  gap: 0;
+  padding: 0;
+}
+
+.legend-sheet-bar {
+  position: relative;
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  padding-inline: 0.35rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.legend-handle {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: 2rem;
+  block-size: 0.2rem;
+  border-radius: 1rem;
+  background: var(--text-muted);
+}
+
+.legend-close {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.35rem;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.legend-sheet-scroll {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem 0.65rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .legend-ramp.open-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'marks';
+
+    .ramp-direction {
+      display: none;
+    }
+  }
+
+  .legend-sheet-scroll {
+    grid-template-columns: minmax(0, 1fr);
+    .legend-ramp {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+    gap: 0.28rem;
+    padding-block: 0.4rem;
+  }
+
+  .legend-sheet .terrain-swatch {
+    inline-size: 2.1rem;
+    block-size: 2.4rem;
+  }
+}
+
+@media (360px <= width <= 640px) {
+  .legend-sheet {
+    --legend-sign-columns: 2;
+    --legend-sign-column-gap: 0.42rem;
+    --legend-sign-icon-width: 1.25rem;
+    --legend-sign-item-gap: 0.25rem;
+  }
+}

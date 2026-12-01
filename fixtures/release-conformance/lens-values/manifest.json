@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "releaseId": "lens-values",
+  "title": {
+    "de": "Konformität",
+    "en": "Conformance"
+  },
+  "grid": {
+    "id": "eu3035-hex5k-v1",
+    "crs": "EPSG:3035",
+    "orientation": "pointy",
+    "widthMeters": 5000,
+    "originX": 0,
+    "originY": 0
+  },
+  "facts": "conformance",
+  "ruleset": null,
+  "audience": "local",
+  "bbox": [
+    -2500,
+    -2900,
+    77500,
+    2900
+  ],
+  "countries": [
+    {
+      "iso": "AT",
+      "role": "full"
+    }
+  ],
+  "defaultLens": "absolute",
+  "files": {
+    "credits.json": "sha256:efb49fe6531fc27b789358d67513c56b8ec358459a99fa75d66590509bfd79f8",
+    "lenses.json": "sha256:24ef74fa7643445513e80b8dc03ae11bad8e08e088514025166e4c168618b1b8",
+    "metrics.json": "sha256:7c134943afd308a99b9f4d150154fe1255bcea3ae767f17de97c01af434bed9f",
+    "tiles/index.json": "sha256:75464003f76407cb2f8e4b45b7969c109dbbd06304b8f4bcc09f2bc0bc82653b",
+    "tiles/sample.people.json": "sha256:3607b390537d9df65adc63098bad9da1210d6f1edd1647af6a236425307f3c68",
+    "tiles/sample.value.json": "sha256:6f9cfefa0cc26a11cbd2eec1c45ccd070961992386e374d5e82bfbb23d61a582"
+  },
+  "inputs": [],
+  "toolchain": {},
+  "world": "conformance"
+}

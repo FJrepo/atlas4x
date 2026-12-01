@@ -1,0 +1,18 @@
+# Atlas4X world query: items with visitors per year (P1174) and coordinates inside the world's WGS84 halo box.
+# One row per P1174 statement with its point in time (P585) and rank, so staging can pick the latest value.
+# {west} {south} {east} {north} are filled from bbox.wgs84WithHalo by `atlas fetch`.
+SELECT DISTINCT ?item ?coord ?labelDe ?labelEn ?visitors ?pointInTime ?rank WHERE {
+  SERVICE wikibase:box {
+    ?item wdt:P625 ?coord .
+    bd:serviceParam wikibase:cornerSouthWest "Point({west} {south})"^^geo:wktLiteral .
+    bd:serviceParam wikibase:cornerNorthEast "Point({east} {north})"^^geo:wktLiteral .
+  }
+  ?item p:P1174 ?st .
+  ?st ps:P1174 ?visitors ;
+      wikibase:rank ?rank .
+  FILTER(?rank != wikibase:DeprecatedRank)
+  OPTIONAL { ?st pq:P585 ?pointInTime . }
+  OPTIONAL { ?item rdfs:label ?labelDe . FILTER(LANG(?labelDe) = "de") }
+  OPTIONAL { ?item rdfs:label ?labelEn . FILTER(LANG(?labelEn) = "en") }
+}
+ORDER BY ?item ?coord ?pointInTime ?visitors

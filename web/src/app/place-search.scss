@@ -1,0 +1,112 @@
+:host {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+.search-icon {
+  position: absolute;
+  inset: 0 auto 0 0.65rem;
+  margin-block: auto;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  color: var(--forest);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  height: 2.2rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--masthead-muted);
+  border-radius: 0.45rem;
+  padding-inline: 2.2rem 0.65rem;
+  &::placeholder {
+    color: var(--text-muted);
+  }
+  &:disabled {
+    opacity: 0.58;
+  }
+}
+:host-context([data-theme='dark']) .search-icon {
+  color: var(--masthead-muted);
+}
+.matches {
+  position: absolute;
+  inset: calc(100% + 0.45rem) auto auto 0;
+  inline-size: max(100%, min(22.5rem, calc(100dvw - 2 * var(--edge))));
+  max-block-size: min(19rem, 43dvh);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.45rem 1.4rem #132a2333;
+}
+li {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.48rem 0.65rem;
+  cursor: pointer;
+  &[aria-selected='true'],
+  &:hover {
+    background: var(--forest-light);
+  }
+  small {
+    color: var(--text-muted);
+  }
+}
+.result-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+.result-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.result-level {
+  flex: none;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+:host-context([data-theme='dark']) li:is([aria-selected='true'], :hover) {
+  color: var(--forest);
+
+  small {
+    color: var(--forest-border);
+  }
+}
+p {
+  padding: 0.55rem 0.65rem;
+}
+
+@media (width <= 640px) {
+  input,
+  li {
+    min-block-size: 44px;
+  }
+}
+
+@media (width <= 640px) {
+  .matches {
+    inline-size: 100%;
+    max-block-size: min(19rem, 43dvh, calc(100dvh - 13rem - env(safe-area-inset-bottom)));
+    overscroll-behavior: contain;
+  }
+  .result-name {
+    overflow-wrap: normal;
+  }
+}

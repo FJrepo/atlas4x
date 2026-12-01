@@ -1,0 +1,6 @@
+{
+  "valid": true,
+  "ignoredFiles": [
+    "features/lake-shapes.json"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "releaseId": "explorer-unknown-level",
+  "title": {
+    "de": "Konformität",
+    "en": "Conformance"
+  },
+  "grid": {
+    "id": "eu3035-hex5k-v1",
+    "crs": "EPSG:3035",
+    "orientation": "pointy",
+    "widthMeters": 5000,
+    "originX": 0,
+    "originY": 0
+  },
+  "facts": "conformance",
+  "ruleset": null,
+  "audience": "local",
+  "bbox": [
+    -2500,
+    -2900,
+    2500,
+    2900
+  ],
+  "countries": [
+    {
+      "iso": "AT",
+      "role": "full"
+    }
+  ],
+  "defaultLens": "absolute",
+  "files": {
+    "admin/units.json": "sha256:bd65148be781099201032feb57c15aa4d4f05d8949df51c3c419a4d09617c2a7",
+    "credits.json": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "edges/corridors.json": "sha256:1e1b25496bfacac1fdcd72e12c6f74952f76f8005c0b5995ec334e0a84655ead",
+    "edges/crossings.json": "sha256:38b487091f4042755983793c280a666fbebe37b8bde3c3ecc558906d100ac344",
+    "lenses.json": "sha256:941e4a3a2fc8a7777ef00c8d2fa3f59336261c7cb60c6e64fc3360426c37f12b",
+    "lines/rivers.json": "sha256:98ee24431b53d9c889eac9136041b9b3b1ecca563712ea35eb61f101f361a991",
+    "metrics.json": "sha256:f34279afe7d0097dcda47f5ed17942cc60f85446574dc9234ca2fb185780a12a",
+    "tiles/country-shares.json": "sha256:91bcf5102a69cfac6ed9639cff70be7d3a347bdc1ffaeb817bf25c8a73378973",
+    "tiles/fragments.json": "sha256:6e176648e1f23c021f81bd150f580d1d1c75efff922806bd98613ea426b969c0",
+    "tiles/index.json": "sha256:db59b11226d6577886f434e938cb70078884b8b28d43337b7545c5907f21456b",
+    "tiles/sample.value.json": "sha256:48c3efae369c0c8f6bdaed2e6a1de99ea4eaab77890d3fa7994373dcea4fa105",
+    "explorer/catalog.json": "sha256:4e4c9c609be918ba61dce15f9b40f5d063db4970a23861cdc91f73da5746ac1d",
+    "explorer/municipality/units.json": "sha256:9511465748d0259640caf4e1161a109c3e8802bc437ae3d779b150aee4d4a470",
+    "explorer/municipality/pop.total.json": "sha256:4af48aae5625c241342625144478ee1e6da921643eeac66b4f44d9fa45110dab"
+  },
+  "inputs": [],
+  "toolchain": {},
+  "world": "conformance"
+}

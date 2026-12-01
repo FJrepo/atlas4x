@@ -1,0 +1,188 @@
+{
+  "formatVersion": 1,
+  "generator": "tools/landmarks/build.py --spin riesenrad",
+  "blender": "5.3.0",
+  "sprite": "riesenrad",
+  "frames": 12,
+  "rotation": "one full turn in 12 frames (30 deg each), clockwise as the camera sees it; only the wheel turns, the cabins stay upright",
+  "anchor": "pixel in each frame where the landmark's ground centre is (the same in every frame); place it on the hex centre",
+  "base": "offset of the landmarks.json sprite inside a frame: frame 0 drawn at the anchor equals that sprite",
+  "atlases": {
+    "64": {
+      "image": "riesenrad-spin-64.png",
+      "width": 246,
+      "height": 200
+    },
+    "160": {
+      "image": "riesenrad-spin-160.png",
+      "width": 586,
+      "height": 488
+    }
+  },
+  "sizes": {
+    "64": {
+      "w": 59,
+      "h": 64,
+      "anchorX": 29.5,
+      "anchorY": 50.8,
+      "baseX": 1,
+      "baseY": 0,
+      "frames": [
+        {
+          "x": 2,
+          "y": 2,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 63,
+          "y": 2,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 124,
+          "y": 2,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 185,
+          "y": 2,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 2,
+          "y": 68,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 63,
+          "y": 68,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 124,
+          "y": 68,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 185,
+          "y": 68,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 2,
+          "y": 134,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 63,
+          "y": 134,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 124,
+          "y": 134,
+          "w": 59,
+          "h": 64
+        },
+        {
+          "x": 185,
+          "y": 134,
+          "w": 59,
+          "h": 64
+        }
+      ]
+    },
+    "160": {
+      "w": 144,
+      "h": 160,
+      "anchorX": 71.9,
+      "anchorY": 128.6,
+      "baseX": 1,
+      "baseY": 0,
+      "frames": [
+        {
+          "x": 2,
+          "y": 2,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 148,
+          "y": 2,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 294,
+          "y": 2,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 440,
+          "y": 2,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 2,
+          "y": 164,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 148,
+          "y": 164,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 294,
+          "y": 164,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 440,
+          "y": 164,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 2,
+          "y": 326,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 148,
+          "y": 326,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 294,
+          "y": 326,
+          "w": 144,
+          "h": 160
+        },
+        {
+          "x": 440,
+          "y": 326,
+          "w": 144,
+          "h": 160
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Additional canaries for the pass-road and lake rules. The nationwide suite in at.yaml still runs.
+schemaVersion: 1
+world: at
+canaries:
+  # From the Fusch valley to Heiligenblut. The terrain-only step 598_618 → 598_617 is checked below.
+  - {id: grossglockner-fusch, type: edge, places: [{tile: 597_620}, {tile: 598_619}], in: [road], min: 3, max: 3}
+  - {id: grossglockner-ferleiten, type: edge, places: [{tile: 598_619}, {tile: 598_618}], in: [road], min: 3, max: 3}
+  - id: grossglockner-valley-step
+    type: route
+    withinKm: 1
+    max: 0
+    places: [{tile: 598_618}, {tile: 598_617}]
+  - {id: grossglockner-fuscher-toerl, type: edge, places: [{tile: 598_617}, {tile: 599_617}], in: [road], min: 3, max: 3}
+  - {id: grossglockner-hochtor, type: edge, places: [{tile: 599_617}, {tile: 599_616}], in: [road], min: 3, max: 3}
+  - {id: grossglockner-heiligenblut, type: edge, places: [{tile: 599_616}, {tile: 600_615}], in: [road], min: 3, max: 3}
+  - {id: nockalm-west, type: edge, places: [{tile: 614_614}, {tile: 615_613}], in: [road], min: 3, max: 3}
+  - {id: nockalm-middle, type: edge, places: [{tile: 615_613}, {tile: 616_612}], in: [road], min: 3, max: 3}
+  - {id: nockalm-east, type: edge, places: [{tile: 616_612}, {tile: 617_612}], in: [road], min: 3, max: 3}
+  # The B95 is primary in the pinned snapshot, so its existing corridor keeps cost 1.
+  - {id: turracher-hoehe, type: edge, places: [{tile: 616_614}, {tile: 617_614}], in: [road], min: 1, max: 1}
+
+  - {id: woerthersee-feature, type: lake, at: {tile: 626_605}, in: [Wörthersee], min: 2}
+  - {id: millstaetter-see-feature, type: lake, at: {tile: 615_609}, in: [Millstätter See], min: 2}
+  - {id: ossiacher-see-feature, type: lake, at: {tile: 622_606}, in: [Ossiacher See], min: 2}
+  - {id: traunsee-feature, type: lake, at: {tile: 603_636}, in: [Traunsee], min: 2}
+  - {id: hallstaetter-see-feature, type: lake, at: {tile: 605_629}, in: [Hallstätter See], min: 2}
+  - {id: achensee-feature, type: lake, at: {tile: 578_624}, in: [Achensee], min: 2}
+  - {id: zeller-see-feature, type: lake, at: {tile: 596_622}, in: [Zeller See], min: 2}

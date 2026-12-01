@@ -1,0 +1,164 @@
+:where(app-tile-inspector) {
+  .metric-list {
+    padding: 0 var(--metric-padding-end) 0.35rem 1rem;
+  }
+  .metric-group {
+    border-block-end: 1px solid var(--line);
+  }
+  .terrain-statistics {
+    border-block-start: 1px solid var(--line);
+  }
+  :is(.metric-group, .terrain-statistics) > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--metric-info-size);
+    align-items: center;
+    column-gap: 0.5rem;
+    min-block-size: 2.5rem;
+    padding: 0.2rem var(--metric-padding-end) 0.2rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.25;
+
+    > app-disclosure-chevron {
+      grid-column: 3;
+      justify-self: center;
+    }
+  }
+  .terrain-statistics > summary {
+    min-block-size: 2.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .disclosure-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .metric-preview {
+    position: relative;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  details[open] > summary > .metric-preview {
+    display: none;
+  }
+  summary:has(> app-disclosure-chevron) {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+
+      > app-disclosure-chevron {
+        color: var(--accent);
+      }
+    }
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+  details[open] > summary > app-disclosure-chevron {
+    rotate: 180deg;
+  }
+  .metric-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.65rem;
+    align-items: center;
+    padding-block: 0.22rem;
+    & + & {
+      border-block-start: 1px solid var(--line);
+    }
+    dt {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+    abbr[title] {
+      cursor: help;
+      text-underline-offset: 0.15em;
+    }
+  }
+  .metric-reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: 0.14rem 0.25rem;
+    max-inline-size: min(12.5rem, 46vw);
+    text-align: end;
+  }
+  .metric-unit {
+    color: var(--text-muted);
+    font-size: 0.78125rem;
+    font-weight: 450;
+  }
+  .metric-unavailable {
+    max-inline-size: min(11rem, 42vw);
+  }
+  .metric-status {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+  .metric-info {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--metric-info-size);
+    block-size: var(--metric-info-size);
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--text-muted) 65%, var(--accent));
+    font-size: 1.15rem;
+    line-height: 1;
+    &:hover,
+    &[aria-expanded='true'] {
+      color: var(--accent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+  }
+  .metric-more {
+    grid-column: 1 / -1;
+    margin-block: 0.15rem 0.35rem;
+    padding: 0.55rem 0.65rem;
+    border-inline-start: 2px solid var(--accent);
+    border-radius: 0.25rem;
+    background: var(--surface-head);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    p + p {
+      margin-block-start: 0.3rem;
+    }
+  }
+  .metric-method-kind {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .metric-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    margin-block-start: 0.45rem;
+  }
+
+  @media (max-width: 640px) {
+    :is(.metric-group, .terrain-statistics) > summary {
+      min-block-size: 2.75rem;
+    }
+  }
+}

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Impressum &amp; Datenschutz · Imprint &amp; privacy · Atlas4X</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #0b1424;
+        color: #f7f8f2;
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+      }
+
+      body {
+        box-sizing: border-box;
+        max-width: 76rem;
+        margin: auto;
+        padding: clamp(1rem, 4vw, 3rem);
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 1rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid #485369;
+      }
+
+      nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+
+      nav .home {
+        margin-inline-end: auto;
+        padding-inline: 1rem;
+        border-radius: 0.4rem;
+        background: #f6cf55;
+        color: #0b1424;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      main {
+        display: grid;
+        gap: 2rem;
+        margin-block-start: 1.5rem;
+      }
+
+      article {
+        min-width: 0;
+        padding: clamp(1rem, 3vw, 2rem);
+        border: 1px solid #485369;
+        border-radius: 0.75rem;
+        background: #131f32;
+        overflow-wrap: anywhere;
+        scroll-margin-block: 1rem;
+      }
+
+      h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.55rem, 3vw, 2.15rem);
+        line-height: 1.15;
+      }
+
+      h2 {
+        margin: 1.5rem 0 0.5rem;
+        border-top: 1px solid #485369;
+        padding-top: 0.8rem;
+        font-size: 1.25rem;
+      }
+
+      h3 {
+        margin: 1rem 0 0.25rem;
+        font-size: 1rem;
+      }
+
+      p,
+      ul {
+        margin: 0.45rem 0 0.9rem;
+      }
+
+      dt {
+        color: #c4cfde;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      dd {
+        margin: 0 0 0.65rem;
+      }
+
+      a {
+        color: #f6cf55;
+      }
+      .date {
+        color: #c4cfde;
+      }
+      .notice {
+        border-inline-start: 3px solid #f6cf55;
+        padding-inline-start: 0.75rem;
+      }
+
+      @media (min-width: 60rem) {
+        main {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Atlas4X · Deutsch / English">
+      <a class="home" href="/" aria-label="Atlas4X · Karte / Map">Atlas4X</a>
+      <a href="#de" lang="de">Deutsch</a>
+      <a href="#en" lang="en">English</a>
+    </nav>
+    <main>
+      <article id="de" lang="de" aria-labelledby="title-de">
+        <h1 id="title-de">Impressum &amp; Datenschutz</h1>
+        <p class="notice" {{previewOnly}}>
+          Die Angaben zum Medieninhaber sind in dieser Vorschau noch nicht konfiguriert.
+        </p>
+        <h2>Impressum / Offenlegung</h2>
+        <dl {{configuredOnly}}>
+          <dt>Medieninhaber</dt>
+          <dd>{{ operator }}</dd>
+          <dt>Wohnort</dt>
+          <dd>{{ place }}</dd>
+          <dt>Kontakt</dt>
+          <dd>{{ contact }}</dd>
+          <dt>Grundlegende Richtung</dt>
+          <dd>{{ purpose.de }}</dd>
+        </dl>
+        <h2>Datenschutz</h2>
+        <p>
+          Verantwortlich ist der oben genannte Medieninhaber. Für Datenschutzanfragen gilt die dort
+          angegebene Kontaktadresse.
+        </p>
+        <h3>Website und Browsereinstellungen</h3>
+        <p>
+          Atlas4X verwendet keine Benutzerkonten, Cookies, Analysedienste, Trackingdienste oder
+          Einbettungen von Drittanbietern. Atlas4X verwendet die auf dem Gerät verfügbaren
+          Schriftarten und stellt seine Dateien auf derselben Website bereit. Stimmen und Porträts
+          sind statische Dateien. Beim Besuch werden keine KI-Dienste aufgerufen.
+        </p>
+        <p>Der Browser nutzt <code>localStorage</code> nur für Einstellungen und Hinweise.</p>
+        <ul>
+          <li><code>atlas4x.language</code> — Sprache</li>
+          <li><code>atlas4x.theme</code> — Farbschema</li>
+          <li><code>atlas4x.transport</code> — Sichtbarkeit der Verkehrswege</li>
+          <li><code>atlas4x.firstTour.v1</code> — Status der Einführung</li>
+          <li><code>atlas4x.startHintDismissed</code> — wird bei älteren Besuchen noch gelesen</li>
+        </ul>
+        <p>
+          <code>sessionStorage</code> speichert mit <code>atlas4x.sound-muted</code> die
+          Toneinstellung des Zwentendorf-Extras für den aktuellen Tab. Diese Einstellungen werden
+          nicht an Atlas4X übertragen.
+        </p>
+        <h3>Hosting und Datenbank-Download</h3>
+        <p>
+          Cloudflare Pages liefert die Website aus. Cloudflare verarbeitet als Auftragsverarbeiter
+          IP-Adressen und technische Anfragedaten in Serverprotokollen, um die Website auszuliefern
+          und zu schützen. Das berechtigte Interesse liegt im Betrieb und in der Sicherheit der
+          Website (Art. 6 Abs. 1 lit. f DSGVO). Informationen zur Verarbeitung durch Cloudflare
+          stehen in der
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare-Datenschutzerklärung</a>.
+        </p>
+        <p>
+          Beim Download der Datenbank-ZIP wird die Anfrage an GitHub Releases weitergeleitet. GitHub
+          verarbeitet dabei die IP-Adresse nach seiner
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            >Datenschutzerklärung</a
+          >.
+        </p>
+        <h3>Ihre Rechte</h3>
+        <p>
+          Nach Maßgabe der DSGVO haben Sie das Recht auf Auskunft, Berichtigung, Löschung,
+          Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Sie können sich bei
+          der <a href="https://dsb.gv.at/">österreichischen Datenschutzbehörde</a> beschweren.
+        </p>
+        <p class="date">
+          Stand: <time datetime="{{ isoDate }}">{{ dateDe }}</time>
+        </p>
+      </article>
+      <article id="en" lang="en" aria-labelledby="title-en">
+        <h1 id="title-en">Imprint &amp; privacy</h1>
+        <p class="notice" {{previewOnly}}>
+          The operator details are not configured in this preview.
+        </p>
+        <h2>Imprint / Disclosure</h2>
+        <dl {{configuredOnly}}>
+          <dt>Media owner</dt>
+          <dd>{{ operator }}</dd>
+          <dt>Place of residence</dt>
+          <dd>{{ place }}</dd>
+          <dt>Contact</dt>
+          <dd>{{ contact }}</dd>
+          <dt>Editorial purpose</dt>
+          <dd>{{ purpose.en }}</dd>
+        </dl>
+        <h2>Privacy</h2>
+        <p>
+          The media owner named above is the data controller. Use the contact address listed above
+          for privacy enquiries.
+        </p>
+        <h3>Website and browser preferences</h3>
+        <p>
+          Atlas4X uses no accounts, cookies, analytics, tracking or third-party embeds. It uses the
+          fonts available on your device and serves its assets from this website. Voice clips and
+          portraits are static files. Visiting the site makes no calls to AI services.
+        </p>
+        <p>The browser uses <code>localStorage</code> only to remember preferences and hints.</p>
+        <ul>
+          <li><code>atlas4x.language</code> — language</li>
+          <li><code>atlas4x.theme</code> — colour theme</li>
+          <li><code>atlas4x.transport</code> — transport layer visibility</li>
+          <li><code>atlas4x.firstTour.v1</code> — introductory tour status</li>
+          <li>
+            <code>atlas4x.startHintDismissed</code> — read for returning visitors with older
+            settings
+          </li>
+        </ul>
+        <p>
+          <code>sessionStorage</code> remembers the Zwentendorf extra’s sound setting for the
+          current tab as <code>atlas4x.sound-muted</code>. These preferences are never sent to
+          Atlas4X.
+        </p>
+        <h3>Hosting and database download</h3>
+        <p>
+          Cloudflare Pages serves the website. Cloudflare acts as a processor for IP addresses and
+          technical request data in server logs used to deliver and protect the website. The
+          legitimate interest is operating and securing the website (Article 6(1)(f) GDPR). See the
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a> for
+          details about its processing.
+        </p>
+        <p>
+          Downloading the database ZIP redirects the request to GitHub Releases. GitHub processes
+          your IP address under the
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            >GitHub Privacy Statement</a
+          >.
+        </p>
+        <h3>Your rights</h3>
+        <p>
+          Subject to the GDPR, you have rights of access, rectification, erasure, restriction of
+          processing, data portability and objection. You may lodge a complaint with the
+          <a href="https://dsb.gv.at/">Austrian Data Protection Authority (Datenschutzbehörde)</a>.
+        </p>
+        <p class="date">
+          As of <time datetime="{{ isoDate }}">{{ dateEn }}</time>
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

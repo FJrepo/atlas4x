@@ -1,0 +1,228 @@
+{
+  "lockVersion" : 1,
+  "world" : "fixture",
+  "inputs" : [ {
+    "source" : "ams-unemployment",
+    "asset" : "municipal-csv",
+    "file" : "AL_SC_Geschlecht_Gemeinden.csv",
+    "url" : "https://www.arbeitsmarktdatenbank.at/opendata/AL_SC_Geschlecht_Gemeinden.csv",
+    "size" : 49651117,
+    "sha256" : "80fa8f6f9a7876fcf6ffecb975dc9fc2ff39078e95ce022888cc4484a6ec3307"
+  }, {
+    "source" : "bev-boundaries",
+    "asset" : "states",
+    "file" : "VGD_Tirol_20260402.zip",
+    "url" : "https://data.bev.gv.at/download/Verwaltungsgrenzen/shp/20260401/VGD_Tirol_20260402.zip",
+    "size" : 2785968,
+    "sha256" : "2f954288bb4b0f15267a8efa6fa51c2cbbc139952bc64dc19bff47a562c955e9"
+  }, {
+    "source" : "bev-boundaries",
+    "asset" : "states",
+    "file" : "VGD_Vorarlberg_20260402.zip",
+    "url" : "https://data.bev.gv.at/download/Verwaltungsgrenzen/shp/20260401/VGD_Vorarlberg_20260402.zip",
+    "size" : 1612189,
+    "sha256" : "51659e26f611c957456d559193bd514aba41dd7b0a967f5f3bb994e090061c38"
+  }, {
+    "source" : "copernicus-dem-glo30",
+    "asset" : "aws-cog",
+    "file" : "Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif",
+    "url" : "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E009_00_DEM/Copernicus_DSM_COG_10_N46_00_E009_00_DEM.tif",
+    "size" : 42078066,
+    "sha256" : "6a7eccb6d198f01a1fdfcca0e1cef837ef294456fb7243ec4d0966e089b1e7fc"
+  }, {
+    "source" : "copernicus-dem-glo30",
+    "asset" : "aws-cog",
+    "file" : "Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif",
+    "url" : "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E010_00_DEM/Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif",
+    "size" : 41806592,
+    "sha256" : "d24d707f394668ef429b28b22d1afc51f7ac5047293de177e46d9dc186c6b448"
+  }, {
+    "source" : "copernicus-dem-glo30",
+    "asset" : "aws-cog",
+    "file" : "Copernicus_DSM_COG_10_N47_00_E009_00_DEM.tif",
+    "url" : "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E009_00_DEM/Copernicus_DSM_COG_10_N47_00_E009_00_DEM.tif",
+    "size" : 39943901,
+    "sha256" : "ca0b7567f5e12b8c814500bcf434855fb2a1084248bb80d3c80a91169887817c"
+  }, {
+    "source" : "copernicus-dem-glo30",
+    "asset" : "aws-cog",
+    "file" : "Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif",
+    "url" : "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E010_00_DEM/Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif",
+    "size" : 41739228,
+    "sha256" : "81da8ebbaa01e294ebf5dac218c66db6ba9c6b6ebe6a45c19f112e339dddaa16"
+  }, {
+    "source" : "eurostat-gdp-nuts3",
+    "asset" : "statistics-api",
+    "file" : "nama_10r_3gdp_MIO_EUR_2023.json",
+    "url" : "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=EN&freq=A&unit=MIO_EUR&geo=AT331&geo=AT334&geo=AT341&geo=AT342&time=2023",
+    "size" : 2639,
+    "sha256" : "e19e99d6c30b20ffaa29d3f97977de955f4d87e98bce2e2c52c798de0c5d59b5"
+  }, {
+    "source" : "eurostat-geostat-2021",
+    "asset" : "census-grid-v3",
+    "file" : "Eurostat_Census-GRID_2021_V3.zip",
+    "url" : "https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip",
+    "size" : 566125577,
+    "sha256" : "18a467e3d96b71dd89f0440cc184751bded45721cdff8ba778ece79d7a4f5843"
+  }, {
+    "source" : "ghsl",
+    "asset" : "built-s",
+    "file" : "GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "url" : "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "size" : 38776181,
+    "sha256" : "16827b9bd58fc028f376f6e27490f84fcddb68d65ab0721f6ad3c9522ef79bd6"
+  }, {
+    "source" : "ghsl",
+    "asset" : "built-s-nres",
+    "file" : "GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "url" : "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "size" : 7875331,
+    "sha256" : "89b6f78b2d8894875de10148ff1ebd350ed8f59c3dfec73fb0708665e5dd31a9"
+  }, {
+    "source" : "ghsl",
+    "asset" : "pop",
+    "file" : "GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "url" : "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R4_C19.zip",
+    "size" : 93236511,
+    "sha256" : "c7c769143a672fd2c40a59fc1ede1d397c6cfc5588685d13d0fb0a70be521711"
+  }, {
+    "source" : "li-population",
+    "asset" : "annual-workbook",
+    "file" : "211.2025.03.1_01_bevoelkerungsstand-2025dez-tabellen.xlsx",
+    "url" : "https://www.statistikportal.li/statistikportal/publications/211-bevoelkerungsstand/2025/03/1/211.2025.03.1_01_bevoelkerungsstand-2025dez-tabellen.xlsx",
+    "size" : 268732,
+    "sha256" : "8c50345a5e69aa16d7a644333229acbf61a56f5c8f90877dd1b3236cdf2caa79"
+  }, {
+    "source" : "osm",
+    "asset" : "alpine-extracts",
+    "file" : "austria-latest.osm.pbf",
+    "url" : "https://download.geofabrik.de/europe/austria-latest.osm.pbf",
+    "size" : 816587230,
+    "sha256" : "7e6aa5f08ce3b190197340335ff2935034a9fa4dcaacc62266b360be23093b58"
+  }, {
+    "source" : "osm",
+    "asset" : "alpine-extracts",
+    "file" : "liechtenstein-latest.osm.pbf",
+    "url" : "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf",
+    "size" : 3527490,
+    "sha256" : "55835839d97e48af35a74891bd4b7feae5ba3584787b1a82a46f7abe9e2c8d38"
+  }, {
+    "source" : "osm",
+    "asset" : "alpine-extracts",
+    "file" : "switzerland-latest.osm.pbf",
+    "url" : "https://download.geofabrik.de/europe/switzerland-latest.osm.pbf",
+    "size" : 552140026,
+    "sha256" : "ea35ece45cf55d41c596291313c67457be8513626c489b94dea346d2c19b2ee4"
+  }, {
+    "source" : "osm",
+    "asset" : "german-subregions",
+    "file" : "schwaben-latest.osm.pbf",
+    "url" : "https://download.geofabrik.de/europe/germany/bayern/schwaben-latest.osm.pbf",
+    "size" : 128718496,
+    "sha256" : "7ac30f8d69aebbfd05facfb09b18272349ef4b250ffdf9f6e6f86284e1e1b7e2"
+  }, {
+    "source" : "osm",
+    "asset" : "german-subregions",
+    "file" : "tuebingen-regbez-latest.osm.pbf",
+    "url" : "https://download.geofabrik.de/europe/germany/baden-wuerttemberg/tuebingen-regbez-latest.osm.pbf",
+    "size" : 129110706,
+    "sha256" : "34e61cf42c45849121a772939cec8a14ec51637a40081ffbcec00b3b00723fbd"
+  }, {
+    "source" : "statat-aest-municipal",
+    "asset" : "labour-force-2024",
+    "file" : "aest-labour-force-2024.csv",
+    "url" : "https://www.statistik.at/gs-atlas/ATLAS_IMAP_WFS/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=ATLAS_IMAP_WFS:DATA_GEM_GDB_DDT_DS_PG&outputFormat=csv&viewparams=DDT%3Amv_t0368_them_aest_erwerb_2024%3BYEAR%3A2024-10-31%3BV1%3Aallgemeine_erwerbsquote%3BV1_ABS%3Aerwerbspersonen%3BV2%3Aerwerbspersonen%3BGEN%3A1000%3BV2FILTER%3A-1%3BWIENFLAG%3A23",
+    "size" : 198964,
+    "sha256" : "3a5866bef9293259ef0d9b859378735d66fe6bf20af4cc77324aec81b7a80997"
+  }, {
+    "source" : "statat-aest-municipal",
+    "asset" : "ogd-csv",
+    "file" : "OGDEXT_AEST_GEMTAB_1.csv",
+    "url" : "https://data.statistik.gv.at/data/OGDEXT_AEST_GEMTAB_1.csv",
+    "size" : 2824540,
+    "sha256" : "c75ef2ee19e75391139f873d10241bc915450d775a1973e7125034424b04029b"
+  }, {
+    "source" : "statat-municipality-register-2026",
+    "asset" : "workbook",
+    "file" : "RegGemVz2026.ods",
+    "url" : "https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods",
+    "size" : 329335,
+    "sha256" : "c70a9a859841902e6dfb52e15d2b3bfa2380a60f65ad5e33bbcfc00b20cfa21d"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026.csv",
+    "size" : 18296744,
+    "sha256" : "5d058f28d684106cb79776fb260a13926c0cf68d2ecda9bdb272dec58c4b97ee"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026_C-A10-0.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-A10-0.csv",
+    "size" : 93,
+    "sha256" : "0983d5300297f8b3b4c273bbef6026de8c7ab53b59736c028f443464fce2af0d"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026_C-C11-0.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-C11-0.csv",
+    "size" : 125,
+    "sha256" : "18277a4b88bfaed19a43c4122a9dbb703b1e6872fc9e0a4126f5a53178a73014"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026_C-GALTEJ112-0.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-GALTEJ112-0.csv",
+    "size" : 5570,
+    "sha256" : "bb18bdf77a8024cd120ba158bdccbb9568dc685260384fbdb23db01efa860fa9"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026_C-GRGEMAKT-0.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_C-GRGEMAKT-0.csv",
+    "size" : 96795,
+    "sha256" : "24a4fbbafd662271991c87b6fb153bd09136231941d5798ff9667686fe5816cb"
+  }, {
+    "source" : "statat-population-2026",
+    "asset" : "ogd-csv",
+    "file" : "OGD_bevstandjbab2002_BevStand_2026_HEADER.csv",
+    "url" : "https://data.statistik.gv.at/data/OGD_bevstandjbab2002_BevStand_2026_HEADER.csv",
+    "size" : 303,
+    "sha256" : "e7efc7c41998eceea5412df792f3b5c787f9f82a6a2325dbe8a22ed1c3319a83"
+  }, {
+    "source" : "swissboundaries3d",
+    "asset" : "gpkg-2026",
+    "file" : "swissboundaries3d_2026-01_2056_5728.gpkg.zip",
+    "url" : "https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.gpkg.zip",
+    "size" : 37361779,
+    "sha256" : "68e922353c76fa5db3cef06a32f9711c0198faa6fbd2b5bcde9edc88b0f8999f"
+  }, {
+    "source" : "wikidata",
+    "asset" : "sparql",
+    "file" : "heritage.json",
+    "url" : "https://query.wikidata.org/sparql",
+    "method" : "POST",
+    "requestSha256" : "4d617e8944a068c45a8e2191e7f0ff30fb1457a36940112b784b383cf0cc1964",
+    "size" : 2743,
+    "sha256" : "d99d1062b5ad636fb461f551a530e23da4359c59cfd953558182b5bc806ac831"
+  }, {
+    "source" : "wikidata",
+    "asset" : "sparql",
+    "file" : "mountains.json",
+    "url" : "https://query.wikidata.org/sparql",
+    "method" : "POST",
+    "requestSha256" : "9a328b09b8f42952d0c0bd63902f247f05910bc887b86718d9d8355fd4080dda",
+    "size" : 550386,
+    "sha256" : "edd0b2a755239463cb3d841c26fc4a53da640ae004c17876b2796876f24fb514"
+  }, {
+    "source" : "wikidata",
+    "asset" : "sparql",
+    "file" : "visitors.json",
+    "url" : "https://query.wikidata.org/sparql",
+    "method" : "POST",
+    "requestSha256" : "188e5d87783012074f575a52684d794c082f1c51ca61082269043258f232c32d",
+    "size" : 16659,
+    "sha256" : "6fda03265e034dad158d51964cb9dde755e06aa2d56283d5e615d1bdb2229e35"
+  } ]
+}

@@ -1,0 +1,206 @@
+<div class="mobile-plot-tools">
+  <div class="axis-summary">
+    <span [title]="axisLabel(x())">
+      {{ i18n.label(x().label) }}{{ logX() ? ' · ' + i18n.text('scatterLog') : '' }}
+    </span>
+    <span [title]="axisLabel(y())">
+      {{ axisLabel(y()) }}{{ logY() ? ' · ' + i18n.text('scatterLog') : '' }}
+    </span>
+  </div>
+  @if (legend().length) {
+    <span class="mobile-colour" [title]="colourLabel()">
+      {{ i18n.text('scatterColourBy') }} · {{ colourLabel() }}
+    </span>
+  }
+  <button
+    type="button"
+    aria-controls="scatter-controls"
+    [attr.aria-expanded]="settingsOpen()"
+    (click)="toggleSettings()"
+  >
+    {{ i18n.text('scatterSettings') }}
+  </button>
+</div>
+<div id="scatter-controls" class="scatter-controls" [class.options-open]="settingsOpen()">
+  <div class="axes">
+    <label>
+      <span>{{ i18n.text('scatterX') }}</span>
+      <select #xSelect (change)="stateChanged.emit({ axisX: xSelect.value })">
+        @for (column of columns(); track column.id) {
+          <option [value]="column.id" [selected]="column.id === x().id">
+            {{ axisLabel(column) }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="log">
+      <input
+        type="checkbox"
+        [checked]="logX()"
+        (change)="stateChanged.emit({ logX: !logX() })"
+        [attr.aria-label]="i18n.text('scatterLogX')"
+      />
+      {{ i18n.text('scatterLog') }}
+    </label>
+    <label>
+      <span>{{ i18n.text('scatterY') }}</span>
+      <select #ySelect (change)="stateChanged.emit({ axisY: ySelect.value })">
+        @for (column of columns(); track column.id) {
+          <option [value]="column.id" [selected]="column.id === y().id">
+            {{ axisLabel(column) }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="log">
+      <input
+        type="checkbox"
+        [checked]="logY()"
+        (change)="stateChanged.emit({ logY: !logY() })"
+        [attr.aria-label]="i18n.text('scatterLogY')"
+      />
+      {{ i18n.text('scatterLog') }}
+    </label>
+  </div>
+  <div class="encoding">
+    <label>
+      <span>{{ i18n.text('scatterColourBy') }}</span>
+      <select #colourSelect (change)="stateChanged.emit({ colourBy: colourSelect.value })">
+        <option value="state" [selected]="colourMode() === 'state'">
+          {{ i18n.text('scatterState') }}
+        </option>
+        <option value="status" [selected]="colourMode() === 'status'">
+          {{ i18n.text('municipalityStatus') }}
+        </option>
+        <option value="none" [selected]="colourMode() === 'none'">
+          {{ i18n.text('scatterNone') }}
+        </option>
+        <optgroup [label]="i18n.text('scatterMetrics')">
+          @for (column of colourColumns(); track column.id) {
+            <option [value]="column.id" [selected]="column.id === colourMode()">
+              {{ axisLabel(column) }}
+            </option>
+          }
+        </optgroup>
+      </select>
+    </label>
+    <label>
+      <input
+        type="checkbox"
+        [checked]="sizeByPopulation()"
+        (change)="stateChanged.emit({ sizeByPopulation: !sizeByPopulation() })"
+      />
+      {{ i18n.text('scatterSizeByPopulation') }}
+    </label>
+  </div>
+  <div class="brush-actions">
+    <button
+      type="button"
+      [attr.aria-pressed]="brushing()"
+      [disabled]="!data().points.length"
+      (click)="toggleBrush()"
+    >
+      {{ i18n.text('scatterBrush') }}
+    </button>
+    @if (hasBrush()) {
+      <button type="button" (click)="clearBrush()">{{ i18n.text('scatterClear') }}</button>
+    }
+    @if (brushing()) {
+      <span role="status">{{ i18n.text('scatterDrag') }}</span>
+    }
+    @if (colourLens()) {
+      <button type="button" class="map-colour-action" (click)="colourMap()">
+        {{ i18n.text('scatterColourMap') }}
+      </button>
+    }
+  </div>
+</div>
+@if (legend().length) {
+  <ul class="scatter-legend" [attr.aria-label]="colourLabel()">
+    @for (item of legend(); track $index) {
+      <li>
+        <span class="swatch" [style.background-color]="item.color" aria-hidden="true"></span
+        >{{ item.label }}
+      </li>
+    }
+  </ul>
+}
+<div class="chart-frame">
+  <div
+    #plot
+    class="chart"
+    role="img"
+    [attr.aria-label]="
+      i18n.text('scatterDescription').replace('{x}', axisLabel(x())).replace('{y}', axisLabel(y()))
+    "
+    aria-describedby="scatter-note scatter-reference scatter-keyboard"
+  ></div>
+  <div #rectangle class="brush-rectangle" aria-hidden="true" hidden></div>
+  @let overlay = annotations();
+  <div class="annotations" aria-hidden="true">
+    @if (overlay.x !== null) {
+      <span
+        class="median-x"
+        [style.left.px]="overlay.x"
+        [style.top.px]="grid.top"
+        [style.bottom.px]="grid.bottom"
+      ></span>
+    }
+    @if (overlay.y !== null) {
+      <span
+        class="median-y"
+        [style.top.px]="overlay.y"
+        [style.left.px]="grid.left"
+        [style.right.px]="grid.right"
+      ></span>
+    }
+    @if (overlay.caption; as caption) {
+      <span
+        class="plot-label median-caption"
+        [style.left.px]="caption.x"
+        [style.top.px]="caption.y"
+      >
+        {{ caption.text }}
+      </span>
+    }
+    @for (label of overlay.labels; track label.id) {
+      <span class="plot-label point-label" [style.left.px]="label.x" [style.top.px]="label.y">
+        {{ label.text }}
+      </span>
+    }
+  </div>
+  <div
+    #brushTarget
+    class="brush-target"
+    aria-hidden="true"
+    [style.left.px]="grid.left"
+    [style.right.px]="grid.right"
+    [style.top.px]="grid.top"
+    [style.bottom.px]="grid.bottom"
+    [hidden]="!brushing()"
+  ></div>
+</div>
+<p id="scatter-note" role="status">
+  {{ i18n.text('scatterPlotted').replace('{count}', i18n.number(data().points.length)) }}
+  @if (data().missing) {
+    · {{ i18n.text('scatterMissing').replace('{count}', i18n.number(data().missing)) }}
+  }
+  @if (data().nonPositive) {
+    · {{ i18n.text('scatterNonPositive').replace('{count}', i18n.number(data().nonPositive)) }}
+  }
+  @if (brushUnits(); as units) {
+    · {{ i18n.text('scatterSelected').replace('{count}', i18n.number(units.size)) }}
+  }
+</p>
+<p id="scatter-reference" class="visually-hidden">
+  @if (medianDescription(); as medians) {
+    {{ i18n.text('scatterMedian') }} · {{ medians }}. {{ i18n.text('scatterMedianCoverage') }}
+  }
+</p>
+@if (medianDescription(); as medians) {
+  <details class="median-details">
+    <summary>{{ i18n.text('scatterMedianValues') }}</summary>
+    <p>{{ medians }}. {{ i18n.text('scatterMedianCoverage') }}</p>
+  </details>
+}
+<p id="scatter-keyboard" class="visually-hidden">{{ i18n.text('scatterKeyboard') }}</p>

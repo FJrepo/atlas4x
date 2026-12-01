@@ -1,0 +1,35 @@
+{
+  "count": 6,
+  "q": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "r": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "country": [
+    "CH",
+    null,
+    "CH",
+    null,
+    "CH",
+    "AT"
+  ],
+  "role": [
+    "fog",
+    null,
+    "fog",
+    null,
+    "fog",
+    "full"
+  ]
+}

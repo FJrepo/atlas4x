@@ -1,0 +1,12 @@
+@if (active()?.id === reach.id) {
+  <option [value]="reach.id" selected>{{ i18n.label(reach.label) }}</option>
+}
+@for (group of scene.lensGroups(); track group.id) {
+  <optgroup [label]="i18n.text(group.id)">
+    @for (lens of group.lenses; track lens.id) {
+      <option [value]="lens.id" [selected]="lens.id === active()?.id">
+        {{ i18n.label(lens.label) }}
+      </option>
+    }
+  </optgroup>
+}

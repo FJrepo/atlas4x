@@ -1,0 +1,184 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "atlas4x": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": "*.png",
+                "input": "src/assets/landmarks",
+                "output": "assets/landmarks"
+              },
+              {
+                "glob": "*.png",
+                "input": "src/assets/wonders",
+                "output": "assets/wonders"
+              },
+              {
+                "glob": "*.{png,json}",
+                "input": "src/assets/terrain-art",
+                "output": "assets/terrain-art"
+              },
+              {
+                "glob": "*.{png,json}",
+                "input": "src/assets/iso-art",
+                "output": "assets/iso-art"
+              },
+              {
+                "glob": "*.{webp,json}",
+                "input": "src/assets/advisors",
+                "output": "assets/advisors"
+              }
+            ],
+            "styles": ["src/styles.scss"],
+            "fileReplacements": [
+              {
+                "replace": "node_modules/pixi.js/lib/index.mjs",
+                "with": "pixi-webgl.mjs"
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/public-mode.ts",
+                  "with": "src/app/public-mode.production.ts"
+                },
+                {
+                  "replace": "src/app/map/atlas-hook.ts",
+                  "with": "src/app/map/atlas-hook.production.ts"
+                },
+                {
+                  "replace": "node_modules/pixi.js/lib/index.mjs",
+                  "with": "pixi-webgl.mjs"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "9kB",
+                  "maximumError": "11kB"
+                }
+              ],
+              "outputHashing": "all",
+              "sourceMap": false
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/"
+                },
+                {
+                  "glob": "*.png",
+                  "input": "src/assets/landmarks",
+                  "output": "assets/landmarks"
+                },
+                {
+                  "glob": "*.png",
+                  "input": "src/assets/wonders",
+                  "output": "assets/wonders"
+                },
+                {
+                  "glob": "*.{png,json}",
+                  "input": "src/assets/terrain-art",
+                  "output": "assets/terrain-art"
+                },
+                {
+                  "glob": "*.{png,json}",
+                  "input": "src/assets/iso-art",
+                  "output": "assets/iso-art"
+                },
+                {
+                  "glob": "*.{webp,json}",
+                  "input": "src/assets/advisors",
+                  "output": "assets/advisors"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "release-data",
+                  "output": "/releases/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "voice-data",
+                  "output": "/voice-packs/"
+                }
+              ]
+            },
+            "e2e": {
+              "outputPath": "dist/e2e",
+              "outputHashing": "all",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "benchmark": {
+              "outputHashing": "all",
+              "outputPath": "dist/benchmark"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "atlas4x:build:production"
+            },
+            "development": {
+              "buildTarget": "atlas4x:build:development"
+            },
+            "benchmark": {
+              "buildTarget": "atlas4x:build:benchmark,development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 47342
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": { "setupFiles": ["src/test-i18n.ts"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,413 @@
+:where(app-root) {
+  h2 {
+    font: 600 1.25rem / 1.2 var(--font-heading);
+  }
+
+  .map-symbols {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.9rem;
+    row-gap: 0.45rem;
+    font-size: 0.875rem;
+    li {
+      display: flex;
+      gap: 0.38rem;
+      align-items: center;
+    }
+  }
+  .map-symbols li span:not(.sign-slot, .sign-label) {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid var(--swatch-border);
+    border-radius: 0.17rem;
+  }
+  .map-symbols {
+    color: var(--text-muted);
+    li span.river-symbol,
+    li span.border-symbol {
+      height: 0.17rem;
+      border: 0;
+      border-radius: 1rem;
+    }
+    .river-symbol {
+      background: var(--legend-river);
+    }
+    .border-symbol {
+      background: var(--legend-border);
+      box-shadow: 0 0 0 1.5px var(--symbol-halo);
+    }
+    li span.place-dot-symbol {
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-inline: 0.18rem;
+      border: 1.5px solid var(--place-ring);
+      border-radius: 50%;
+      background: var(--place-dot);
+      box-shadow: 0 0 0 1px rgba(40, 40, 40, 0.25);
+    }
+  }
+  .legend-note {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+  app-tile-inspector {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    --metric-info-size: 28px;
+    --metric-padding-end: 1rem;
+  }
+  .inspector:has(app-tile-inspector) {
+    overflow: hidden;
+  }
+  .inspector-head {
+    padding: 0.75rem 1rem;
+    background: var(--surface-head);
+    border-block-end: 1px solid var(--line);
+    > p + p {
+      margin-block-start: 0.38rem;
+    }
+  }
+  .inspector-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .inspector-close {
+    flex: none;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .tile-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.08rem 0.4rem;
+    margin-block-start: 0.12rem;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    .tile-admin-separator {
+      color: var(--text-muted);
+    }
+  }
+  .tile-details {
+    margin-block-start: 0.6rem;
+    font-size: 0.875rem;
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    dt {
+      color: var(--text-muted);
+    }
+    dd {
+      font-weight: 650;
+    }
+  }
+  .fog-note {
+    margin-block-start: 0.4rem;
+    padding-inline: 1rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  .inspector-hint {
+    padding: 0.7rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .workspace.area-open.area-open:not(.region-explorer-open) {
+      grid-template-rows: minmax(0, 1fr) auto;
+
+      .area-inspector {
+        display: block;
+        block-size: min(17rem, 38dvh);
+      }
+      app-explorer-panel {
+        display: none;
+      }
+    }
+    .workspace.explorer-open:has(.pinned-place):not(:has(.sheet-peek, .sheet-full)) {
+      grid-template-rows: minmax(0, 1fr) min(27rem, 52dvh);
+    }
+    .workspace.region-explorer-open .area-inspector {
+      display: none;
+    }
+    .inspector:has(app-tile-inspector) {
+      block-size: min(21rem, 41dvh);
+
+      // Preserve the reading area for the revealed slip below the pinned tile header.
+      &:has(app-zwentendorf-egg .slip) {
+        block-size: min(26rem, 50dvh);
+      }
+    }
+    app-tile-inspector {
+      --metric-info-size: 44px;
+      --metric-padding-end: 0.5rem;
+    }
+    .inspector-head {
+      padding-block: 0.44rem;
+
+      > p + p {
+        margin-block-start: 0.12rem;
+      }
+    }
+    .inspector-heading {
+      position: relative;
+      padding-inline-end: 2.6rem;
+    }
+    .tile-admin {
+      padding-inline-end: 2.6rem;
+    }
+    .inspector-close {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+    }
+  }
+
+  dialog {
+    max-inline-size: min(35rem, calc(100% - 2rem));
+    inline-size: 100%;
+    max-block-size: calc(100svh - 2rem);
+    padding: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1rem 3rem #192e2740;
+    &::backdrop {
+      background: var(--backdrop);
+    }
+  }
+  .dialog-heading {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dialog-heading button,
+  .map-message button {
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    padding: 0.42rem 0.65rem;
+    background: var(--paper);
+    color: var(--ink);
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+  .atlas.has-edition-notice {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .edition-notice {
+    justify-self: start;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    a {
+      white-space: nowrap;
+    }
+  }
+  .dialog-release {
+    margin-block: 0.8rem 1.2rem;
+    color: var(--text-muted);
+    span {
+      display: block;
+      font-family: ui-monospace, monospace;
+      font-size: 0.875rem;
+      margin-block-start: 0.25rem;
+    }
+    h3 {
+      color: var(--ink);
+      margin-block-end: 0.3rem;
+    }
+    details {
+      margin-block-start: 0.6rem;
+    }
+    ul {
+      margin-block-start: 0.35rem;
+      padding-inline-start: 1rem;
+    }
+    li + li {
+      margin-block-start: 0.25rem;
+    }
+  }
+  .credit-list li {
+    padding: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    & + & {
+      margin-block-start: 0.6rem;
+    }
+    h3 {
+      font-size: 1rem;
+    }
+    p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      margin-block-start: 0.3rem;
+    }
+  }
+
+  .inspector:has(.feature-inspect) {
+    display: flex;
+    flex-direction: column;
+
+    app-tile-inspector {
+      min-block-size: 0;
+    }
+  }
+
+  .feature-inspect {
+    flex: none;
+    align-self: start;
+    min-block-size: 1.5rem;
+    margin: 0.55rem 0.8rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .inspector.city-drawer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    app-city-panel {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .workspace.city-open:not(.explorer-open) {
+      // Reserve eight rem for the map and half a rem for the workspace gap.
+      grid-template-rows: minmax(0, 1fr) min(61dvh, max(0px, calc(100% - 8.5rem)));
+
+      .city-drawer.inspector {
+        display: flex;
+        block-size: auto;
+        min-inline-size: 0;
+      }
+    }
+    .atlas:has(> .workspace.city-open:not(.explorer-open, [data-short-panel]))
+      > .bottom-bar
+      .lens-cluster {
+      display: none;
+    }
+
+    // An opened Explorer comes to the front and the City View drawer steps back (UX-B, walkthrough item 4).
+    .workspace.explorer-open .city-drawer.inspector {
+      display: none;
+    }
+  }
+
+  @media (max-height: 32rem) {
+    .workspace.panel-only[data-short-panel='explorer'] app-explorer-panel {
+      .sheet-height {
+        display: none;
+      }
+      &.sheet-peek {
+        .explorer > :is(.results-bar, .pinned-place),
+        .explorer header .filters {
+          display: flex;
+        }
+        .explorer > .explorer-content.with-scatter {
+          display: grid;
+        }
+      }
+
+      .explorer:has(.explorer-table):not(:has(.with-scatter)) {
+        .explorer-content,
+        .explorer-table {
+          display: contents;
+        }
+        .view-bar {
+          grid-area: columns;
+          padding-block: 0.25rem;
+        }
+      }
+    }
+  }
+}
+
+:where(app-root) {
+  .help-tour {
+    min-height: 44px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    color: var(--ink);
+    background: var(--surface);
+    margin-block: 0.6rem;
+  }
+  .map-space:has(app-tour-guide) .compass-rose {
+    inset-inline: auto 0.75rem;
+  }
+  .inspector.tour-story {
+    align-self: start;
+    max-block-size: 100%;
+    height: auto;
+    background: var(--surface);
+  }
+  @media (max-width: 640px) {
+    .workspace.touring.drawer-open {
+      grid-template: minmax(0, 1fr) min(34dvh, 18rem) / minmax(0, 1fr);
+    }
+    .workspace.touring.city-open {
+      grid-template-rows: minmax(0, 1fr) min(41dvh, 21rem);
+    }
+    .workspace.touring.riesenrad-open {
+      grid-template-rows: minmax(0, 1fr) min(30dvh, 16rem);
+    }
+    .workspace.touring .inspector {
+      block-size: 100%;
+      max-height: 100%;
+    }
+  }
+  @media (max-height: 32rem) {
+    .workspace.touring.drawer-open {
+      grid-template: minmax(0, 1fr) min(30dvh, 10rem) / minmax(0, 1fr);
+    }
+    .workspace.touring .inspector {
+      inline-size: 100%;
+      block-size: 100%;
+      max-height: 100%;
+    }
+  }
+}
+
+@media (max-width: 22rem), (max-height: 32rem) {
+  :where(app-root) .workspace.touring.drawer-open.tour-facts-hidden {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    > .inspector {
+      display: none;
+    }
+  }
+}
+
+@media (width <= 640px) {
+  #about-sources {
+    --clear-dock: calc(6rem + env(safe-area-inset-bottom));
+    @supports (bottom: anchor(--atlas-dock top)) {
+      --clear-dock: calc(anchor(--atlas-dock top, 0px) + 0.5rem);
+    }
+    inset-block: max(0.5rem, env(safe-area-inset-top)) var(--clear-dock);
+    max-block-size: stretch;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+}

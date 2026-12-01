@@ -1,0 +1,7 @@
+{
+  "valid": false,
+  "error": {
+    "code": "missing-file",
+    "path": "edges/crossings.json"
+  }
+}

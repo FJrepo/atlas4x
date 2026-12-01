@@ -1,0 +1,15 @@
+{
+  "metric": "sample.value",
+  "values": [
+    2,
+    2,
+    2,
+    null,
+    null,
+    2
+  ],
+  "status": {
+    "3": "outside",
+    "4": "missing"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "valid": false,
+  "error": {
+    "code": "invalid",
+    "path": "tiles/index.json"
+  }
+}

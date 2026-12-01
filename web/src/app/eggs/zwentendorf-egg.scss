@@ -1,0 +1,146 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+footer {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 0.18rem;
+  padding-block-start: 0.32rem;
+  font-size: 0.82rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.72rem;
+}
+
+button,
+.sound {
+  display: inline-flex;
+  min-block-size: 2.25rem;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+button {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.34rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+button[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+button[aria-disabled='false']:hover {
+  background: var(--surface-hover);
+}
+
+.pilot {
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.pilot.lit {
+  background: var(--accent);
+  box-shadow: 0 0 0.38rem color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.sound {
+  color: var(--text-muted);
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: var(--accent-strong);
+    cursor: inherit;
+  }
+}
+
+.power {
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.slip {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.56rem;
+  scroll-margin-block-end: 0.35rem;
+  padding: 0.74rem;
+  border: 1px solid var(--line);
+  border-block: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 0.18rem;
+  background: color-mix(in srgb, var(--surface) 84%, var(--gold-soft));
+  color: var(--ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.stamp {
+  justify-self: start;
+  margin-block-end: 0.2rem;
+  padding: 0.12rem 0.32rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
+  border-radius: 0.14rem;
+  color: color-mix(in srgb, var(--ink) 75%, var(--gold));
+  font:
+    650 0.7rem / 1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.referendum {
+  font: 600 1rem / 1.28 var(--font-heading);
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+details {
+  margin-block-start: 0.16rem;
+  padding-block-start: 0.32rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--text-muted);
+
+  p {
+    margin-block-start: 0.45rem;
+  }
+
+  ul {
+    margin-block-start: 0.18rem;
+    padding-inline-start: 1.1rem;
+    list-style: disc;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .unfold {
+    animation: unfold 360ms ease-out both;
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 88% 0);
+    opacity: 0.48;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,47 @@
+@mixin styles {
+  $hex-tag: polygon(
+    var(--tip) 0,
+    calc(100% - var(--tip)) 0,
+    100% 50%,
+    calc(100% - var(--tip)) 100%,
+    var(--tip) 100%,
+    0 50%
+  );
+
+  .city-badge {
+    --badge-height: 1.75rem;
+    --badge-rim: 1.5px;
+    // Height / (2 × √3) gives the tips a 120° interior angle at any width.
+    --tip: calc(var(--badge-height) * 0.288675);
+
+    flex: none;
+    display: grid;
+    place-items: center;
+    position: relative;
+    inline-size: max-content;
+    block-size: var(--badge-height);
+    padding-inline: calc(var(--tip) + 0.25rem);
+    background: var(--gold);
+    color: var(--on-accent);
+    font:
+      750 0.8rem / 1 system-ui,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &,
+    &::before {
+      clip-path: $hex-tag;
+    }
+
+    &::before {
+      --tip: calc((var(--badge-height) - 2 * var(--badge-rim)) * 0.288675);
+      content: '';
+      position: absolute;
+      z-index: -1;
+      // Project the rim onto the inline axis to keep its thickness on the diagonals.
+      inset: var(--badge-rim) calc(var(--badge-rim) * 1.1547);
+      background: var(--accent-strong);
+    }
+  }
+}

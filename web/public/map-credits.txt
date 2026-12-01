@@ -1,0 +1,48 @@
+Atlas4X · Austria terrain overview · at-2026.16+rules-0.4.1.r3-public
+
+Cartography and Wabengipfel: Atlas4X contributors, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Atlas4X rendered the terrain, clipped the map and added localized labels.
+
+BEV Verwaltungsgrenzen (VGD) Stichtagsdaten
+© Bundesamt für Eich- und Vermessungswesen (BEV), Verwaltungsgrenzen 01.04.2026, CC BY 4.0. Clipped and reprojected by Atlas4X.
+Clipped, reprojected and aggregated by Atlas4X.
+https://data.bev.gv.at/geonetwork/srv/api/records/2d7b8f24-deb9-42eb-82f2-c7c1c7ff7075
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Copernicus DEM GLO-30 Public (AWS COG distribution)
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+Clipped, reprojected and aggregated by Atlas4X.
+https://registry.opendata.aws/copernicus-dem/
+https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+
+GHSL GHS-BUILT-S and GHS-POP R2023A
+© European Union, European Commission Joint Research Centre. Pesaresi and Politis (2023), GHS-BUILT-S R2023A, https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA. Schiavina et al. (2023), GHS-POP R2023A, https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE. Methodology Pesaresi et al. (2024), https://doi.org/10.1080/17538947.2024.2390454. CC BY 4.0. Clipped, reprojected and aggregated by Atlas4X.
+https://human-settlement.emergency.copernicus.eu/download.php
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+OpenStreetMap (Geofabrik extracts)
+© OpenStreetMap contributors
+Clipped, reprojected and aggregated by Atlas4X.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Contains information from OpenStreetMap (https://www.openstreetmap.org/copyright), which is made available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+
+Gemeindeverzeichnis 2026
+Quelle: STATISTIK AUSTRIA, Gemeindeverzeichnis 2026. Auszug und Bearbeitung durch Atlas4X.
+Atlas4X selected the 2026 municipality codes, classifications and status for administrative joins.
+https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
+https://www.statistik.at/fileadmin/pages/453/RegGemVz2026.ods
+
+Bevölkerung zu Jahresbeginn 2026 (einheitlicher Gebietsstand 2026)
+Datenquelle: Statistik Austria - data.statistik.gv.at. Gemeindeaggregate durch Atlas4X, CC BY 4.0.
+Atlas4X summed age and sex counts by municipality and allocated population to tiles using settlement weights.
+https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+swissBOUNDARIES3D
+©swisstopo
+Clipped, reprojected and aggregated by Atlas4X.
+https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices

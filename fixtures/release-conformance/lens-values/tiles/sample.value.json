@@ -1,0 +1,1 @@
+{"metric": "sample.value", "values": [null, null, null, 10, 5, 9, null, 0, 1, 2, 40, -80, -40, -20, 20, null], "status": {"0": "suppressed", "4": "outside", "6": "suppressed"}}

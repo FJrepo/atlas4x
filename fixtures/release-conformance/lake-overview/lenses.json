@@ -1,0 +1,11 @@
+[
+  {
+    "id": "terrain",
+    "label": {
+      "en": "Terrain",
+      "de": "Gelände"
+    },
+    "metric": "terrain.class",
+    "palette": "categorical"
+  }
+]

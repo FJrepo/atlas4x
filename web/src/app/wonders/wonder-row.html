@@ -1,0 +1,53 @@
+@let entry = wonder();
+@let stat = statistic();
+@let max = parkMax();
+@let expandable = entry.sites.length > 1;
+@let selectedTile = (site() ?? entry.sites[0]).tile;
+<button
+  type="button"
+  class="row-main"
+  [class.with-locations]="expandable"
+  (click)="chosen.emit(selectedTile)"
+>
+  <span class="thumb"
+    ><app-wonder-picture size="row" [picture]="picture()" [shape]="shape()"
+  /></span>
+  <strong class="name"> {{ name() }} <span class="open-cue" aria-hidden="true"></span> </strong>
+  <span class="place" [class.sr-only]="max">{{ place() }}</span>
+  @if (stat && !expandable) {
+    <span class="value">{{ stat.text }}</span>
+  }
+  @if (max && entry.statistic) {
+    <span class="meter" aria-hidden="true">
+      <i [style.inline-size.%]="(100 * entry.statistic.value) / max"></i>
+    </span>
+  }
+</button>
+@if (!expandable) {
+  <button class="row-pin" [appRowMapPin]="title()" (click)="located.emit(selectedTile)"></button>
+}
+@if (expandable && stat) {
+  @let open = expanded();
+  @let locations = 'locations-' + entry.id;
+  <button
+    type="button"
+    class="location-count"
+    [attr.aria-expanded]="open"
+    [attr.aria-controls]="locations"
+    [attr.aria-label]="stat.text + ' · ' + title()"
+    (click)="expanded.set(!open)"
+  >
+    {{ stat.text }} <app-disclosure-chevron />
+  </button>
+  <ul class="locations" [id]="locations" [hidden]="!open" role="list">
+    @if (open) {
+      @for (location of entry.sites; track location.id) {
+        <li>
+          <button type="button" (click)="chosen.emit(location.tile)">
+            {{ i18n.label(location.name) }}
+          </button>
+        </li>
+      }
+    }
+  </ul>
+}

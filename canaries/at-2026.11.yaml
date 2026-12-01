@@ -1,0 +1,18 @@
+schemaVersion: 1
+world: at
+includes: [at-2026.10.yaml]
+canaries:
+  - id: natura-illmitz-seewinkel
+    description: Illmitz on the Neusiedler See is almost entirely within the Natura 2000 network.
+    type: explorerRange
+    at: {place: 'AT:gem:2026:10709'}
+    metric: protected.natura2000
+    min: 0.99
+    max: 1
+  - id: natura-niedere-tauern-spa
+    description: An interior tile of the Niedere Tauern Birds Directive site AT2209000 has high coverage.
+    type: range
+    at: {tile: '622_625'}
+    metric: protected.natura2000
+    min: 0.85
+    max: 1

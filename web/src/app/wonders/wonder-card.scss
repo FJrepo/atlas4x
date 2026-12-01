@@ -1,0 +1,169 @@
+:host {
+  display: block;
+}
+
+.wonder-card {
+  display: grid;
+  gap: 0.38rem;
+  padding: 0.8rem;
+  margin: 0.45rem 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-head);
+  color: var(--ink);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.glyph {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  background: #7edfc7;
+  clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+}
+.built .glyph {
+  background: #f5ca84;
+}
+
+h3 {
+  font: 600 1.22rem / 1.2 var(--font-heading);
+}
+p,
+.method,
+details {
+  font-size: 0.82rem;
+}
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+}
+.stat dd {
+  font: 650 1.15rem / 1.2 var(--font-heading);
+}
+.method {
+  color: var(--text-muted);
+  margin-block-start: 0.2rem;
+}
+.method dt,
+.method dd {
+  display: inline;
+}
+.method dt::after {
+  content: ' · ';
+}
+.local-components {
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    min-block-size: 1.5rem;
+    font-weight: 650;
+    color: var(--ink);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .component-info {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  p {
+    padding-block-start: 0.3rem;
+    color: var(--text-muted);
+  }
+}
+ul {
+  padding-block-start: 0.25rem;
+}
+li + li {
+  margin-block-start: 0.2rem;
+}
+
+.tile-card {
+  gap: 0;
+  padding: 0.38rem 0.5rem 0.18rem;
+  margin: 0.35rem 0.65rem;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-block-size: 24px;
+    padding-block: 0.2rem;
+    color: var(--text-muted);
+    --disclosure-chevron-size: 0.875rem;
+  }
+
+  details[open] > :not(summary) {
+    margin-block-start: 0.25rem;
+  }
+}
+
+.tile-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.35rem;
+
+  h3 {
+    font-size: 0.9rem;
+  }
+}
+
+.tile-card-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+
+  .glyph {
+    inline-size: 0.58rem;
+    block-size: 0.58rem;
+  }
+
+  &.heritage .glyph {
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .tile-card {
+    margin-inline: 0.45rem;
+    padding-inline: 0.4rem;
+  }
+
+  .tile-card-title h3 {
+    font-size: 0.875rem;
+  }
+}
+
+.riesenrad-hint {
+  justify-self: start;
+  min-block-size: 1.5rem;
+  padding: 0 0.14rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--ink);
+  }
+}

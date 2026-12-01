@@ -1,0 +1,48 @@
+{
+  "name": "atlas4x",
+  "version": "0.0.0",
+  "scripts": {
+    "start": "ng serve --port 47342",
+    "prebuild": "node --test scripts/pixi-webgl.test.mjs",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "e2e": "../scripts/test-run.sh e2e ../scripts/e2e.sh",
+    "build:e2e": "npm run mock-release && npm run mock-release -- --public && ng build --configuration e2e",
+    "mock-release": "node scripts/mock-release.mjs",
+    "perf": "node scripts/perf.mjs",
+    "format": "prettier --write \"src/**/*.{ts,html,scss,json}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss,json}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\""
+  },
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.3.0",
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/router": "22.3.0",
+    "echarts": "6.1.0",
+    "pixi-viewport": "7.0.3",
+    "pixi.js": "8.23.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "type": "module"
+}

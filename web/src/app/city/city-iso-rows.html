@@ -1,0 +1,130 @@
+@let profiles = rows();
+@if (entirelyUnreported()) {
+  <p class="feedback">{{ i18n.text('cityStructureNotReported') }}</p>
+} @else {
+  @for (row of profiles; track profile().city()?.id + row.topic.id) {
+    @let title = i18n.text(row.topic.title);
+    @if (row.status === null) {
+      <details
+        class="city-iso-row"
+        [attr.data-topic]="row.topic.id"
+        [open]="expandedByDefault()"
+        (toggle)="openRow($event)"
+      >
+        <summary>{{ title }}</summary>
+        <div class="iso-content">
+          <div class="iso-scale">
+            <p>
+              {{
+                i18n
+                  .text(row.topic.employed ? 'cityEachEmployedFigure' : 'cityEachFigure')
+                  .replace(
+                    '{n}',
+                    profile().number(row.peoplePerFigure, row.peoplePerFigure < 10 ? 1 : 0)
+                  )
+              }}
+            </p>
+            <ng-container
+              *ngTemplateOutlet="
+                sourceLink();
+                context: { $implicit: [row.categories[0].column.id], label: title }
+              "
+            />
+          </div>
+          <div
+            class="iso-figures"
+            [class.attainment]="row.topic.id === 'attainment'"
+            aria-hidden="true"
+          >
+            @for (category of row.categories; track category.column.id) {
+              @for (slot of slots(category.figures); track slot) {
+                <span class="iso-slot" [attr.data-color]="category.paletteIndex">
+                  @if (
+                    (row.topic.id === 'attainment' ? art.attainmentStyles() : art.styles()).get(
+                      category.art
+                    );
+                    as style
+                  ) {
+                    <span class="iso-figure" [ngStyle]="style"></span>
+                  } @else {
+                    <span class="iso-fallback"></span>
+                  }
+                </span>
+              }
+            }
+          </div>
+          @let austria = row.categories.every(hasReference);
+          @if (austria) {
+            <div class="iso-reference" aria-hidden="true">
+              <span>{{ i18n.text('cityAustriaAverage') }}</span>
+              <div class="iso-bar">
+                @for (category of row.categories; track category.column.id) {
+                  <span
+                    [style.flex-grow]="category.austria"
+                    [attr.data-color]="category.paletteIndex"
+                  ></span>
+                }
+              </div>
+            </div>
+          }
+          <table class="iso-shares">
+            <caption class="visually-hidden">
+              {{
+                title
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span class="visually-hidden">{{ i18n.text('cityIsoCategory') }}</span>
+                </th>
+                <th scope="col">{{ i18n.text('cityIsoLocal') }}</th>
+                @if (austria) {
+                  <th scope="col">{{ i18n.country('AT') }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (category of row.categories; track category.column.id) {
+                <tr>
+                  <th scope="row">
+                    <span
+                      class="iso-swatch"
+                      aria-hidden="true"
+                      [attr.data-color]="category.paletteIndex"
+                    ></span>
+                    {{ i18n.label(category.column.label) }}
+                  </th>
+                  <td>
+                    @if (category.flag) {
+                      <span class="iso-flag" [class]="category.flag" [title]="direction(category)">
+                        <span aria-hidden="true">{{ category.flag === 'high' ? '▲' : '▼' }}</span>
+                        <span class="visually-hidden">{{ direction(category) }}</span>
+                      </span>
+                    }
+                    {{ share(category.share) }}
+                  </td>
+                  @if (austria) {
+                    <td>{{ share(category.austria!) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (row.categories.some(hasFlag)) {
+            <p class="iso-flag-key" aria-hidden="true">{{ i18n.text('cityIsoFlags') }}</p>
+          }
+        </div>
+      </details>
+    } @else {
+      <p class="feedback">
+        {{
+          i18n
+            .text('cityStructureTopicStatus')
+            .replace('{topic}', title)
+            .replace('{status}', profile().statusText(row.status))
+        }}
+      </p>
+    }
+  }
+}

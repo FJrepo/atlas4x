@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "releaseId": "lake-overview",
+  "title": {
+    "de": "Konformität",
+    "en": "Conformance"
+  },
+  "grid": {
+    "id": "eu3035-hex5k-v1",
+    "crs": "EPSG:3035",
+    "orientation": "pointy",
+    "widthMeters": 5000,
+    "originX": 0,
+    "originY": 0
+  },
+  "facts": "conformance",
+  "ruleset": null,
+  "audience": "local",
+  "bbox": [
+    1997500,
+    -2900,
+    2002500,
+    2900
+  ],
+  "countries": [
+    {
+      "iso": "AT",
+      "role": "full"
+    }
+  ],
+  "defaultLens": "terrain",
+  "files": {
+    "credits.json": "sha256:9e7491122f819483053bd2410f351c4b43a4d93dffb40b9bf8102045722109e5",
+    "features/lake-overview.json": "sha256:0bc2e3afc038acbda29ff131a887623584578b39222c4fb2b484d457a0f06b29",
+    "features/lake-shapes.json": "sha256:5af9e222f1ed9e82a1fd9d5c4db4a8cb7bd86164463fab3d766685d46afbf9fb",
+    "features/lakes.json": "sha256:85b67cec19bf22bb025c82d43bcea1c5a6dc2f86cd4d4777c9d6e1ddca447f23",
+    "lenses.json": "sha256:a526438089bcdcbddc2a3f52cf8d80be93e517893c1cfa774b52d643b037ad48",
+    "metrics.json": "sha256:bf2e55ca58bdc4c3d34873d78405ee39f2a324c455d564312725271aaa345961",
+    "tiles/index.json": "sha256:858758709d978e204310ab0933b1959c5dba04a14fa0c21ae4c85cc17ed8ab9a",
+    "tiles/terrain.class.json": "sha256:d07bf70037b307832bd6af2f9df13a50e93828b614f20ee2edf6ff9ef8e8d156"
+  },
+  "inputs": [],
+  "toolchain": {},
+  "world": "conformance",
+  "sizes": {
+    "credits.json": 194,
+    "features/lake-overview.json": 569,
+    "features/lake-shapes.json": 851,
+    "features/lakes.json": 67,
+    "lenses.json": 161,
+    "metrics.json": 597,
+    "tiles/index.json": 116,
+    "tiles/terrain.class.json": 64
+  }
+}

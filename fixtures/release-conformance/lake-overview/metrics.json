@@ -1,0 +1,34 @@
+[
+  {
+    "id": "terrain.class",
+    "kind": "categorical",
+    "unit": "class",
+    "label": {
+      "en": "Terrain",
+      "de": "Gelände"
+    },
+    "methodText": {
+      "en": "Terrain",
+      "de": "Gelände"
+    },
+    "comparability": "EU",
+    "method": "modelled",
+    "referencePeriod": "2026",
+    "sources": [
+      "osm"
+    ],
+    "scale": {
+      "type": "categorical",
+      "categories": [
+        {
+          "code": "valley",
+          "label": {
+            "en": "Terrain",
+            "de": "Gelände"
+          },
+          "color": "#ccddee"
+        }
+      ]
+    }
+  }
+]

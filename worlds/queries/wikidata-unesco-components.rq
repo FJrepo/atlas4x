@@ -1,0 +1,55 @@
+# Crosswalk of current UNESCO Map component IDs to Wikidata entities.
+# Includes independently identified Danube Limes sites without a Wikidata P757 statement.
+# Validation sources and uncovered component IDs are in docs/sources-audit.md.
+SELECT DISTINCT ?item ?id ?coord ?de ?en WHERE {
+  VALUES (?item ?id) {
+    (wd:Q2925869 "772rev")
+    (wd:Q1621046 "784")
+    (wd:Q259313 "785")
+    (wd:Q64596229 "786")
+    (wd:Q1033019 "806bis")
+    (wd:Q250880 "931ter-001")
+    (wd:Q203797 "931ter-002")
+    (wd:Q192201 "970bis")
+    (wd:Q11288310 "1033")
+    (wd:Q1400400 "1133quinquies-014")
+    (wd:Q64606184 "1133quinquies-015")
+    (wd:Q64606190 "1133quinquies-016")
+    (wd:Q64606197 "1133quinquies-017")
+    (wd:Q64606200 "1133quinquies-018")
+    (wd:Q876691 "1363-057")
+    (wd:Q29583881 "1363-058")
+    (wd:Q29583889 "1363-059")
+    (wd:Q29583949 "1363-060")
+    (wd:Q29583952 "1363-061")
+    (wd:Q2741490 "1608ter-025")
+    (wd:Q37980978 "1608ter-026")
+    (wd:Q1746891 "1608ter-027")
+    (wd:Q105646826 "1608ter-031")
+    (wd:Q1262471 "1608ter-033")
+    (wd:Q37829319 "1608ter-034")
+    (wd:Q112952227 "1608ter-035")
+    (wd:Q37832281 "1608ter-036")
+    (wd:Q1488238 "1608ter-038")
+    (wd:Q37830300 "1608ter-039")
+    (wd:Q37832395 "1608ter-041")
+    (wd:Q37832391 "1608ter-042")
+    (wd:Q1016108 "1608ter-048")
+    (wd:Q38049846 "1608ter-049")
+    (wd:Q64512584 "1608ter-050")
+    (wd:Q2739865 "1608ter-051")
+    (wd:Q64692070 "1608ter-055")
+    (wd:Q64692066 "1608ter-056")
+    (wd:Q64692069 "1608ter-057")
+    (wd:Q2739875 "1608ter-058")
+    (wd:Q37714752 "1608ter-059")
+    (wd:Q1600380 "1608ter-060")
+    (wd:Q64692083 "1608ter-061")
+    (wd:Q64692082 "1608ter-064")
+    (wd:Q19277173 "1608ter-071")
+    (wd:Q486450 "1613bis-001")
+  }
+  ?item wdt:P625 ?coord.
+  OPTIONAL { ?item rdfs:label ?de. FILTER(LANG(?de) = "de") }
+  OPTIONAL { ?item rdfs:label ?en. FILTER(LANG(?en) = "en") }
+}

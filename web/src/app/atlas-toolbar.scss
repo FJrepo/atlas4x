@@ -1,0 +1,466 @@
+:where(app-root) {
+  .bottom-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+
+  .dock-separator {
+    display: none;
+  }
+
+  .lens-cluster {
+    display: flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: 0.22rem;
+    border-radius: 1.35rem;
+  }
+  .lens-bar {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    gap: 0.2rem;
+    padding: 0.27rem;
+  }
+  .lens-bar button,
+  .lens-menu button {
+    padding: 0.42rem 0.67rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.84rem;
+    line-height: 1.25;
+    font-weight: 650;
+    &:hover {
+      border-color: var(--accent);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+    &[aria-pressed='true'],
+    &.current {
+      color: var(--on-accent);
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+  }
+  .lens-bar > button {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    border-radius: 2rem;
+    white-space: nowrap;
+  }
+  .lens-bar > .lens-menu-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 16rem;
+    border-color: var(--line);
+
+    :is(.lens-menu-label, .lens-menu-short) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .lens-menu-short {
+    display: none;
+  }
+  .lens-menu {
+    position: fixed;
+    inset: auto 0 6rem;
+    margin: 0 auto;
+    inline-size: min(55rem, calc(100% - 2 * var(--edge)));
+    max-block-size: calc(100dvh - 6.6rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    background: var(--paper);
+    @supports (position-area: block-start) {
+      position-area: block-start span-all;
+      inset: auto;
+      align-self: end;
+      margin: 0 auto 0.65rem;
+      max-block-size: calc(100% - 0.65rem - var(--edge));
+    }
+    h2 {
+      padding: 0.35rem 0.45rem;
+      color: var(--text-muted);
+      font:
+        700 0.78rem / 1.25 system-ui,
+        sans-serif;
+    }
+    button {
+      width: 100%;
+      text-align: start;
+      border-radius: 0.4rem;
+      overflow-wrap: anywhere;
+      padding-inline: 0.45rem;
+    }
+  }
+  .lens-menu-groups {
+    columns: 4;
+    column-gap: 1rem;
+
+    section {
+      break-inside: avoid-column;
+      margin-block-end: 0.65rem;
+    }
+  }
+  .relief-light-trigger {
+    display: grid;
+    place-items: center;
+    inline-size: max(24px, 1.6rem);
+    block-size: max(24px, 1.6rem);
+    grid-column: 2;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    &:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+  }
+  .relief-light-menu {
+    position: fixed;
+    inset: auto 0 6rem;
+    margin: 0 auto;
+    inline-size: max-content;
+    padding: 0.5rem;
+    color: var(--ink);
+    background: var(--paper);
+    &:popover-open {
+      display: grid;
+      gap: 0.15rem;
+    }
+    h2 {
+      padding: 0.2rem 0.45rem 0.3rem;
+      color: var(--text-muted);
+      font:
+        700 0.78rem / 1.25 system-ui,
+        sans-serif;
+    }
+    button {
+      padding: 0.38rem 0.67rem;
+      border: 1px solid transparent;
+      border-radius: 0.4rem;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.875rem;
+      text-align: start;
+      cursor: pointer;
+      &:hover {
+        border-color: var(--accent);
+      }
+      &[aria-pressed='true'] {
+        color: var(--on-accent);
+        background: var(--accent-strong);
+      }
+    }
+  }
+
+  .layer-popover {
+    position: fixed;
+    inset: auto 0 6rem;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    inline-size: max-content;
+    min-inline-size: 14rem;
+    max-inline-size: calc(100dvw - 2 * var(--edge));
+    max-block-size: calc(100dvh - 7rem);
+    margin: 0 auto;
+    padding: 0.7rem 0.95rem 0.75rem;
+    overflow: auto;
+    color: var(--ink);
+    background: var(--paper);
+
+    &:popover-open {
+      display: grid;
+      gap: 0.5rem 0.6rem;
+    }
+
+    h2 {
+      grid-column: 1 / -1;
+      color: var(--text-muted);
+      font:
+        700 0.78rem / 1.25 system-ui,
+        sans-serif;
+    }
+  }
+
+  :is(.layer-popover, .city-map-layers) {
+    .layer-toggle {
+      grid-column: 1;
+    }
+
+    @media (forced-colors: none) {
+      input:not(:checked, :disabled) {
+        appearance: none;
+        border: 1.5px solid var(--text-muted);
+        border-radius: 0.2rem;
+        background: var(--surface);
+      }
+    }
+  }
+
+  .layer-hint {
+    grid-column: 1 / -1;
+    max-inline-size: 28ch;
+    margin: -0.35rem 0 0 1.7rem;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .city-layer-switches {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+  }
+
+  @supports (position-area: inline-start) {
+    .city-map-layers .relief-light-menu {
+      inset: auto;
+      margin: 0.25rem;
+      position-area: inline-start span-block-end;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  .dock-pill {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 0.42rem;
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.84rem;
+    line-height: 1.25;
+    font-weight: 650;
+
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+  .dock-pill svg {
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .layer-slot {
+    flex: none;
+  }
+  .lens-cluster:has(.layer-popover:popover-open) .layers-trigger .panel-chevron,
+  .lens-menu-trigger:has(+ .lens-menu:popover-open) .panel-chevron {
+    transform: translateY(-0.1rem) rotate(225deg);
+  }
+
+  @media (width > 640px) {
+    .lens-cluster:has(.layer-slot) {
+      inline-size: min(100%, 47rem);
+    }
+
+    .lens-bar {
+      min-inline-size: min-content;
+    }
+  }
+
+  @media (min-width: 76rem) {
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      block-size: var(--dock-height);
+      margin-inline: calc(-1 * var(--edge));
+      padding-inline: calc(var(--edge) - 0.1rem);
+      border-block-start: 1px solid var(--masthead-rule);
+      border-radius: var(--radius) var(--radius) 0 0;
+      color: var(--masthead-ink);
+      background: var(--masthead);
+      pointer-events: auto;
+    }
+
+    .lens-cluster,
+    .map-footer .panel {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .lens-cluster {
+      flex: 1;
+      inline-size: auto;
+    }
+
+    .lens-cluster:has(.layer-slot) {
+      inline-size: auto;
+    }
+
+    .lens-bar {
+      padding-inline: 0;
+    }
+
+    .map-footer {
+      flex: none;
+      gap: 0.1rem;
+      margin-inline-start: 0.3rem;
+    }
+
+    .map-footer .map-scale {
+      padding-inline: 0.2rem;
+    }
+
+    .map-footer .map-credit {
+      gap: 0.25rem;
+      padding-inline: 0.1rem;
+
+      a {
+        color: var(--accent);
+      }
+    }
+
+    .dock-pill,
+    .dock-help,
+    .lens-bar > button,
+    .map-footer :is(a, button) {
+      --focus: var(--masthead-focus);
+    }
+
+    .lens-menu,
+    .layer-popover,
+    .relief-light-menu {
+      inset-block-end: calc(var(--dock-height) + 0.6rem);
+    }
+
+    // Native popovers are implicitly anchored to their invoker.
+    @supports (position-area: block-start) {
+      .lens-menu,
+      .layer-popover {
+        inset: auto;
+        margin: 0 0 0.65rem;
+        position-area: block-start span-inline-end;
+        justify-self: start;
+        position-try-fallbacks: flip-inline;
+      }
+
+      // The light menu opens beside its ☀ button inside the Layers menu.
+      .relief-light-menu {
+        inset: auto;
+        margin: 0 0 0 0.5rem;
+        position-area: inline-end span-block-start;
+        align-self: end;
+        position-try-fallbacks: flip-inline;
+      }
+    }
+  }
+
+  @media (640px < width < 46rem), (76rem <= width < 96rem) {
+    .layers-trigger svg {
+      display: none;
+    }
+
+    .lens-bar > button {
+      padding-inline: 0.45rem;
+    }
+  }
+
+  @media (640px < width < 46rem), (76rem <= width < 91rem) {
+    .lens-bar .lens-menu-label {
+      display: none;
+    }
+    .lens-menu-short {
+      display: inline;
+    }
+  }
+
+  @media (76rem <= width < 84rem) {
+    .bottom-bar .dock-separator {
+      margin-inline: 0.25rem;
+    }
+
+    .dock-legend svg {
+      display: none;
+    }
+
+    .map-footer {
+      gap: 0;
+
+      .zoom-tools button,
+      .dock-help {
+        inline-size: 2rem;
+      }
+    }
+  }
+
+  @media (width < 46rem) {
+    .lens-menu-groups {
+      columns: 2;
+    }
+  }
+
+  @media (width < 23rem) {
+    .layer-slot {
+      border: 0;
+    }
+  }
+}
+
+@media (min-width: 76rem) {
+  :root[data-theme='light'] :where(app-root .bottom-bar) {
+    .dock-separator {
+      background: var(--masthead-rule);
+    }
+
+    .map-credit a {
+      color: var(--masthead-muted);
+    }
+
+    // Limit the masthead palette to dock controls. Popovers use the theme's paper and ink.
+    .dock-pill,
+    .dock-help,
+    .layer-names,
+    .lens-bar > button,
+    .map-footer {
+      --ink: var(--masthead-ink);
+      --line: var(--forest-border);
+      --accent: var(--forest-light);
+      --accent-strong: var(--forest-light);
+      --on-accent: var(--forest);
+      --chip: #2c4a3d;
+      --surface-hover: #2c4a3d;
+    }
+
+    .dock-help {
+      color: var(--masthead-focus);
+    }
+  }
+}

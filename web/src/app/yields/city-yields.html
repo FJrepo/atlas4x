@@ -1,0 +1,52 @@
+@if (entries().length) {
+  <section class="city-yields" aria-labelledby="city-yields-heading">
+    <h3 id="city-yields-heading">
+      @let sum = total();
+      @if (sum !== null) {
+        <span class="city-yields-total">
+          {{
+            i18n
+              .text(sum === 1 ? 'cityYieldPoint' : 'cityYieldPoints')
+              .replace('{n}', i18n.number(sum))
+          }}
+        </span>
+      } @else {
+        {{ i18n.text('yields') }}
+      }
+      <ng-container
+        *ngTemplateOutlet="
+          sourceLink();
+          context: { $implicit: columnIds(), label: i18n.text('yields') }
+        "
+      />
+    </h3>
+    <ul>
+      @for (entry of entries(); track entry.name) {
+        <li [attr.data-yield]="entry.name">
+          <app-yield-icon [name]="entry.name" />
+          <span class="city-yield-label">{{ entry.label }}</span>
+          @if (entry.value !== null) {
+            <strong class="city-yield-value">{{ i18n.number(entry.value) }}</strong>
+            @if (entry.rank; as rank) {
+              <span class="city-yield-rank" [attr.title]="profile().nationalRankLabel()">{{
+                rankText(rank)
+              }}</span>
+            }
+          } @else {
+            <strong class="city-yield-value" aria-hidden="true">–</strong>
+            <span class="city-yield-rank">{{ profile().statusText(entry.status) }}</span>
+          }
+        </li>
+      }
+    </ul>
+    <p class="city-yields-note">
+      {{ i18n.text('yieldScoreDefinition') }} {{ i18n.text(allocationNote()) }}
+      @if (complete() && total() === null) {
+        {{ i18n.text('yieldCityMissing') }}
+      }
+    </p>
+    @if (hasRank()) {
+      <p class="city-yields-note">{{ i18n.text('yieldCityRankCoverage') }}</p>
+    }
+  </section>
+}

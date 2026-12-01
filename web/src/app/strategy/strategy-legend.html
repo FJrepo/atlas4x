@@ -1,0 +1,170 @@
+@let view = strategy.view();
+@if (view) {
+  <section class="legend panel" [attr.aria-label]="i18n.label(scene.activeLens()!.label)">
+    <header>
+      <h2>{{ i18n.label(scene.activeLens()!.label) }}</h2>
+      <button
+        type="button"
+        [attr.aria-label]="text('strategyCloseView')"
+        (click)="scene.closeStrategy()"
+      >
+        ×
+      </button>
+    </header>
+    @if (view.origin !== undefined) {
+      <p>
+        <strong>{{ origin() }}</strong> ·
+        {{ text('strategyTurnCost').replace('{points}', '' + pointsPerTurn) }}
+      </p>
+      @if (sourceImpassable()) {
+        <p role="status">{{ text('strategyOriginImpassable') }}</p>
+      } @else {
+        <ol class="ramp turns" [attr.aria-label]="text('strategyTurnBands')">
+          @for (turn of turns; track turn) {
+            <li>
+              <span [style.background]="scene.activeStyle()?.colorFor(turn)"></span>
+              {{ turn }}
+            </li>
+          }
+        </ol>
+      }
+      <details>
+        <summary>{{ text('strategyMovement') }}</summary>
+        <ul class="reach-states">
+          @for (entry of reachStates; track entry[0]) {
+            <li>
+              <span
+                class="chip"
+                [style.background]="scene.activeStyle()?.colorFor(entry[0])"
+              ></span>
+              {{ text(entry[1]) }}
+            </li>
+          }
+        </ul>
+        <p>{{ text('strategyReachMethod') }}</p>
+      </details>
+      @if (view.valleyNote; as note) {
+        <app-strategy-road-note [message]="note" />
+      }
+    } @else if (view.choke; as result) {
+      @if (result.scores.pairs > 0) {
+        <div class="ramp" aria-hidden="true">
+          @for (color of swatches(); track color) {
+            <span [style.background]="color"></span>
+          }
+        </div>
+        <p class="ramp-labels">
+          <span>{{ i18n.number(0, { style: 'percent' }) }}</span><span>{{
+            text('strategyRouteShare')
+          }}</span
+          ><span>≥ {{ i18n.number(topShare, { style: 'percent' }) }}</span>
+        </p>
+      } @else {
+        <p role="status">{{ text('strategyNoTownPairs') }}</p>
+      }
+      @if (strategy.closure()) {
+        <div class="closure">
+          <button type="button" (click)="reopen()">{{ text('strategyReopen') }}</button>
+          @if (strategy.closing()) {
+            <p role="status">{{ text('strategyMeasuring') }}</p>
+          } @else if (strategy.impact(); as impact) {
+            <div role="status" class="impact" data-testid="strategy-impact">
+              @if (impact.reference) {
+                @for (group of [impact.cut, impact.noticeable]; track $index) {
+                  <p>
+                    <strong>{{
+                      placeCountLabel(
+                        $index === 0 ? 'strategyCutCount' : 'strategyNoticeableCount',
+                        group.count
+                      )
+                    }}</strong>
+                    @if (group.population !== null) {
+                      · {{ countLabel('strategyPopulation', group.population) }}
+                      @if (group.populationCount < group.count) {
+                        {{ text('strategyPartial') }}
+                      }
+                    }
+                  </p>
+                }
+              } @else {
+                <p>{{ text('strategyNoReference') }}</p>
+              }
+            </div>
+            @if (impact.places.length) {
+              <details (toggle)="placesOpen.set(places.open)" #places>
+                <summary>{{ text('strategyAffectedPlaces') }}</summary>
+                @if (placesOpen()) {
+                  <details>
+                    <summary>{{ text('strategyImpactMethod') }}</summary>
+                    <p>
+                      {{ text('strategyClosureMethod').replace('{town}', impact.reference ?? '') }}
+                    </p>
+                    @for (group of [impact.cut, impact.noticeable]; track $index) {
+                      @if (group.gdp !== null) {
+                        <p>
+                          {{ text($index === 0 ? 'strategyCutGdp' : 'strategyNoticeableGdp') }}
+                          ≈ {{ gdp(group.gdp) }}
+                          @if (group.gdpCount < group.count) {
+                            {{ text('strategyPartial') }}
+                          }
+                        </p>
+                      }
+                    }
+                  </details>
+                  @if (impact.maxExtraCost) {
+                    <p>{{ countLabel('strategyMaxExtraCost', impact.maxExtraCost) }}</p>
+                  }
+                  <ul class="places">
+                    @for (place of impact.places.slice(0, placeLimit()); track place.id) {
+                      <li>
+                        <button type="button" (click)="chosen.emit(place.tile)">
+                          {{ place.name }}
+                        </button>
+                        <span>
+                          {{
+                            place.extraCost === null
+                              ? text('strategyCut')
+                              : countLabel('strategyExtraCost', place.extraCost)
+                          }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                  @if (impact.places.length > placeLimit()) {
+                    <button type="button" (click)="placeLimit.set(placeLimit() + 20)">
+                      {{ text('strategyMorePlaces') }}
+                    </button>
+                  }
+                }
+              </details>
+            }
+          }
+        </div>
+      } @else if (strategy.closureError()) {
+        <p role="alert">{{ text('strategyClosureError') }}</p>
+      } @else if (!selected()) {
+        <p>{{ text('strategyPickTile') }}</p>
+      }
+      <details>
+        <summary>{{ text('strategyChokeDetails') }}</summary>
+        <p>
+          {{ countLabel('strategyTowns', result.townCount) }} ·
+          {{ countLabel('strategyPairs', result.scores.pairs) }}
+        </p>
+        <p>{{ text('strategyChokeMethod') }}</p>
+        @if (result.fogTownCount) {
+          <label>
+            <input
+              #fog
+              type="checkbox"
+              [checked]="view.includeFog"
+              [disabled]="scene.pendingLens() !== null"
+              (change)="scene.setStrategyFog(fog.checked)"
+            />
+            {{ text('strategyFogTowns') }}
+          </label>
+        }
+      </details>
+    }
+  </section>
+}

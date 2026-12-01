@@ -1,0 +1,93 @@
+{
+  "formatVersion" : 1,
+  "releaseId" : "map-view-additive",
+  "title" : {
+    "de" : "Konformität",
+    "en" : "Conformance"
+  },
+  "grid" : {
+    "id" : "eu3035-hex5k-v1",
+    "crs" : "EPSG:3035",
+    "orientation" : "pointy",
+    "widthMeters" : 5000,
+    "originX" : 0,
+    "originY" : 0
+  },
+  "facts" : "conformance",
+  "ruleset" : null,
+  "audience" : "local",
+  "bbox" : [ -2500, -2900, 2500, 2900 ],
+  "countries" : [ {
+    "iso" : "AT",
+    "role" : "full"
+  } ],
+  "defaultLens" : "absolute",
+  "files" : {
+    "admin/units.json" : "sha256:bd65148be781099201032feb57c15aa4d4f05d8949df51c3c419a4d09617c2a7",
+    "credits.json" : "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "edges/corridors.json" : "sha256:1e1b25496bfacac1fdcd72e12c6f74952f76f8005c0b5995ec334e0a84655ead",
+    "edges/crossings.json" : "sha256:38b487091f4042755983793c280a666fbebe37b8bde3c3ecc558906d100ac344",
+    "lenses.json" : "sha256:941e4a3a2fc8a7777ef00c8d2fa3f59336261c7cb60c6e64fc3360426c37f12b",
+    "lines-lod.json" : "sha256:ad6ceaed35ce2b938181c34845dfb602ffb4772fed8dd24afa69dea8ff8ec556",
+    "lines-lod/overview/rivers.json" : "sha256:b90bc1f36be971bc2f5753b5fd7e3ae03e145884dbf1987f2633a8a773684153",
+    "lines-lod/regional/rivers.json" : "sha256:d5ee67736c464f7d8a36164862ce364f153a73ca091bc0d161d29885228470db",
+    "lines/rivers.json" : "sha256:c6a90391592f829e9a71a97f22054723948d49013564f87b8d4b2350c28d7a88",
+    "metrics.json" : "sha256:f34279afe7d0097dcda47f5ed17942cc60f85446574dc9234ca2fb185780a12a",
+    "tiles/country-shares.json" : "sha256:91bcf5102a69cfac6ed9639cff70be7d3a347bdc1ffaeb817bf25c8a73378973",
+    "tiles/fragments.json" : "sha256:6e176648e1f23c021f81bd150f580d1d1c75efff922806bd98613ea426b969c0",
+    "tiles/index.json" : "sha256:db59b11226d6577886f434e938cb70078884b8b28d43337b7545c5907f21456b",
+    "tiles/sample.value.json" : "sha256:48c3efae369c0c8f6bdaed2e6a1de99ea4eaab77890d3fa7994373dcea4fa105",
+    "view/lines/detail/rivers/-1_0.json" : "sha256:68e9ef9b7463beca44cebb0cbb05e08f55ae5a4e405494ec7b34e3bc01a1b032",
+    "view/lines/detail/rivers/0_-1.json" : "sha256:25609ca97a2ae11452596accfd42b37f6b27cd9f2cf8c0f3f85d1844df728304",
+    "view/lines/detail/rivers/0_0.json" : "sha256:65f9e2dfdca012a915d26be73e3cb9a29d6457cf0ca9548e91453023a2a63eb6",
+    "view/lines/regional/rivers/-1_0.json" : "sha256:68e9ef9b7463beca44cebb0cbb05e08f55ae5a4e405494ec7b34e3bc01a1b032",
+    "view/lines/regional/rivers/0_-1.json" : "sha256:25609ca97a2ae11452596accfd42b37f6b27cd9f2cf8c0f3f85d1844df728304",
+    "view/lines/regional/rivers/0_0.json" : "sha256:65f9e2dfdca012a915d26be73e3cb9a29d6457cf0ca9548e91453023a2a63eb6",
+    "view/places.json" : "sha256:e104eee5219a58f960bcb9cd967cd5a41f6fc693ed632e36faf45507121f68bb"
+  },
+  "inputs" : [ ],
+  "toolchain" : { },
+  "world" : "conformance",
+  "sizes" : {
+    "admin/units.json" : 142,
+    "credits.json" : 3,
+    "edges/corridors.json" : 59,
+    "edges/crossings.json" : 116,
+    "lenses.json" : 126,
+    "lines-lod.json" : 493,
+    "lines-lod/overview/rivers.json" : 116,
+    "lines-lod/regional/rivers.json" : 204,
+    "lines/rivers.json" : 156,
+    "metrics.json" : 313,
+    "tiles/country-shares.json" : 43,
+    "tiles/fragments.json" : 77,
+    "tiles/index.json" : 70,
+    "tiles/sample.value.json" : 42,
+    "view/lines/detail/rivers/-1_0.json" : 153,
+    "view/lines/detail/rivers/0_-1.json" : 175,
+    "view/lines/detail/rivers/0_0.json" : 310,
+    "view/lines/regional/rivers/-1_0.json" : 153,
+    "view/lines/regional/rivers/0_-1.json" : 175,
+    "view/lines/regional/rivers/0_0.json" : 310,
+    "view/places.json" : 115
+  },
+  "extensions" : {
+    "mapView" : {
+      "grid" : "eu3035-hex5k-v1",
+      "places" : "view/places.json",
+      "lines" : {
+        "scheme" : "offset-rect-v1",
+        "chunkSize" : 32,
+        "bounds" : [ -1, -1, 0, 0 ],
+        "levels" : {
+          "regional" : {
+            "rivers" : [ "-1_0", "0_-1", "0_0" ]
+          },
+          "detail" : {
+            "rivers" : [ "-1_0", "0_-1", "0_0" ]
+          }
+        }
+      }
+    }
+  }
+}

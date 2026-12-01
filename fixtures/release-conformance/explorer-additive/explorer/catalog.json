@@ -1,0 +1,1 @@
+{"levels": [{"id": "municipality", "label": {"de": "Gemeinden", "en": "Municipalities"}, "count": 1}], "columns": [{"id": "pop.total", "level": "municipality", "label": {"de": "Bevölkerung", "en": "Population"}, "unit": "persons", "kind": "extensive", "method": "measured", "aggregation": "observation", "sources": []}]}

@@ -1,0 +1,493 @@
+@let tile = selection();
+<header
+  class="inspector-head"
+  [attr.data-terrain]="bannerTerrain()"
+  [style.--terrain-color]="terrainColor()"
+>
+  @let context = admin();
+  <div class="tile-identity">
+    @let picture = sightPicture();
+    @if (picture || headingWonder()?.kind === 'park') {
+      <app-tile-badge class="sight-badge" fill="var(--surface-head)">
+        <app-wonder-picture size="row" [picture]="picture" [shape]="parkShape()" />
+      </app-tile-badge>
+    } @else {
+      <app-tile-badge [fill]="badgeFill()" [art]="badgeArt()" />
+    }
+    <div class="tile-identity-text">
+      <p id="inspector-tile-scope" class="tile-kicker tile-id">
+        {{ i18n.text('inspectorTileAddress') }} <span class="tile-key">{{ tile.key }}</span>
+      </p>
+      <h2 id="inspector-place-heading">{{ heading() }}</h2>
+      @if (featureReading(); as reading) {
+        <p class="tile-admin">
+          <strong>{{ reading.text }}</strong> · {{ reading.label }}
+        </p>
+      }
+      <p id="inspector-municipality" class="tile-admin">
+        @if (place()?.level === 'lake') {
+          <span>
+            {{ i18n.text('place_lake') }}
+            @if (place()?.lakeCountries; as countries) {
+              · {{ countries.partly ? i18n.text('lakePartlyIn') + ' ' : ''
+              }}{{ countries.foreign.join('/') }}
+            }
+          </span>
+        } @else {
+          @if (context.municipality; as name) {
+            <span>
+              @if (context.repeatsHeading) {
+                <span class="tile-admin-status">
+                  {{ i18n.municipalityStatus(context.status ?? 'municipality') }}
+                </span>
+              } @else if (i18n.language() === 'de') {
+                <span class="tile-admin-status">
+                  {{ i18n.municipalityStatus(context.status ?? 'municipality') }}
+                </span>
+                {{ name }}
+              } @else if (context.status; as status) {
+                {{ name }}
+                <span class="tile-admin-qualifier"
+                  >(<span class="tile-admin-status">{{ i18n.municipalityStatus(status) }}</span
+                  >)</span
+                >
+              } @else {
+                <span class="tile-admin-status">{{ i18n.text('inspectorMunicipalityOf') }}</span>
+                {{ name }}
+              }
+            </span>
+          }
+          @if (context.district && context.district !== heading()) {
+            @if (context.municipality) {
+              <span class="tile-admin-separator">·</span>
+            }
+            <span [title]="i18n.text('district')">{{ context.district }}</span>
+          }
+          @if (context.state && context.state !== heading()) {
+            @if (context.municipality || context.district) {
+              <span class="tile-admin-separator">·</span>
+            }
+            <span [title]="i18n.text('state')">{{ context.state }}</span>
+          }
+        }
+      </p>
+    </div>
+  </div>
+  <button
+    class="inspector-close"
+    type="button"
+    [attr.aria-label]="i18n.text('closeInspector')"
+    [title]="i18n.text('closeInspector')"
+    (click)="closed.emit()"
+  >
+    ×
+  </button>
+  @if (tile.fog) {
+    <p class="coverage-note">
+      {{ i18n.text(tile.country ? 'inspectorNeighbourCoverage' : 'inspectorOutsideCoverage') }}
+    </p>
+  }
+  @if (activeReading(); as reading) {
+    @let header = headerMetric();
+    @let resolution = 'resolution' in reading ? reading.resolution : undefined;
+    @let tilePopulation =
+      lensMetric() === 'pop.total' && reading.text !== '—' && reading.unit === i18n.unit('persons');
+    <div class="active-lens-reading">
+      <div class="active-lens-value">
+        @if (!tilePopulation) {
+          <span class="active-lens-label">{{ reading.label }}</span>&ngsp;
+        }
+        <strong [attr.title]="resolution">
+          @if (lensMetric() === 'terrain.class' && terrainColor()) {
+            <span class="terrain-swatch" aria-hidden="true"></span>
+          }
+          @if (reading.yieldName && reading.unit) {
+            <app-yield-icon [name]="reading.yieldName" aria-hidden="true" />
+          }
+          <span class="active-lens-measure">
+            {{ readingText(i18n, reading) }}
+            @if (tilePopulation) {
+              <span class="active-lens-scope"
+                >&ngsp;{{ i18n.text('inspectorPopulationTileScope') }}</span
+              >
+            }
+          </span>
+        </strong>
+        @if (reading.method) {
+          &ngsp;
+          <small>{{ reading.method }}</small>
+        }
+      </div>
+      @if (header) {
+        <ng-container
+          [ngTemplateOutlet]="metricInfo"
+          [ngTemplateOutletContext]="{ $implicit: header.metric, resolution }"
+        />
+        @if (tile.fog && tilePopulation && header.metric.method === 'modelled') {
+          <p class="coverage-note">{{ i18n.text('inspectorNeighbourPopulationHeadline') }}</p>
+        }
+        @if (header.value === 0 && !header.status) {
+          <small class="metric-zero-reason">{{ zeroReason(header.metric) }}</small>
+        }
+        <div
+          class="metric-more"
+          [id]="'metric-details-' + header.metric.id"
+          [hidden]="openMetric() !== header.metric.id"
+        >
+          @if (openMetric() === header.metric.id) {
+            <ng-container
+              [ngTemplateOutlet]="metricDetails"
+              [ngTemplateOutletContext]="{
+                $implicit: header.metric,
+                value: header.value,
+                status: header.status,
+                resolution,
+              }"
+            />
+          }
+        </div>
+      }
+    </div>
+  }
+  @if ((showProfileAction() && profileId()) || showReach()) {
+    <div class="tile-actions">
+      @if (showProfileAction() && profileId(); as id) {
+        <button
+          class="tile-profile"
+          type="button"
+          [attr.aria-label]="profileLabel()"
+          (click)="profile.emit(id)"
+        >
+          <svg
+            class="profile-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m12 2.5 8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5zM8.5 15.5v-4M12 15.5v-7M15.5 15.5V13"
+            />
+          </svg>
+          {{ profileShortLabel() }}
+          <svg
+            class="profile-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="m9 5 7 7-7 7"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      }
+      @if (showReach()) {
+        <button
+          class="reach-action"
+          type="button"
+          [attr.aria-label]="strategyText('strategyShowReach')"
+          (click)="startReach()"
+        >
+          <svg
+            class="reach-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="6" />
+            <path d="M12 1.8a10.2 10.2 0 0 1 10.2 10.2M12 22.2A10.2 10.2 0 0 1 1.8 12" />
+          </svg>
+          {{ strategyText('strategyReachShort') }}
+        </button>
+      }
+    </div>
+  }
+  <app-strategy-actions [tile]="index()" />
+</header>
+<div
+  class="inspector-body"
+  #inspectorBody
+  tabindex="0"
+  role="group"
+  aria-labelledby="inspector-tile-scope inspector-place-heading inspector-municipality"
+>
+  @if (tile.fog) {
+    <h3 class="country-heading">{{ i18n.text('inspectorGeography') }}</h3>
+    <dl class="tile-details">
+      <div>
+        <dt>{{ i18n.text('country') }}</dt>
+        <dd>
+          {{
+            tile.country
+              ? i18n.country(tile.country) + ' (' + tile.country + ')'
+              : i18n.text('noCountry')
+          }}
+        </dd>
+      </div>
+    </dl>
+  }
+  @if (!selectedWonders().length && tile.unesco; as features) {
+    <dl class="tile-details">
+      <div>
+        <dt>{{ i18n.text('unescoHeritage') }}</dt>
+        <dd>
+          @for (feature of features; track feature.id) {
+            <p>{{ i18n.label(feature.name) }}</p>
+          } @empty {
+            —
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+  @if (tile.lakes; as lakes) {
+    <dl class="tile-details">
+      <div>
+        <dt>
+          <span>{{ i18n.text('lakeAreaInTile') }}</span>
+        </dt>
+        <dd>
+          @for (lake of lakes; track lake.name) {
+            <p>{{ lake.name }} · {{ formatArea(lake.areaKm2, i18n.language()) }} km²</p>
+          } @empty {
+            —
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+  @for (wonder of selectedWonders(); track wonder.id) {
+    <app-wonder-card [wonder]="wonder" [credits]="state.release()!.credits" [tile]="index()" />
+  }
+  @for (group of sections(); track group.id) {
+    @if (group.id === 'yield-section') {
+      <app-tile-yields [index]="index()" (sources)="sources.emit($event)" />
+    } @else {
+      @let active = activeGroup()?.id === group.id;
+      <details
+        #disclosure
+        class="metric-group"
+        [open]="groupOpen(group.id, active)"
+        (toggle)="groupToggled(group.id, active, disclosure.open, group.metrics)"
+      >
+        <summary>
+          @let label =
+            i18n.text(group.id === 'populationModelInputs' ? 'inspectorGhslPopulation' : group.id);
+          <span class="disclosure-title" [title]="label">{{ label }}</span>
+          @if (previewText(group.preview); as preview) {
+            <span class="metric-preview"><span class="visually-hidden">, </span>{{ preview }}</span>
+          }
+          <app-disclosure-chevron />
+        </summary>
+        <ng-container
+          [ngTemplateOutlet]="metricList"
+          [ngTemplateOutletContext]="{ $implicit: group.metrics, omit: headerMetric()?.metric?.id }"
+        />
+        @if (group.statistics.length) {
+          <details
+            #statistics
+            class="terrain-statistics"
+            [open]="groupOpen('statistics', statisticsActive())"
+            (toggle)="
+              groupToggled('statistics', statisticsActive(), statistics.open, group.statistics)
+            "
+          >
+            <summary>
+              <span class="disclosure-title" [title]="i18n.text('inspectorTerrainStatistics')">
+                {{ i18n.text('inspectorTerrainStatistics') }}
+              </span>
+              <app-disclosure-chevron />
+            </summary>
+            <ng-container
+              [ngTemplateOutlet]="metricList"
+              [ngTemplateOutletContext]="{ $implicit: group.statistics }"
+            />
+          </details>
+        }
+      </details>
+    }
+  }
+  @if (provenance(); as legend) {
+    <p class="metric-provenance">{{ legend }}</p>
+  }
+  <div #inspectorEnd class="inspector-end" aria-hidden="true"></div>
+</div>
+<div class="inspector-scroll-cue" [class.visible]="moreBelow()" aria-hidden="true"></div>
+
+<ng-template #metricList let-metrics let-omit="omit">
+  @let firstZero = firstZeroMetric(metrics);
+  <dl class="metric-list">
+    @for (metric of metrics[0]?.id === omit ? metrics.slice(1) : metrics; track metric.id) {
+      @let column = inspectorColumns()[metric.id];
+      @let shortLabel = displayLabel(metric);
+      @let expanded = openMetric() === metric.id;
+      @let value = column?.data?.values[index()];
+      @let status = column?.data?.status?.[index()];
+      @let display = value != null && !status ? metricValue(metric, value) : null;
+      <div class="metric-row inspector-metric-row">
+        <dt>
+          <span class="metric-label">
+            @for (part of abbreviationParts(shortLabel, i18n.language()); track $index) {
+              @if (part.title) {
+                <button
+                  type="button"
+                  class="metric-abbreviation"
+                  [textContent]="part.word"
+                  [attr.aria-label]="part.word + ' · ' + part.title"
+                  [attr.aria-expanded]="expanded"
+                  [attr.aria-controls]="'metric-details-' + metric.id"
+                  (click)="openMetric.set(expanded ? null : metric.id)"
+                ></button>
+              } @else {
+                <ng-container>{{ part.word }}</ng-container>
+              }
+            }
+          </span>
+          @if (firstZero === metric.id) {
+            <small class="metric-zero-reason">{{ zeroReason(metric) }}</small>
+          }
+        </dt>
+        <dd class="metric-reading">
+          @if (column?.data) {
+            @if (display) {
+              <p class="metric-value">
+                <span class="metric-number">{{ display.text }}</span>
+                @if (display.unit) {
+                  <span class="metric-unit">{{ ' ' + display.unit }}</span>
+                }
+              </p>
+            } @else {
+              <p class="metric-status">
+                — <span>{{ statusText(status) }}</span>
+              </p>
+            }
+          } @else if (column?.error; as detail) {
+            <div class="metric-unavailable">
+              <p class="metric-status">— {{ i18n.text('metricLoadError') }} · {{ detail }}</p>
+              <button type="button" (click)="loadInspectorColumn(metric.id)">
+                {{ i18n.text('retry') }}
+              </button>
+            </div>
+          } @else {
+            <p class="metric-status">— {{ i18n.text('loadingMetric') }}</p>
+          }
+          <ng-container
+            [ngTemplateOutlet]="metricInfo"
+            [ngTemplateOutletContext]="{ $implicit: metric, resolution: display?.resolution }"
+          />
+        </dd>
+        <dd class="metric-more" [id]="'metric-details-' + metric.id" [hidden]="!expanded">
+          @if (expanded) {
+            <ng-container
+              [ngTemplateOutlet]="metricDetails"
+              [ngTemplateOutletContext]="{
+                $implicit: metric,
+                value,
+                status,
+                resolution: display?.resolution,
+              }"
+            />
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</ng-template>
+
+<ng-template #metricInfo let-metric let-resolution="resolution">
+  @let label = i18n.text('methodAndSources') + ': ' + i18n.label(metric.label);
+  @let expanded = openMetric() === metric.id;
+  <button
+    class="metric-info"
+    type="button"
+    [attr.aria-label]="label"
+    [title]="resolution ?? label"
+    [attr.aria-expanded]="expanded"
+    [attr.aria-controls]="'metric-details-' + metric.id"
+    (click)="openMetric.set(expanded ? null : metric.id)"
+  >
+    <span aria-hidden="true">ⓘ</span>
+  </button>
+</ng-template>
+
+<ng-template
+  #metricDetails
+  let-metric
+  let-value="value"
+  let-status="status"
+  let-resolution="resolution"
+>
+  @let label = i18n.label(metric.label);
+  @let method = i18n.label(metric.methodText);
+  @let period = formatPeriod(metric, i18n.language());
+  <p class="metric-method-kind">
+    @if (displayLabel(metric) !== label) {
+      {{ label }} ·
+    }
+    {{ i18n.method(metric.method) }}
+  </p>
+  @if (period) {
+    <p>{{ i18n.text('referencePeriod') }} · {{ period }}</p>
+  }
+  @if (resolution) {
+    <p>{{ resolution }}</p>
+  }
+  @if (metric.unit === 'nights/resident') {
+    <p>{{ i18n.unit(metric.unit) }}</p>
+  }
+  @if (metric.method === 'modelled' && typeof value === 'number' && !status) {
+    @if (value === 0) {
+      <p>{{ i18n.text('inspectorExactModelZero') }}</p>
+    } @else {
+      <p>{{ i18n.text('inspectorPublishedValue') }} · {{ publishedValue(metric, value) }}</p>
+    }
+  }
+  @if (metric.id === 'terrain.class' || metric.id === 'lowland.share') {
+    <p>{{ i18n.text('inspectorTerrainAndValleyFloor') }}</p>
+  }
+  @if (
+    metric.id === 'terrain.class' || metric.id === 'lowland.share' || metric.id === 'water.share'
+  ) {
+    <p>{{ i18n.text('inspectorOverlappingShares') }}</p>
+  }
+  @if (metric.id === 'pop.total' || metric.id === 'ghsl.pop') {
+    <p>
+      {{
+        i18n.text(
+          tile.fog ? 'inspectorNeighbourPopulationEstimates' : 'inspectorPopulationEstimates'
+        )
+      }}
+    </p>
+  }
+  <p>{{ method }}</p>
+  @for (
+    definition of metricAbbreviations(label + ' ' + method + ' ' + (period ?? ''), i18n.language());
+    track definition
+  ) {
+    <p>{{ definition }}</p>
+  }
+  @if (metric.sources.length) {
+    <div class="metric-sources">
+      @for (source of metric.sources; track source) {
+        <a [attr.href]="'#source-' + source" (click)="sources.emit({ event: $event, id: source })">
+          {{ state.creditsBySource().get(source)?.name ?? source }}
+        </a>
+      }
+    </div>
+  }
+</ng-template>

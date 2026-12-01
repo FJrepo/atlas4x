@@ -1,0 +1,134 @@
+@media (max-width: 640px) {
+  :where(app-city-panel) .city-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0 0.45rem;
+    padding-block: 0.65rem 0.55rem;
+
+    .city-badge {
+      grid-area: 2 / 1;
+      align-self: center;
+      font-size: 0.72rem;
+    }
+
+    .city-title {
+      display: contents;
+    }
+
+    .view-name {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    h2 {
+      grid-area: 2 / 2;
+    }
+
+    .hierarchy {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+
+    .city-map-toggle,
+    .close {
+      grid-row: 2;
+      align-self: center;
+    }
+
+    .city-map-toggle {
+      grid-column: 3;
+    }
+
+    .close {
+      grid-column: 4;
+    }
+  }
+
+  :where(app-city-panel) {
+    .city-map-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      min-block-size: 2rem;
+      padding-inline: 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 0.35rem;
+      color: var(--accent);
+      background: var(--surface);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 650;
+
+      &:hover,
+      &[aria-expanded='true'] {
+        background: var(--surface-hover);
+      }
+
+      span {
+        inline-size: 0.38rem;
+        block-size: 0.38rem;
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: translateY(-0.12em) rotate(45deg);
+      }
+
+      &[aria-expanded='true'] span {
+        transform: translateY(0.12em) rotate(225deg);
+      }
+    }
+
+    .city-map-controls {
+      flex: 0 1 auto;
+      max-block-size: min(15rem, 25dvh);
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 0.55rem 0.85rem;
+      border-block-end: 1px solid var(--line);
+      background: var(--surface-head);
+
+      &:has(.city-map-layers[open]) {
+        max-block-size: min(17rem, 31dvh);
+      }
+
+      .city-map-layers {
+        margin-block: 0.4rem;
+
+        summary {
+          padding-block: 0.3rem;
+          cursor: pointer;
+        }
+      }
+
+      .legend {
+        max-block-size: none;
+        margin-block-start: 0.45rem;
+      }
+    }
+  }
+}
+
+.city-map-toggle .options-icon {
+  display: none;
+}
+.city-map-toggle .options-label {
+  font-weight: inherit;
+}
+@media (width <= 420px) {
+  :where(app-city-panel) .city-head {
+    h2 {
+      overflow-wrap: normal;
+      font-size: clamp(1.05rem, 5vw, 1.4rem);
+    }
+    .city-map-toggle {
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      .options-icon {
+        display: block;
+        width: 1.15rem;
+      }
+      .options-label,
+      span {
+        display: none;
+      }
+    }
+  }
+}

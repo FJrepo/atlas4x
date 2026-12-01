@@ -1,0 +1,146 @@
+<details
+  #disclosure
+  class="metric-group yield-group"
+  [open]="sectionOpen()"
+  (toggle)="toggled(disclosure.open)"
+>
+  <summary>
+    <span class="disclosure-title" [title]="i18n.text('yields')">{{ i18n.text('yields') }}</span>
+    @let sum = total();
+    @if (sum !== null) {
+      <span class="metric-preview">
+        <span class="visually-hidden">, </span>
+        @if (sum === 0) {
+          {{ totalLabel(sum) }}
+        } @else {
+          <span class="yield-preview" role="img" [attr.aria-label]="previewLabel()">
+            @for (row of rows(); track row.name) {
+              <span
+                class="yield-preview-item"
+                [class.zero]="row.pips === 0"
+                [title]="row.label + ' ' + row.pips"
+              >
+                <app-yield-icon [name]="row.name" />
+                <strong>{{ row.pips }}</strong>
+              </span>
+            }
+          </span>
+        }
+      </span>
+    }
+    <app-disclosure-chevron />
+  </summary>
+  <p class="yield-pip-note">{{ i18n.text('yieldScoreDefinition') }}</p>
+  <dl class="metric-list yield-list">
+    @for (row of rows(); track row.name) {
+      @let open = expanded() === row.name;
+      <div class="metric-row yield-row" [attr.data-yield]="row.name">
+        <dt>{{ row.label }}</dt>
+        <dd class="metric-reading yield-reading">
+          @if (row.loading) {
+            <p class="metric-status">{{ i18n.text('loadingMetric') }}</p>
+          } @else if (row.error) {
+            <p class="metric-status">{{ i18n.text('metricLoadError') }} · {{ row.error }}</p>
+            <button type="button" (click)="loadColumn(row.name)">{{ i18n.text('retry') }}</button>
+          } @else if (row.pips !== null) {
+            <span class="yield-pips" role="img" [attr.aria-label]="pipsLabel(row.pips, row.max)">
+              @for (slot of row.slots; track slot) {
+                <app-yield-icon [name]="row.name" [class.empty]="slot >= row.pips" />
+              }
+            </span>
+            <span class="yield-count" aria-hidden="true">{{ row.pips }}</span>
+          } @else {
+            <p class="metric-status">{{ statusText(row.status) }}</p>
+          }
+          <button
+            class="metric-info"
+            type="button"
+            [attr.aria-label]="i18n.text('yieldExplainFor') + ': ' + row.label"
+            [attr.aria-expanded]="open"
+            [attr.aria-controls]="'yield-details-' + row.name"
+            (click)="toggleExplanation(row.name)"
+          >
+            <span aria-hidden="true">ⓘ</span>
+          </button>
+        </dd>
+        <dd class="metric-more yield-more" [id]="'yield-details-' + row.name" [hidden]="!open">
+          @if (open) {
+            @let trace = traces()[row.name];
+            @if (explanation(); as why) {
+              @if (why.rule) {
+                <p class="yield-rule">{{ why.rule }}</p>
+              } @else {
+                <p class="yield-rule">{{ statusText(why.status) }}</p>
+              }
+              @if (why.next) {
+                <p>{{ why.next }}</p>
+              }
+              @if (why.mismatch) {
+                <p class="yield-warning" role="note">{{ i18n.text('yieldMismatch') }}</p>
+              }
+              <p class="yield-subhead">{{ i18n.text('yieldSteps') }}</p>
+              <ol class="yield-steps">
+                @for (step of why.steps; track step.pip) {
+                  <li [class.earned]="step.earned">
+                    <app-yield-icon [name]="row.name" [class.empty]="!step.earned" />
+                    <span class="yield-step-pip">{{ step.pip }}</span>
+                    <span>≥ {{ step.threshold }}</span>
+                    @if (step.earned) {
+                      <span class="visually-hidden">· {{ i18n.text('yieldStepEarned') }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+              @if (why.formula) {
+                <p class="yield-subhead">{{ i18n.text('yieldFormula') }}</p>
+                <p class="yield-formula">{{ why.formula }}</p>
+              }
+              <p class="yield-subhead">{{ i18n.text('yieldInputs') }}</p>
+              <ul class="yield-inputs">
+                @for (input of why.inputs; track input.metric) {
+                  <li>
+                    <span>{{ input.label }}</span>
+                    <strong>{{ input.value ?? statusText(undefined) }}</strong>
+                    <small>
+                      {{ i18n.method(input.method) }} ·
+                      @if (input.factFile) {
+                        <code>{{ input.factFile }}</code>
+                      } @else {
+                        {{ i18n.text('yieldNoFactFile') }}
+                      }
+                    </small>
+                  </li>
+                }
+              </ul>
+              <p class="yield-subhead">{{ i18n.text('yieldLineage') }}</p>
+              <p class="metric-method-kind">
+                {{ i18n.method(row.metric.method) }} · <code>{{ why.ruleId }}</code>
+              </p>
+              @if (formatPeriod(row.metric, i18n.language()); as period) {
+                <p>{{ i18n.text('referencePeriod') }} · {{ period }}</p>
+              }
+              <p>{{ i18n.label(row.metric.methodText) }}</p>
+              @if (row.metric.sources.length) {
+                <div class="metric-sources">
+                  @for (source of row.metric.sources; track source) {
+                    <a
+                      [attr.href]="'#source-' + source"
+                      (click)="sources.emit({ event: $event, id: source })"
+                    >
+                      {{ state.creditsBySource().get(source)?.name ?? source }}
+                    </a>
+                  }
+                </div>
+              }
+            } @else if (trace?.error; as detail) {
+              <p class="metric-status">{{ i18n.text('yieldTraceError') }} · {{ detail }}</p>
+              <button type="button" (click)="loadTrace(row.name)">{{ i18n.text('retry') }}</button>
+            } @else {
+              <p class="metric-status" role="status">{{ i18n.text('yieldLoadingTrace') }}</p>
+            }
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</details>

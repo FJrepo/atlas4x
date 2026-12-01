@@ -1,0 +1,298 @@
+@let sections = collection();
+@let map = locator();
+@let model = sections.model;
+<dialog
+  #dialog
+  aria-labelledby="wonders-heading"
+  (cancel)="dismiss($event)"
+  (keydown.escape)="dismiss($event)"
+>
+  <header>
+    <div class="dialog-title">
+      <h2 id="wonders-heading">{{ i18n.text('wonders') }}</h2>
+      @if (!sourcesStatus()) {
+        <p class="totals">
+          <b>{{ i18n.number(wonders().length) }}</b>
+          {{ count(wonders().length, 'wonderCountOne', 'wonderCountMany') }} ·
+          <b>{{ i18n.number(sections.heritage.length) }}</b>
+          {{ count(sections.heritage.length, 'wonderPropertyOne', 'wonderPropertyMany') }} ·
+          <b>{{ i18n.number(sections.parks.length) }}</b>
+          {{ count(sections.parks.length, 'wonder_park', 'wonderParkMany') }}
+        </p>
+      }
+    </div>
+    <button type="button" class="close" [attr.aria-label]="i18n.text('close')" (click)="choose()">
+      ×
+    </button>
+    @if (!sourcesStatus()) {
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4.5 4.5" />
+        </svg>
+        <input
+          #search
+          type="search"
+          autofocus
+          [class.initial-focus]="initialFocus()"
+          [value]="query()"
+          [attr.aria-label]="i18n.text('explorerSearch')"
+          [placeholder]="i18n.text('explorerSearch')"
+          (input)="updateFilter(search.value)"
+          (blur)="initialFocus.set(false)"
+          (keydown)="initialFocus.set(false)"
+        />
+      </label>
+    }
+  </header>
+
+  <div #body class="body">
+    @if (sourcesStatus(); as status) {
+      <app-source-status [status]="status" />
+    } @else {
+      <section
+        class="results"
+        [class.sr-only]="!filter()"
+        [attr.aria-labelledby]="filter() ? 'wonder-results' : null"
+      >
+        @let matches = hits();
+        <div role="status">
+          @if (filter()) {
+            <h3 id="wonder-results" class="section-heading" [class.sr-only]="!matches.length">
+              {{ i18n.number(matches.length) }}
+              {{ count(matches.length, 'wonderResultOne', 'wonderResultMany') }}
+            </h3>
+          }
+        </div>
+        @if (filter()) {
+          @if (matches.length) {
+            <ul class="rows" role="list">
+              @for (hit of matches; track hit.wonder.id) {
+                <li
+                  appWonderRow
+                  [wonder]="hit.wonder"
+                  [site]="hit.site"
+                  [title]="title(hit.wonder)"
+                  [place]="location(hit.wonder, hit.site)"
+                  [shape]="footprints()?.get(hit.wonder.id)?.picture"
+                  (chosen)="choose(hit.wonder, $event)"
+                  (located)="choose(hit.wonder, $event, 'map')"
+                ></li>
+              }
+            </ul>
+          } @else {
+            <div class="empty">
+              <strong>{{ i18n.text('wonderEmptyTitle') }}</strong>
+              <p>{{ i18n.text('wonderNoResults') }}</p>
+              <button type="button" (click)="resetFilter()">{{ i18n.text('wonderReset') }}</button>
+            </div>
+          }
+        }
+      </section>
+      @if (!filter()) {
+        @if (sections.records.length) {
+          <section aria-labelledby="wonder-records">
+            <h3 id="wonder-records" class="sr-only">
+              {{ i18n.text('wonderRecords') }} {{ i18n.number(sections.records.length) }}
+            </h3>
+            @if (map && sections.records.length >= 2) {
+              <svg class="locator-definition" aria-hidden="true">
+                <defs><path id="wonder-austria" [attr.d]="map.path" /></defs>
+              </svg>
+            }
+            <ul
+              #recordsStrip
+              class="records"
+              [class.single]="sections.records.length === 1"
+              role="list"
+              (scroll)="updateRecordIndex(recordsStrip)"
+            >
+              @for (record of sections.records; track record.wonder.id) {
+                @let wonder = record.wonder;
+                @let stat = value(wonder);
+                @let site = wonder.sites[0];
+                <li [class.with-model]="model && record.label === 'wonderRecordPeak'">
+                  <button type="button" class="record" (click)="choose(wonder, site.tile, 'map')">
+                    <span class="record-label">{{ i18n.text(record.label) }}</span>
+                    @if (sections.records.length >= 2) {
+                      <span class="stage" [class.park]="wonder.kind === 'park'">
+                        <app-wonder-picture
+                          size="record"
+                          [picture]="picture(wonder, '160')"
+                          [shape]="footprints()?.get(wonder.id)?.picture"
+                        />
+                        @if (map) {
+                          <svg
+                            appRecordLocator
+                            class="locator"
+                            [map]="map"
+                            [point]="[site.x, site.y]"
+                            outline="wonder-austria"
+                          ></svg>
+                        }
+                      </span>
+                    }
+                    <span class="record-body">
+                      @if (stat) {
+                        <span class="record-value"
+                          >{{ stat.value }} <small>{{ stat.unit }}</small></span
+                        >
+                      }
+                      <strong class="name">{{ title(wonder) }}</strong>
+                      <span class="place">{{ location(wonder) }}</span>
+                      <span class="record-action"
+                        >{{ i18n.text('explorerShowOnMap') }}
+                        <span aria-hidden="true">›</span></span
+                      >
+                    </span>
+                  </button>
+                  @if (model && record.label === 'wonderRecordPeak') {
+                    <ng-container *ngTemplateOutlet="modelNote; context: { $implicit: model }" />
+                  }
+                </li>
+              }
+            </ul>
+            @if (sections.records.length > 1) {
+              <p class="record-position" [attr.aria-label]="i18n.text('wonderRecords')">
+                {{ i18n.number(recordIndex() + 1) }} / {{ i18n.number(sections.records.length) }}
+              </p>
+            }
+          </section>
+        }
+        @if (model && !sections.records.some(hasPeakRecord)) {
+          <ng-container *ngTemplateOutlet="modelNote; context: { $implicit: model }" />
+        }
+
+        @if (sections.great.length) {
+          <section aria-labelledby="wonder-great">
+            <h3 id="wonder-great" class="section-heading">
+              {{ i18n.text('wonderGreat') }} <span>{{ i18n.number(sections.great.length) }}</span>
+            </h3>
+            <ul class="featured" role="list">
+              @for (wonder of sections.great; track wonder.id) {
+                <li class="feature-card">
+                  <button type="button" class="feature" (click)="choose(wonder)">
+                    <span class="stage">
+                      <app-wonder-picture size="featured" [picture]="picture(wonder, '160')" />
+                    </span>
+                    <span class="feature-body">
+                      @let kind = group(wonder);
+                      <span class="group" [class]="kind">{{ groupLabel(kind) }}</span>
+                      <strong class="name">{{ title(wonder) }}</strong>
+                      <span class="place">{{ location(wonder) }}</span>
+                      @if (wonder.reason; as reason) {
+                        <span class="reason">{{ i18n.label(reason) }}</span>
+                      }
+                      <span class="record-action"
+                        >{{ i18n.text('wonderOpenDetail') }} <span aria-hidden="true">›</span></span
+                      >
+                    </span>
+                  </button>
+                  <button
+                    class="feature-pin"
+                    [appRowMapPin]="title(wonder)"
+                    (click)="choose(wonder, undefined, 'map')"
+                  ></button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (sections.parks.length || sections.heritage.length) {
+          <div class="collections" [class.both]="sections.parks.length && sections.heritage.length">
+            @if (sections.parks.length) {
+              <section aria-labelledby="wonder-parks">
+                <h3 id="wonder-parks" class="section-heading">
+                  {{ i18n.text('wonderParks') }}
+                  <span>{{ i18n.number(sections.parks.length) }}</span>
+                </h3>
+                <ol class="rows parks" role="list">
+                  @for (park of sections.parks; track park.id) {
+                    <li
+                      appWonderRow
+                      [wonder]="park"
+                      [parkMax]="sections.parks[0].statistic?.value"
+                      [title]="title(park)"
+                      [place]="location(park)"
+                      [shape]="footprints()?.get(park.id)?.picture"
+                      (chosen)="choose(park, $event)"
+                      (located)="choose(park, $event, 'map')"
+                    ></li>
+                  }
+                </ol>
+              </section>
+            }
+            @if (sections.heritage.length) {
+              <section aria-labelledby="wonder-heritage">
+                <h3 id="wonder-heritage" class="section-heading">
+                  {{ i18n.text('wonder_unesco') }}
+                  <span>{{ i18n.number(sections.heritage.length) }}</span>
+                </h3>
+                <ul class="rows heritage" role="list">
+                  @for (wonder of sections.heritage; track wonder.id) {
+                    <li
+                      appWonderRow
+                      [wonder]="wonder"
+                      [title]="title(wonder)"
+                      [place]="location(wonder)"
+                      [shape]="footprints()?.get(wonder.id)?.picture"
+                      (chosen)="choose(wonder, $event)"
+                      (located)="choose(wonder, $event, 'map')"
+                    ></li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+        }
+
+        @for (section of sections.more; track section.group) {
+          @if (section.wonders.length) {
+            <section [attr.aria-labelledby]="'more-' + section.group">
+              <h3 [id]="'more-' + section.group" class="section-heading">
+                {{ i18n.text('wonderMore') }} · {{ groupLabel(section.group) }}
+                <span>{{ i18n.number(section.wonders.length) }}</span>
+              </h3>
+              <ul class="rows" role="list">
+                @for (wonder of section.wonders; track wonder.id) {
+                  <li
+                    appWonderRow
+                    [wonder]="wonder"
+                    [title]="title(wonder)"
+                    [place]="location(wonder)"
+                    [shape]="footprints()?.get(wonder.id)?.picture"
+                    (chosen)="choose(wonder, $event)"
+                    (located)="choose(wonder, $event, 'map')"
+                  ></li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      }
+    }
+  </div>
+</dialog>
+
+<ng-template #modelNote let-point>
+  <div class="model">
+    <details>
+      <summary>
+        {{ i18n.text('wonderModelFootnote').replace('{height}', value(point)?.text ?? '—') }}
+      </summary>
+      <p>{{ i18n.text('wonderModelExplanation') }}</p>
+      @if (point.statistic; as stat) {
+        <p>{{ i18n.label(stat.method) }} · {{ i18n.label(stat.resolution) }}</p>
+      }
+      <button
+        type="button"
+        class="map-link"
+        [attr.aria-label]="i18n.text('explorerShowOnMap') + ' · ' + title(point)"
+        (click)="choose(point, undefined, 'map')"
+      >
+        <span>{{ i18n.text('explorerShowOnMap') }}</span> <span aria-hidden="true">›</span>
+      </button>
+    </details>
+  </div>
+</ng-template>

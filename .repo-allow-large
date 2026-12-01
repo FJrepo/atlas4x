@@ -1,0 +1,3 @@
+# Files larger than 1 MB that may be committed anyway (checked by scripts/check-repo.sh).
+# One repository-relative path or bash glob per line; '#' starts a comment.
+# Keep this list empty unless there is a strong reason: data never belongs in git (see README).

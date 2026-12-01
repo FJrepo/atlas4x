@@ -1,0 +1,85 @@
+// The host is `display: contents`, so the City View's sibling spacing rules do not reach this section.
+.city-yields {
+  margin-block: 0.9rem;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr));
+    gap: 0.4rem;
+    margin-block-start: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon label value'
+      'icon rank rank';
+    align-items: center;
+    gap: 0 0.45rem;
+    padding: 0.42rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    --yield-icon-size: 1.7rem;
+  }
+
+  app-yield-icon {
+    grid-area: icon;
+  }
+}
+
+.city-yields-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.city-yield-label {
+  grid-area: label;
+  font-weight: 650;
+  hyphens: none;
+}
+
+.city-yield-value {
+  grid-area: value;
+  font: 650 1.2rem / 1.1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.city-yield-rank {
+  grid-area: rank;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.city-yields-note {
+  margin-block-start: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 640px) {
+  .city-yields ul {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.35rem), 1fr));
+  }
+
+  .city-yields li {
+    grid-template-areas:
+      'icon label label'
+      'rank rank value';
+  }
+
+  .city-yield-label {
+    font-size: 0.8125rem;
+  }
+}

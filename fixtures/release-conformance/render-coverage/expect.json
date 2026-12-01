@@ -1,0 +1,31 @@
+{
+  "valid": true,
+  "fills": {
+    "absolute": {
+      "0": "#fde725",
+      "1": "#d9d5ac",
+      "2": "#d9d5ac",
+      "3": "#efefef",
+      "4": "#d9d9d9",
+      "5": "#fde725"
+    }
+  },
+  "labelAnchors": [
+    {
+      "name": "More",
+      "tile": 2
+    },
+    {
+      "name": "Tie",
+      "tile": 0
+    },
+    {
+      "name": "Fallback",
+      "tile": 5
+    },
+    {
+      "name": "Zero",
+      "tile": 3
+    }
+  ]
+}

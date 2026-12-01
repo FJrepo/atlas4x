@@ -1,0 +1,136 @@
+@let n = step();
+@let title = text(n === 4 && result() ? 'tourGondola' : titles[n]);
+@if (tour().paused()) {
+  <button
+    type="button"
+    class="resume"
+    (click)="tour().paused.set(false); expanded.set(true); resumed.emit()"
+    #compact
+  >
+    {{ text('tourResume') }} · {{ n || '◇' }}/5
+  </button>
+} @else {
+  <section
+    class="note"
+    [class.station]="n > 0"
+    [class.demo]="tour().demo()"
+    [class.expanded]="expanded()"
+    aria-labelledby="tour-title"
+  >
+    <button
+      type="button"
+      class="compact"
+      #compact
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      {{ n ? count(n) + ' · ' + title : text('tourQuestion') }}
+      <span aria-hidden="true">{{ expanded() ? '−' : '+' }}</span>
+    </button>
+    <div class="body">
+      @if (tour().demo()) {
+        <nav [attr.aria-label]="text('tourStations')">
+          @for (s of demoStops; track s) {
+            <button
+              type="button"
+              [attr.aria-label]="s ? count(s) + ' · ' + text(titles[s]) : text('tourIntroduction')"
+              [attr.aria-current]="s === n ? 'step' : null"
+              [disabled]="!!sourcesStatus()"
+              (click)="navigate.emit(s)"
+            >
+              {{ s || text('tourIntroduction') }}
+            </button>
+          }
+        </nav>
+      } @else if (n) {
+        <div class="track" aria-hidden="true">
+          @for (s of stops; track s) {
+            <i [class.hit]="s <= n"></i>
+          }
+        </div>
+      }
+      <p class="eyebrow">{{ n ? count(n) : i18n.country('AT') + ' · ' + text('tourName') }}</p>
+      <h2 id="tour-title" #heading tabindex="-1">{{ title }}</h2>
+      <div class="facts">
+        @if (sourcesStatus(); as status) {
+          <app-source-status [status]="status" />
+        } @else {
+          @switch (n) {
+            @case (0) {
+              <p>{{ text('tourInvite') }}</p>
+            }
+            @case (1) {
+              @if (scene.pendingLens()) {
+                <p>{{ text('tourLoading') }}</p>
+              } @else if (scene.activeLens()?.id === 'population') {
+                <strong>{{ text('tourUnit') }}</strong>
+                <div class="scale">
+                  <span>{{ text('tourFewer') }}</span>
+                  <span class="swatches" aria-hidden="true">
+                    @for (swatch of scene.activeStyle()?.swatches; track $index) {
+                      <i [style.background]="swatch.color"></i>
+                    }
+                  </span>
+                  <span>{{ text('tourMore') }}</span>
+                </div>
+              } @else {
+                <p>{{ text('tourMissing') }}</p>
+                <button type="button" (click)="navigate.emit(1)">{{ text('retry') }}</button>
+              }
+            }
+            @case (2) {
+              @if (field() !== null) {
+                @if (tour().factsHidden()) {
+                  <strong>{{ field() }} {{ text('inspectorPopulationTileScope') }}</strong>
+                }
+              } @else {
+                <p>{{ text(scene.pendingLens() ? 'tourLoading' : 'tourMissing') }}</p>
+                <button type="button" (click)="navigate.emit(2)">{{ text('retry') }}</button>
+              }
+            }
+            @case (3) {
+              @if (!tour().city()) {
+                <p>{{ text('tourMissing') }}</p>
+              }
+            }
+            @case (4) {
+              @if (!result() && !tour().wheel()) {
+                <p>{{ text('tourMissing') }}</p>
+              }
+            }
+          }
+        }
+      </div>
+      @if (n >= 2) {
+        <button
+          class="sheet-toggle"
+          type="button"
+          [attr.aria-expanded]="!tour().factsHidden()"
+          (click)="tour().factsHidden.set(!tour().factsHidden())"
+        >
+          {{ text(tour().factsHidden() ? 'tourShowFacts' : 'tourHideFacts') }}
+        </button>
+      }
+      <div class="actions">
+        @if (action(); as actionLabel) {
+          <button
+            type="button"
+            class="primary"
+            [disabled]="!!sourcesStatus() || (n === 4 && egg.state() === 'running')"
+            (click)="primary()"
+          >
+            {{ text(actionLabel) }}
+          </button>
+        }
+        @if (n) {
+          <button type="button" class="back" (click)="navigate.emit($any(n - 1))">
+            {{ text('tourBack') }}
+          </button>
+        }
+        <button type="button" class="exit" (click)="ended.emit(n === 5 ? 'done' : 'dismissed')">
+          {{ text(tour().demo() ? 'tourEndDemo' : n ? 'tourEnd' : 'tourFree') }}
+        </button>
+      </div>
+    </div>
+  </section>
+}

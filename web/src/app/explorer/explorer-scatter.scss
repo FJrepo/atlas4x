@@ -1,0 +1,224 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0.4rem 0.6rem 0.45rem;
+  font-size: 0.8rem;
+  background: var(--surface-head);
+  border-inline-end: 1px solid var(--line);
+}
+
+.axes,
+.encoding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+}
+
+.encoding {
+  margin-block-start: 0.25rem;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+select {
+  flex: 1;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+}
+
+select,
+button {
+  min-block-size: 1.8rem;
+  padding-inline: 0.4rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+input {
+  margin: 0;
+}
+
+button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.brush-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  flex-wrap: wrap;
+  margin-block-start: 0.28rem;
+}
+
+.map-colour-action {
+  margin-inline-start: auto;
+}
+
+.scatter-legend {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  column-gap: 0.65rem;
+  row-gap: 0.15rem;
+  margin: 0.3rem 0 0.15rem;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 50%;
+}
+
+.chart-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 5.5rem;
+}
+
+.chart,
+.annotations,
+.brush-target {
+  position: absolute;
+  inset: 0;
+}
+
+.annotations {
+  pointer-events: none;
+}
+
+.median-x,
+.median-y,
+.plot-label {
+  position: absolute;
+}
+
+.median-x {
+  border-inline-start: 1px dashed var(--text-muted);
+}
+
+.median-y {
+  border-block-start: 1px dashed var(--text-muted);
+}
+
+.plot-label {
+  padding-inline: 3px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-head) 88%, transparent);
+  border-radius: 0.2rem;
+  font:
+    500 11px / 15px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px var(--surface-head),
+    0 0 3px var(--surface-head),
+    1px 1px var(--surface-head),
+    -1px -1px var(--surface-head);
+}
+
+.median-caption {
+  color: var(--text-muted);
+  background: var(--surface-head);
+}
+
+.brush-target {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.brush-rectangle {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  border: 1px dashed var(--text-muted);
+}
+
+p,
+.median-details,
+.brush-actions span {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.median-details summary {
+  cursor: pointer;
+}
+
+.mobile-plot-tools {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  :host {
+    padding: 0.25rem 0.45rem;
+  }
+  select,
+  button {
+    min-block-size: 1.48rem;
+  }
+  .chart-frame {
+    min-block-size: 0;
+  }
+  .mobile-plot-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.15rem 0.4rem;
+    margin-block-end: 0.2rem;
+    button {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+  }
+  .axis-summary {
+    display: grid;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--text-muted);
+    span {
+      white-space: normal;
+    }
+  }
+  .mobile-colour {
+    min-inline-size: 0;
+    max-inline-size: 7rem;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    line-height: 1.15;
+    text-align: start;
+  }
+  .scatter-controls:not(.options-open) {
+    display: none;
+  }
+  .scatter-controls:not(.options-open) + .scatter-legend {
+    display: none;
+  }
+}

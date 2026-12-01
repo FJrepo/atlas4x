@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "fills": {
+    "absolute": {
+      "0": "#fde725",
+      "1": "#d9d5ac",
+      "2": "#d9d5ac"
+    }
+  },
+  "labelAnchors": [
+    {
+      "name": "Fixture",
+      "tile": 0
+    }
+  ]
+}

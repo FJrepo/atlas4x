@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.legend {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: min(16rem, 100%);
+  max-block-size: min(21rem, 40dvh);
+  overflow: auto;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+header,
+.ramp,
+.ramp-labels,
+.places li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+p,
+ul,
+ol {
+  margin: 0;
+}
+p,
+.ramp-labels {
+  color: var(--text-muted);
+}
+.ramp-labels span:first-child,
+.ramp-labels span:last-child {
+  white-space: nowrap;
+}
+
+button {
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  padding: 0 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--surface-head);
+  color: var(--ink);
+  font: inherit;
+}
+
+button:hover {
+  background: var(--surface-hover);
+}
+header button {
+  font-size: 1.05rem;
+}
+details > :not(summary) {
+  margin-block-start: 0.35rem;
+}
+summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ramp {
+  gap: 1px;
+  padding: 0;
+  list-style: none;
+}
+.ramp li,
+.ramp > span {
+  flex: 1;
+}
+.ramp li {
+  text-align: center;
+}
+.ramp span,
+.chip {
+  display: block;
+  min-block-size: 0.56rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.reach-states,
+.places {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.reach-states li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.chip {
+  inline-size: 0.8rem;
+}
+.closure {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+}
+.places li {
+  border-block-end: 1px solid var(--line);
+}
+.places button {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+}
+.places span {
+  text-align: end;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}

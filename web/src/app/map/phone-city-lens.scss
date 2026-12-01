@@ -1,0 +1,11 @@
+:host {
+  inline-size: 100%;
+  min-block-size: 2.35rem;
+  padding-inline: 0.45rem;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background-color: var(--surface);
+  font: inherit;
+  font-size: 0.8125rem;
+}

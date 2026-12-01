@@ -1,0 +1,5 @@
+schemaVersion: 1
+world: at
+# at-2026.8 adds the LM-data landmarks and the map-view sidecars; it keeps every earlier Austria canary.
+includes: [at-2026.7.yaml]
+canaries: []

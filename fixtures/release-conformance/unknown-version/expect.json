@@ -1,0 +1,7 @@
+{
+  "valid": false,
+  "error": {
+    "code": "version",
+    "path": "manifest.json"
+  }
+}

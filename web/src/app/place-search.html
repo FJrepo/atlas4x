@@ -1,0 +1,56 @@
+<svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+  <circle cx="8.5" cy="8.5" r="4.75" />
+  <path d="m12 12 4 4" />
+</svg>
+<input
+  #field
+  type="search"
+  role="combobox"
+  autocomplete="off"
+  spellcheck="false"
+  aria-autocomplete="list"
+  aria-controls="place-matches"
+  [attr.aria-label]="i18n.text('placeSearch')"
+  [attr.aria-expanded]="showResults()"
+  [attr.aria-activedescendant]="
+    showResults() && results().length ? 'place-match-' + activeIndex() : null
+  "
+  [placeholder]="i18n.text('placeSearch')"
+  [disabled]="!enabled()"
+  [attr.aria-busy]="
+    expanded() && query().trim() && !results().length && !ready() && !error() ? true : null
+  "
+  [value]="query()"
+  (input)="update(field.value)"
+  (focus)="onFocus()"
+  (blur)="expanded.set(false)"
+  (keydown)="onKey($event)"
+/>
+<div class="matches" [hidden]="!showResults()">
+  <ul id="place-matches" role="listbox" [attr.aria-label]="i18n.text('placeSearch')">
+    @for (place of results(); track place.id) {
+      <li
+        role="option"
+        [id]="'place-match-' + $index"
+        [attr.aria-selected]="$index === activeIndex()"
+        (pointerdown)="$event.preventDefault()"
+        (click)="choose(place)"
+      >
+        @let name = searchPlaceName(place);
+        @let level = placeKind(place);
+        <span class="result-title" [title]="name + ' · ' + level">
+          <span class="result-name">{{ name }}</span>
+          <span class="result-level">· {{ level }}</span>
+        </span>
+        @if (placeContext(place); as context) {
+          <small>{{ context }}</small>
+        }
+      </li>
+    }
+  </ul>
+  @if (error(); as message) {
+    <p role="status">{{ message }}</p>
+  } @else if (!results().length) {
+    <p role="status">{{ i18n.text('noPlaces') }}</p>
+  }
+</div>
