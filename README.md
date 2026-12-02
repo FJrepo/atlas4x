@@ -6,6 +6,10 @@
 
 [![Atlas4X: the hex map of Austria](docs/brand/readme-hero.webp)](https://atlas4x.pages.dev)
 
+**Watch the 34-second tour:** from a population column on a miniature board to the live atlas, its sources and Salzburg up close.
+
+https://github.com/user-attachments/assets/6a29d921-1d81-4072-bd99-b2957a4d64a3
+
 ## What you can do
 
 - **Take the 90-second tour.** Five stops take you from Vienna’s population map to the modelled view from the top cabin of the Wiener Riesenrad.
