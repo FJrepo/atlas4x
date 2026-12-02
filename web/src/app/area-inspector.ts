@@ -1,6 +1,7 @@
 import { inRegion } from './core/i18n/region-name';
 import { Component, computed, inject, input, output, resource } from '@angular/core';
 import { I18n } from './core/i18n/i18n';
+import { tileKey } from './core/grid/grid';
 import { AREA_TOTALS, areaTotals } from './core/release/area-totals';
 import { placeLevelKey, type Place } from './core/release/places';
 import type { Release } from './core/release/release';
@@ -31,6 +32,11 @@ export class AreaInspector {
   protected readonly exploreLabel = computed(() =>
     this.i18n.text('exploreRegion').replace('{where}', inRegion(this.name(), this.i18n.language())),
   );
+  protected readonly inspectLabel = computed(() => {
+    const { q, r } = this.release().tiles;
+    const { tile } = this.area();
+    return this.i18n.text('inspectNamedHex').replace('{tile}', tileKey(q[tile], r[tile]));
+  });
   protected readonly totals = resource({
     params: () => ({ release: this.release(), area: this.area() }),
     loader: async ({ params: { release, area } }) => {
@@ -41,7 +47,11 @@ export class AreaInspector {
       return areaTotals(table, area.id, area.level, release.units);
     },
   });
-  protected readonly metricValue = inspectorMetricValue;
+  protected metricValue(metric: Parameters<typeof inspectorMetricValue>[1], value: number) {
+    return inspectorMetricValue(this.i18n, metric, value, {
+      compactModelled: metric.unit === 'MIO EUR',
+    });
+  }
 
   protected statusText(status?: string): string {
     return statusText(this.i18n, status);

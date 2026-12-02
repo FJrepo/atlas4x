@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { center, WIDTH } from '../src/app/core/grid/grid';
+import type {} from '../src/app/app';
 
 const aliases = new URL('../../data/releases/aliases.json', import.meta.url);
 const edition = existsSync(aliases) && JSON.parse(readFileSync(aliases, 'utf8')).at;
@@ -68,6 +70,7 @@ for (const [width, height] of [
       await page.goto('/?release=at&lang=de&lens=density');
       const dock = page.locator('.lens-cluster');
       await expect(dock.locator('.lens-menu-short')).toHaveText('Bevölkerungsdichte');
+      await expect(dock.locator('.lens-menu-trigger .panel-chevron')).toBeVisible();
       await fitsWidth(dock);
       await wholeWord(dock.locator('.lens-menu-short'), 'Bevölkerungsdichte');
       await wholeWord(dock.locator('.layers-trigger'), 'Ebenen');
@@ -108,6 +111,7 @@ for (const [width, height] of [
         await sources.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
       ).toBeLessThanOrEqual(30);
     });
+
     test('neighbour actions and expanded method details have a single reachable reading area', async ({
       page,
     }) => {
@@ -216,3 +220,63 @@ for (const [width, height] of [
     });
   });
 }
+
+test.describe('Phone map framing at 390px', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  test('refits after dismissal and respects manual movement inside a tile sheet', async ({
+    page,
+  }) => {
+    test.skip(!existsSync(unitsFile), 'Uses the installed Austrian geography');
+    const view = () => page.evaluate(() => window.__atlas?.view);
+    await page.goto('/?lang=en');
+    await expect.poll(() => page.evaluate(() => window.__atlas?.ready)).toBe(true);
+    const tourView = await view();
+    await page.getByRole('button', { name: 'Explore freely' }).tap();
+    await expect.poll(view).not.toEqual(tourView);
+    const freeView = await view();
+    await page.goto('/?lang=en');
+    await expect.poll(view).toEqual(freeView);
+
+    const sheet = page.locator('#atlas-inspector');
+    const close = sheet.getByRole('button', { name: 'Close tile inspector' });
+    const map = page.getByRole('region', { name: 'Map', exact: true });
+    const openTile = async () => {
+      await map.press('ArrowRight');
+      await expect(close).toBeVisible();
+    };
+    await openTile();
+    const selected = await page.evaluate(() => window.__atlas!.selected!);
+    const point = center(...(selected.split('_').map(Number) as [number, number]));
+    await expect
+      .poll(() =>
+        page.evaluate(
+          ({ point: [x, y], width }) => {
+            const { view, viewport } = window.__atlas!;
+            const cx = viewport.width / 2 + ((x - view!.x) * view!.zoom) / width;
+            const cy = viewport.height / 2 - ((y - view!.y) * view!.zoom) / width;
+            const tools = document.querySelector('.map-tools')!.getBoundingClientRect();
+            const sheet = document.querySelector('#atlas-inspector')!.getBoundingClientRect();
+            return cx > 0 && cx < viewport.width && cy > tools.bottom && cy < sheet.top;
+          },
+          { point, width: WIDTH },
+        ),
+      )
+      .toBe(true);
+    await close.tap();
+    await expect.poll(view).toEqual(freeView);
+
+    await openTile();
+    const beforeZoom = await view();
+    await page.locator('.map-tools button').first().tap();
+    await expect.poll(view).not.toEqual(beforeZoom);
+    const zoomed = await view();
+    await close.tap();
+    await expect(sheet).toHaveCount(0);
+    await expect.poll(view).toEqual(zoomed);
+  });
+});

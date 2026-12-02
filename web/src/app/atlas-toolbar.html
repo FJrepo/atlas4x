@@ -170,10 +170,22 @@
 </div>
 
 <ng-template #layerNames>
-  @if (activeLayers().length) {
-    <div class="layer-names" aria-hidden="true">
-      @for (layer of activeLayers(); track layer.label) {
-        <span>
+  @if (layerStatus().length || (!map.phoneControls() && dockLayerToggles().length)) {
+    <div class="layer-names">
+      @if (!map.phoneControls()) {
+        @for (layer of dockLayerToggles(); track layer.label) {
+          <button
+            type="button"
+            [attr.aria-label]="i18n.text(layer.label)"
+            [attr.aria-pressed]="layer.checked"
+            (click)="layer.change(!layer.checked)"
+          >
+            {{ i18n.text(layer.shortLabel ?? layer.label) }}
+          </button>
+        }
+      }
+      @for (layer of layerStatus(); track layer.label) {
+        <span aria-hidden="true">
           {{
             i18n.text(
               map.phoneControls() && layer.label === 'transport'

@@ -18,6 +18,11 @@
       <p id="inspector-tile-scope" class="tile-kicker tile-id">
         {{ i18n.text('inspectorTileAddress') }} <span class="tile-key">{{ tile.key }}</span>
       </p>
+      @if (context.tileMunicipality; as municipality) {
+        <p class="tile-majority">
+          {{ i18n.text('inspectorTileMajority').replace('{name}', municipality) }}
+        </p>
+      }
       <h2 id="inspector-place-heading">{{ heading() }}</h2>
       @if (featureReading(); as reading) {
         <p class="tile-admin">
@@ -192,12 +197,7 @@
         </button>
       }
       @if (showReach()) {
-        <button
-          class="reach-action"
-          type="button"
-          [attr.aria-label]="strategyText('strategyShowReach')"
-          (click)="startReach()"
-        >
+        <button class="reach-action" type="button" (click)="startReach()">
           <svg
             class="reach-icon"
             viewBox="0 0 24 24"
@@ -272,7 +272,12 @@
     </dl>
   }
   @for (wonder of selectedWonders(); track wonder.id) {
-    <app-wonder-card [wonder]="wonder" [credits]="state.release()!.credits" [tile]="index()" />
+    <app-wonder-card
+      [wonder]="wonder"
+      [credits]="state.release()!.credits"
+      [tile]="index()"
+      [detailsRequest]="wonderDetails()?.id === wonder.id ? wonderDetails() : undefined"
+    />
   }
   @for (group of sections(); track group.id) {
     @if (group.id === 'yield-section') {
@@ -489,5 +494,38 @@
         </a>
       }
     </div>
+  }
+  @if (metric.id === 'pop.total' && populationComparison(); as comparison) {
+    @let column = inspectorColumns()[comparison.id];
+    @let comparisonValue = column?.data?.values[index()];
+    @let comparisonStatus = column?.data?.status?.[index()];
+    <details class="population-comparison">
+      <summary>
+        {{ i18n.text('inspectorGhslComparison') }} ·
+        @if (comparisonValue != null && !comparisonStatus) {
+          {{ readingText(i18n, metricValue(comparison, comparisonValue)) }}
+        } @else if (column?.error) {
+          {{ i18n.text('metricLoadError') }}
+        } @else if (column?.data) {
+          {{ statusText(comparisonStatus) }}
+        } @else {
+          {{ i18n.text('loadingMetric') }}
+        }
+      </summary>
+      @if (column?.error) {
+        <button type="button" (click)="loadInspectorColumn(comparison.id)">
+          {{ i18n.text('retry') }}
+        </button>
+      } @else {
+        <ng-container
+          [ngTemplateOutlet]="metricDetails"
+          [ngTemplateOutletContext]="{
+            $implicit: comparison,
+            value: comparisonValue,
+            status: comparisonStatus,
+          }"
+        />
+      }
+    </details>
   }
 </ng-template>

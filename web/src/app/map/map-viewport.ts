@@ -76,6 +76,8 @@ export class MapViewport {
   private tooltipSize = { width: 0, height: 0 };
   private observedOverlays = new Set<Element>();
   private drawer: Element | null = null;
+  private phoneSheetRevision?: number;
+  private phoneTourRevision?: number;
   private layout: readonly ScreenArea[] = [];
   private readonly visibleArea = signal<ScreenArea | undefined>(undefined, { equal: sameArea });
   private fitBounds?: Bbox;
@@ -187,9 +189,10 @@ export class MapViewport {
 
     this.layoutObserver = new ResizeObserver((entries) => {
       const previous = this.layout[0];
-      this.measureLayout(true);
+      const changed = this.measureLayout(true);
       if (
         !sameArea(previous, this.layout[0]) ||
+        (changed && this.phoneSheetRevision !== undefined) ||
         entries.some(({ target }) => target.matches('.inspector'))
       )
         this.onResize?.();
@@ -226,6 +229,13 @@ export class MapViewport {
       bounds,
       this.releaseBounds,
       this.fittingCoverage ? this.coverageHexes : undefined,
+    );
+  }
+
+  get phoneTourViewUntouched(): boolean {
+    return (
+      this.phoneTourRevision !== undefined &&
+      this.phoneTourRevision === this.renderer?.camera.userViewRevision
     );
   }
 
@@ -270,7 +280,7 @@ export class MapViewport {
     const { left, right } = space;
     const { top, bottom, right: workspaceRight } = workspace.getBoundingClientRect();
     // Short desktop inspectors leave usable canvas below the panel.
-    const strip = this.phoneInspectorArea(space, this.boxes(map, mapControls));
+    const strip = this.phoneInspectorArea(space);
     const area = strip ?? { left, top, right: Math.max(right, workspaceRight), bottom };
     const overlays = this.boxes(workspace, `${mapControls}, .inspector, app-explorer-panel`);
     const camera = this.renderer!.camera;
@@ -287,8 +297,10 @@ export class MapViewport {
       const [west, north] = camera.screenToWorld(0, 0);
       const x = ((point[0] - west) * zoom) / WIDTH;
       const y = ((north - point[1]) * zoom) / WIDTH;
-      if (x < strip.left || x > strip.right || y < strip.top || y > strip.bottom) {
-        camera.frame(point, zoom, strip);
+      const coversCentre = ({ left, top, right, bottom }: ScreenArea) =>
+        x > left && x < right && y > top && y < bottom;
+      if (!coversCentre(strip) || overlays.some(coversCentre)) {
+        camera.frame(point, zoom, mapFit(strip, overlays, 1, 1).area);
       }
     }
   }
@@ -297,22 +309,22 @@ export class MapViewport {
     if (!this.workspace!.checkVisibility({ visibilityProperty: true })) return;
     const [area, ...overlays] = this.layout;
     const renderer = this.renderer!;
-    const strip = this.phoneInspectorArea(area, overlays);
+    const strip = this.phoneInspectorArea(area);
     if (renderer.camera.centreWonder(point, strip ?? area, overlays)) {
       renderer.pulseClampedSelection(tile);
     }
   }
 
-  private phoneInspectorArea(
-    space: ScreenArea,
-    controls: readonly ScreenArea[],
-  ): ScreenArea | undefined {
+  private phoneInspectorArea(space: ScreenArea): ScreenArea | undefined {
     if (!this.phoneControls() || this.shortScreen()) return undefined;
     const workspace = this.workspace!.parentElement!;
     if (workspace.matches('.touring, .explorer-open, .riesenrad-open')) return undefined;
-    const sheet = workspace.querySelector('#atlas-inspector:has(> app-tile-inspector)');
+    const sheet = workspace.querySelector('#atlas-inspector');
     if (!sheet) return undefined;
-    const top = controls.reduce((edge, control) => Math.max(edge, control.bottom), space.top);
+    const top = this.boxes(this.workspace!, '.map-tools, [appMapLegend]').reduce(
+      (edge, control) => Math.max(edge, control.bottom),
+      space.top,
+    );
     const bottom = sheet.getBoundingClientRect().top;
     return bottom > top ? { left: space.left, right: space.right, top, bottom } : undefined;
   }
@@ -338,26 +350,41 @@ export class MapViewport {
     const overlays = note ? [...controls, note] : controls;
     const area =
       note && this.phoneControls() ? phoneTourArea(workspace, note, controls) : workspace;
-    const drawer = this.workspace!.parentElement!.querySelector('.inspector');
+    const shell = this.workspace!.parentElement!;
+    const drawer = shell.querySelector('.inspector');
     const drawerChanged = drawer !== this.drawer;
     this.drawer = drawer;
+    const phone = this.phoneControls() && !this.shortScreen();
+    const camera = this.renderer!.camera;
+    const revision = camera.userViewRevision;
+    this.phoneTourRevision = phone && note ? (this.phoneTourRevision ?? revision) : undefined;
+    const phoneSheet = phone && (drawer || shell.classList.contains('explorer-open'));
+    const sheetClosed = phone && !phoneSheet && this.phoneSheetRevision !== undefined;
+    const restorePhoneFit = sheetClosed && !note && this.phoneSheetRevision === revision;
+    this.phoneSheetRevision = phoneSheet ? (this.phoneSheetRevision ?? revision) : undefined;
     const layout = [area, ...overlays];
     if (
       this.layout.length === layout.length &&
       this.layout.every((box, i) => sameArea(box, layout[i]))
-    )
+    ) {
+      if (restorePhoneFit) camera.fit();
       return false;
+    }
     this.layout = layout;
     this.visibleArea.set(area);
     this.renderer!.setLabelExclusions(overlays);
     const sideDrawerChanged = drawerChanged && !this.compactWorkspace() && this.fittingCoverage;
     const animate =
       sideDrawerChanged && !this.window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.renderer!.camera.setVisibleArea(
+    camera.setVisibleArea(
       area,
       overlays,
-      refit && (!drawerChanged || sideDrawerChanged) && (animate ? 'animate' : true),
+      refit &&
+        !sheetClosed &&
+        (!drawerChanged || sideDrawerChanged) &&
+        (animate ? 'animate' : true),
     );
+    if (restorePhoneFit) camera.fit();
     return true;
   }
 

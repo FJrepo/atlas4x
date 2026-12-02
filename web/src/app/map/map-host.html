@@ -46,14 +46,10 @@
       <p class="tooltip-landmark">{{ landmark.name }}</p>
     }
     <p>
-      @if (place()) {
-        {{ i18n.text('tileAddress') }} {{ tile.key }}
-      } @else {
-        <strong>{{ tile.key }}</strong>
-      }
       @if (tile.municipality && tile.municipality !== place()?.name) {
-        · {{ tile.municipality }}
+        <strong>{{ tile.municipality }}</strong> ·
       }
+      <span class="tooltip-tile">{{ i18n.text('inspectorTileAddress') }} {{ tile.key }}</span>
     </p>
     @if (tile.terrain) {
       <p>{{ tile.terrain }}</p>
@@ -61,7 +57,7 @@
     <p>
       {{ tile.label }} ·
       @if (tile.value !== null) {
-        {{ tile.value }} {{ scene.legendUnit() }}
+        {{ tile.value }} {{ tile.unit }}
         @if (tile.status) {
           · {{ statusText(tile.status) }}
         }

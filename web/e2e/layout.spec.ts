@@ -325,7 +325,7 @@ test('the desktop dock stays in place during zoom, pan and inspector changes', a
     });
   const initial = await geometry();
   const [bar, ...controls] = initial;
-  expect(bar).toMatchObject({ x: 0, width: 1440, height: 48 });
+  expect(bar).toMatchObject({ x: 0, width: 1440, height: 50 });
   expect(bar.y + bar.height).toBe(900);
   for (const [index, control] of controls.entries()) {
     expect(control.y).toBeGreaterThanOrEqual(bar.y);

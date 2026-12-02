@@ -13,7 +13,7 @@
         {{ feature.kind === 'unesco' ? i18n.text('inspectorUnescoBadge') : heading(feature.kind) }}
       </span>
     </div>
-    <details>
+    <details #details [open]="detailsOpen()" (toggle)="detailsOpen.set(details.open)">
       <summary>
         <app-disclosure-chevron />
         {{ i18n.text('inspectorDetailsSources') }}

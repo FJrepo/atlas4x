@@ -37,7 +37,9 @@ it('opens the municipality named in the inspector, including a place chosen in C
             ],
           }),
           tile: () => ({ key: '604_647', municipality: 'Leonding', municipalityId: 'AT:leonding' }),
-          tileAdmin: () => ({ status: 'market' }),
+          tileAdmin: (_index: number, id?: string) => ({
+            status: id === 'AT:traun' ? 'town' : 'market',
+          }),
         },
       },
     ],
@@ -80,9 +82,12 @@ it('opens the municipality named in the inspector, including a place chosen in C
     expect(root.querySelector('h2')?.textContent).toBe('Traun');
     expect(root.querySelector('.tile-id')?.textContent?.trim()).toBe('Kartenfeld 604_647');
     expect(root.querySelector('.tile-admin')?.textContent?.replace(/\s+/gu, ' ').trim()).toBe(
-      'Marktgemeinde Leonding',
+      'Stadtgemeinde',
     );
-    expect(root.querySelector('.tile-admin-status')?.textContent?.trim()).toBe('Marktgemeinde');
+    expect(root.querySelector('.tile-admin-status')?.textContent?.trim()).toBe('Stadtgemeinde');
+    expect(root.querySelector('.tile-majority')?.textContent?.trim()).toBe(
+      'Größter Gemeindeanteil im Kartenfeld: Leonding',
+    );
     expect(action.textContent?.trim()).toBe('Stadtprofil');
     expect(action.getAttribute('aria-label')).toBe('Stadtprofil Traun');
     action.click();
@@ -91,7 +96,7 @@ it('opens the municipality named in the inspector, including a place chosen in C
     fixture.detectChanges();
     expect(root.querySelector('.tile-id')?.textContent?.trim()).toBe('Map tile 604_647');
     expect(root.querySelector('.tile-admin')?.textContent?.replace(/\s+/gu, ' ').trim()).toBe(
-      'Leonding (Market town)',
+      'Town',
     );
     expect(action.textContent?.trim()).toBe('City profile');
     expect(action.getAttribute('aria-label')).toBe('Traun city profile');
@@ -259,15 +264,16 @@ it('distinguishes allocated population from the GHSL grid and keeps missing valu
   expect(headline.textContent?.replace(/\s+/gu, ' ').trim()).toBe(
     '≈ 8 Personen in diesem Kartenfeld',
   );
-  const inputs = [...root.querySelectorAll<HTMLDetailsElement>('.metric-group')].at(-1)!;
-  inputs.open = true;
-  inputs.dispatchEvent(new Event('toggle'));
+  expect(root.querySelector('.population-comparison')).toBeNull();
+  headline.closest('.active-lens-reading')!.querySelector('button')!.click();
   await fixture.whenStable();
   fixture.detectChanges();
-  expect(inputs.querySelector('.metric-label')?.textContent?.trim()).toBe(
-    'GHSL-Bevölkerungsmodell',
-  );
-  expect(inputs.querySelector('.metric-value')?.textContent).toContain('≈ 14');
+  expect(
+    root
+      .querySelector('.population-comparison > summary')
+      ?.textContent?.replace(/\s+/gu, ' ')
+      .trim(),
+  ).toBe('Vergleich: GHSL-Modell · ≈ 14 Personen');
 
   fixture.componentRef.setInput('index', 1);
   fixture.detectChanges();

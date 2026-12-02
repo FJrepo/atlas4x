@@ -45,13 +45,9 @@
           <option value="" [selected]="parent() === ''">
             {{ i18n.text('explorerAllParents') }}
           </option>
-          @for (group of parents(); track group.level) {
+          @for (group of parents(); track group.label) {
             @if (group.options.length) {
-              <optgroup
-                [label]="
-                  i18n.text(group.level === 'state' ? 'explorerStates' : 'explorerDistricts')
-                "
-              >
+              <optgroup [label]="i18n.text(group.label)">
                 @for (unit of group.options; track unit.id) {
                   <option [value]="unit.id" [selected]="parent() === unit.id">
                     {{ unit.name }}

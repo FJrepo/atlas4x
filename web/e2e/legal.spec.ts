@@ -22,25 +22,26 @@ for (const [width, height] of [
 
       const link = page.locator('footer.bottom-bar').getByRole('link', { name: title });
       await expect(link).toBeInViewport({ ratio: 1 });
-      if (width <= 640) {
-        const splitWords = await link.locator('span').evaluate(async (label) => {
-          await document.fonts.ready;
-          const text = label.firstChild!;
-          const bounds = label.closest('a')!.getBoundingClientRect();
-          const range = document.createRange();
-          return [...text.textContent!.matchAll(/\S+/g)].flatMap((word) => {
-            range.setStart(text, word.index);
-            range.setEnd(text, word.index + word[0].length);
-            const rects = range.getClientRects();
-            return rects.length === 1 &&
-              rects[0].left >= bounds.left - 1 &&
-              rects[0].right <= bounds.right + 1
-              ? []
-              : [word[0]];
-          });
+      const clippedWords = await link.locator('span').evaluate(async (label) => {
+        await document.fonts.ready;
+        const text = label.firstChild!;
+        const bounds = label.closest('a')!.getBoundingClientRect();
+        const dock = label.closest('footer')!.getBoundingClientRect();
+        const range = document.createRange();
+        return [...text.textContent!.matchAll(/\S+/g)].flatMap((word) => {
+          range.setStart(text, word.index);
+          range.setEnd(text, word.index + word[0].length);
+          const rects = range.getClientRects();
+          return rects.length === 1 &&
+            rects[0].left >= bounds.left - 1 &&
+            rects[0].right <= bounds.right + 1 &&
+            rects[0].top >= dock.top - 1 &&
+            rects[0].bottom <= Math.min(dock.bottom, innerHeight) + 1
+            ? []
+            : [word[0]];
         });
-        expect(splitWords).toEqual([]);
-      }
+      });
+      expect(clippedWords).toEqual([]);
       const navigation = page.waitForResponse(
         (response) =>
           response.request().isNavigationRequest() &&

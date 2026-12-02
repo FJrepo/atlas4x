@@ -86,9 +86,7 @@
   }
 
   @media (max-width: 640px) and (height > 32rem) {
-    .workspace:not(.touring, .explorer-open, .riesenrad-open):has(
-        > .inspector > app-tile-inspector
-      ) {
+    .workspace:not(.touring, .explorer-open, .riesenrad-open):has(> #atlas-inspector) {
       // Reserve space for the controls and a close-zoom hex above the sheet.
       grid-template-rows: minmax(0, 1fr) min(70dvh, max(0px, calc(100% - 8rem)));
 

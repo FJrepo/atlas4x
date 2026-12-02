@@ -1,6 +1,7 @@
 import { isInt32, tileKey, type CanonicalDirection } from '../core/grid/grid';
 import type { Lens, Release } from '../core/release/release';
 import type { Closure } from './movement-graph';
+import { reachLabel } from './strategy-i18n';
 
 export const CHOKEPOINT_LENS: Lens = {
   id: 'chokepoints',
@@ -11,7 +12,7 @@ export const CHOKEPOINT_LENS: Lens = {
 export const REACH_LENS: Lens = {
   id: 'reachability',
   metric: 'terrain.reachability',
-  label: { de: 'Erreichbarkeit', en: 'Reachability' },
+  label: reachLabel,
   palette: 'categorical',
 };
 

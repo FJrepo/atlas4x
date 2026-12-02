@@ -101,11 +101,12 @@ e2e-smoke: web-deps ## Playwright smoke tests with mock editions (npm run e2e-sm
 clean-procs: ## Stop owned test and build processes for this worktree
 	@scripts/test-run.sh clean
 
-check: ## Repository guards (data/, >1 MB, data extensions, gitleaks) + web formatting + shellcheck
+check: ## Repository guards + web formatting + shellcheck + release notes test
 	@scripts/check-repo.sh
 	@scripts/test-check-local-paths.sh
 	@scripts/check-format.sh
 	@scripts/shellcheck.sh
+	@scripts/test-release-notes.sh
 
 shellcheck: ## Lint the Bash scripts with the pinned shellcheck image
 	@scripts/shellcheck.sh

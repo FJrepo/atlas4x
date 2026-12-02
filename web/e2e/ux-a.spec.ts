@@ -178,11 +178,17 @@ test.describe('German desktop', () => {
     });
     await expect(area.locator('dd').first()).toContainText(`${people} Personen`);
     await expect(page.getByRole('complementary', { name: 'Felddetails' })).toHaveCount(0);
-    await expect(area.getByRole('button', { name: 'Kartenfeld untersuchen' })).toBeInViewport({
-      ratio: 1,
+    const { q, r } = JSON.parse(readFileSync(new URL(`${at}/tiles/index.json`, releases), 'utf8'));
+    const tile = units.labelTile[units.name.indexOf('Graz-Umgebung')];
+    const key = `${q[tile]}_${r[tile]}`;
+    const inspect = area.getByRole('button', {
+      name: `Kartenfeld ${key} untersuchen`,
+      exact: true,
     });
+    await expect(inspect).toBeInViewport({ ratio: 1 });
     await screen(page, 'graz-umgebung');
-    await area.getByRole('button', { name: 'Kartenfeld untersuchen' }).click();
+    await inspect.click();
+    await expect.poll(() => page.evaluate(() => window.__atlas?.selected)).toBe(key);
     await expect(area).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Felddetails' })).toBeVisible();
   });

@@ -55,6 +55,8 @@ export type TourTarget = 'field' | 'wheel' | null;
 export interface MapCamera {
   /** Zoom of the fitted overview, in CSS pixels per hex. */
   readonly fitZoom: number;
+  readonly userViewRevision: number;
+  fit(): void;
   fitBbox(bbox: Bbox, releaseBbox: Bbox, hexes?: readonly Point[]): void;
   getView(): MapView;
   setView(view: MapView): void;

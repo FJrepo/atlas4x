@@ -35,6 +35,36 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: join(screenshots, `b-${name}.png`), animations: 'disabled' });
 }
 
+test('Details opens the named wonder and expands its card, while the pin focuses the map', async ({
+  page,
+}) => {
+  const { trigger, dialog, search } = await openIndex(page, 'dark');
+  const name = 'Festung Hohensalzburg';
+  await search.fill(name);
+  const details = dialog.getByRole('button', { name: /^Festung Hohensalzburg /u });
+  const pin = dialog.getByRole('button', { name: `Auf der Karte zeigen · ${name}`, exact: true });
+  await details.click();
+  const inspector = page.locator('#atlas-inspector');
+  const card = inspector
+    .locator('app-wonder-card')
+    .filter({ has: page.getByRole('heading', { name, exact: true, level: 3 }) });
+  await expect(inspector.getByRole('heading', { level: 2 })).toHaveText(name);
+  await expect(card.locator('details')).toHaveAttribute('open', '');
+  await expect(inspector.locator('.inspector-body')).toBeFocused();
+  const tile = await page.evaluate(() => window.__atlas!.selected);
+  await card.locator('summary').click();
+  await expect(card.locator('details')).not.toHaveAttribute('open');
+  await trigger.click();
+  await details.click();
+  await expect(card.locator('details')).toHaveAttribute('open', '');
+  await trigger.click();
+  await pin.click();
+  await expect(inspector.getByRole('heading', { level: 2 })).toHaveText(name);
+  await expect(card.locator('details')).not.toHaveAttribute('open');
+  await expect(page.locator('.map-canvas')).toBeFocused();
+  expect(await page.evaluate(() => window.__atlas!.selected)).toBe(tile);
+});
+
 for (const [name, width, height, theme] of [
   ['desk-dark', 1440, 900, 'dark'],
   ['desk-light', 1440, 900, 'light'],

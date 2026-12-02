@@ -38,8 +38,15 @@ const UNITS: Record<string, Record<Language, string>> = {
   pips: { en: 'yield pips', de: 'Ertragspunkte' },
 };
 
-export function unitLabel(unit: string | null | undefined, language: Language): string {
+export function unitLabel(
+  unit: string | null | undefined,
+  language: Language,
+  count?: number,
+): string {
   if (!unit) return '';
+  if (unit === 'monuments' && count !== undefined && Math.abs(count) === 1) {
+    return language === 'de' ? 'Denkmal' : 'monument';
+  }
   return UNITS[unit]?.[language] ?? unit;
 }
 
@@ -131,8 +138,8 @@ export class I18n {
   text(key: Message): string {
     return messageText(key, this.language());
   }
-  unit(unit: string | null | undefined): string {
-    return unitLabel(unit, this.language());
+  unit(unit: string | null | undefined, count?: number): string {
+    return unitLabel(unit, this.language(), count);
   }
   method(method: string): string {
     return methodLabel(method, this.language());

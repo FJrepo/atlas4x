@@ -498,7 +498,8 @@ for (const viewport of [
       }
 
       const rows = body.locator('.metric-group > summary');
-      await expect(rows).toHaveCount(8);
+      await expect(rows).toHaveCount(7);
+      await expect(rows.getByText('GHSL-Bevölkerungsmodell', { exact: true })).toHaveCount(0);
       await expect(body.locator('.metric-group[open] > summary')).toHaveText(/Gelände/);
       const scrollTop = () => sheet.evaluate((el) => el.scrollTop);
       const headerTop = (await header.boundingBox())!.y;
@@ -691,7 +692,7 @@ for (const [width, height, theme, language] of scenarios) {
         de ? '≈ 1.367 Personen' : '≈ 1,367 people',
       );
       const reach = header.getByRole('button', {
-        name: de ? 'Erreichbarkeit zeigen' : 'Show reachability',
+        name: de ? 'Bewegungsreichweite' : 'Movement range',
       });
       await expect(reach).toBeVisible();
       const econ = inspector.locator('.metric-group').filter({
@@ -896,7 +897,7 @@ for (const [language, width, height] of [
         name: de ? 'Stadtprofil Wien' : 'Vienna city profile',
       });
       const reach = header.getByRole('button', {
-        name: de ? 'Erreichbarkeit zeigen' : 'Show reachability',
+        name: de ? 'Bewegungsreichweite' : 'Movement range',
       });
       await expect(reach).toBeVisible();
       const [readingBox, profileBox, reachBox] = await Promise.all([
@@ -909,7 +910,7 @@ for (const [language, width, height] of [
       expect(profileBox!.width).toBeCloseTo(reachBox!.width, 0);
       expect(profileBox!.height).toBeGreaterThanOrEqual(36);
       await expect(profile).toHaveText(de ? 'Stadtprofil' : 'City profile');
-      await expect(reach).toHaveText(de ? 'Erreichbarkeit' : 'Reachability');
+      await expect(reach).toHaveText(de ? 'Bewegungsreichweite' : 'Movement range');
 
       const population = inspector.locator('.metric-group').filter({
         has: page.getByText(de ? 'Bevölkerung' : 'Population', {
@@ -1083,7 +1084,7 @@ for (const [language, width, height] of [
   });
 }
 
-test('labels both population estimates and explains neighbour coverage before the readings', async ({
+test('keeps the GHSL comparison in population method details and explains neighbour coverage', async ({
   page,
 }) => {
   test.skip(!realAustria, 'Requires the published Austria release');
@@ -1092,14 +1093,16 @@ test('labels both population estimates and explains neighbour coverage before th
   const inspector = page.locator('app-tile-inspector');
   await expect(inspector.locator('.active-lens-reading')).toContainText('in diesem Kartenfeld');
   await expect(inspector.locator('.active-lens-measure')).toContainText('≈');
+  await expect(inspector.getByText('Vergleich: GHSL-Modell', { exact: false })).toHaveCount(0);
   await inspector.locator('.active-lens-reading .metric-info').press('Enter');
-  await expect(inspector.locator('[id="metric-details-pop.total"]')).toContainText(
-    'direkt aus dem Raster',
+  const method = inspector.locator('[id="metric-details-pop.total"]');
+  await expect(method).toContainText('direkt aus dem Raster');
+  const comparison = method.locator('.population-comparison');
+  await expect(comparison.locator('summary')).toHaveText(
+    /^Vergleich: GHSL-Modell · ≈ [\d.]+ Personen$/u,
+    { useInnerText: true },
   );
-  await openGroup(inspector, 'GHSL-Bevölkerungsmodell');
-  const row = inspector.locator('[id="metric-details-ghsl.pop"]').locator('..');
-  await expect(row.locator('.metric-label')).toHaveText('GHSL-Bevölkerungsmodell');
-  await expect(row.locator('.metric-value')).toContainText('≈');
+  await expect(comparison).not.toHaveAttribute('open');
   await page.goto('/?release=at&lang=de&tile=586_634&lens=population');
   await expect(inspector.getByRole('heading', { level: 2 })).toHaveText(
     'Deutschland · Nachbargebiet',

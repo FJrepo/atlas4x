@@ -431,3 +431,12 @@
     overflow-wrap: normal;
   }
 }
+.tile-majority {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.population-comparison > summary {
+  cursor: pointer;
+  font-weight: 650;
+}

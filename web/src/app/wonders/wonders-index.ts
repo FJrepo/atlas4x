@@ -40,7 +40,6 @@ const PARK_SHARE = 'protected.nationalpark';
 
 export interface WonderSelection {
   id: string;
-  kind: WonderFeature['kind'];
   target: 'detail' | 'map';
   tile: number;
   point: Point;
@@ -190,7 +189,7 @@ export class WondersIndex implements OnInit {
     const site = wonder?.sites.find((site) => site.tile === tile);
     this.closed.emit(
       wonder && site
-        ? { id: wonder.id, kind: wonder.kind, tile: site.tile, point: [site.x, site.y], target }
+        ? { id: wonder.id, tile: site.tile, point: [site.x, site.y], target }
         : undefined,
     );
   }

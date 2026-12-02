@@ -323,12 +323,7 @@ function display(column: MunicipalityColumn, value: number, language: Language):
     );
   }
   if (column.unit === 'share') return percent(value, language, 2);
-  const unit =
-    language === 'de' && column.unit === 'monuments'
-      ? value <= 1
-        ? 'Denkmal'
-        : 'Denkmäler'
-      : unitLabel(column.unit, language);
+  const unit = unitLabel(column.unit, language, value);
   return [
     formatValue(value, column.unit, column.method, language).text.replace(/^≈ /, '≈\u00a0'),
     unit,

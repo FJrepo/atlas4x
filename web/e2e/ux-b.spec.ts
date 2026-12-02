@@ -271,6 +271,13 @@ test('Cities searches beyond the current shortlist and makes each result actiona
   const inspector = page.getByRole('complementary', { name: 'Felddetails' });
   // Focus lands in the inspector; with the sticky header (SIDEBAR/POLISH-B) it moves on to the scrollable body.
   await expect(inspector.locator('.inspector-body')).toBeFocused();
+  const admin = inspector.locator('#inspector-municipality');
+  await expect(admin.locator('.tile-admin-status')).toHaveText('Marktgemeinde');
+  await expect(admin.locator('[title="Bezirk"]')).toHaveText('Gmunden');
+  await expect(admin.locator('[title="Bundesland"]')).toHaveText('Oberösterreich');
+  await expect(inspector.locator('.tile-majority')).toHaveText(
+    'Größter Gemeindeanteil im Kartenfeld: Obertraun',
+  );
   expect(await page.evaluate(() => window.__atlas?.selected)).toBe(tile);
   expect(query(page, 'city')).toBeNull();
 

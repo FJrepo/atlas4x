@@ -1,6 +1,9 @@
 import {
   Component,
   DestroyRef,
+  Directive,
+  ElementRef,
+  Input,
   Injector,
   afterNextRender,
   computed,
@@ -12,7 +15,6 @@ import {
   signal,
   untracked,
   viewChild,
-  type ElementRef,
 } from '@angular/core';
 import { ScatterChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
@@ -102,8 +104,26 @@ const CHART_COLORS = {
   },
 } as const;
 
+@Directive({ selector: 'input[scatterRangeValue]' })
+class ScatterRangeValue {
+  private readonly field = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+  @Input({ required: true }) set scatterRangeValue(value: string) {
+    const field = this.field;
+    if (field.value === value) return;
+    // Committing on Tab can fill the next field after it has focus and was selected.
+    const allSelected =
+      field === field.ownerDocument.activeElement &&
+      field.selectionStart === 0 &&
+      field.selectionEnd === field.value.length;
+    field.value = value;
+    if (allSelected) field.select();
+  }
+}
+
 @Component({
   selector: 'app-explorer-scatter',
+  imports: [ScatterRangeValue],
   templateUrl: './explorer-scatter.html',
   styleUrl: './explorer-scatter.scss',
 })

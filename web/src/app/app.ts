@@ -57,6 +57,7 @@ import { StrategyLegend } from './strategy/strategy-legend';
 import { StrategyClient } from './strategy/strategy-client';
 import { TileInspector } from './tile-inspector';
 import { WondersIndex, type WonderSelection } from './wonders/wonders-index';
+import { REACH_LENS } from './strategy/strategy-lenses';
 
 import type { FirstTour, Stop, Decision } from './tour/first-tour';
 import { takeTourEntry } from './tour/tour-entry';
@@ -143,6 +144,7 @@ export class App {
   private readonly inspector = viewChild('inspector', { read: ElementRef<HTMLElement> });
   private readonly cityPanel = viewChild<ElementRef<HTMLElement>>('cityPanel');
   private revealSelection: 'tile' | Point | null = null;
+  protected readonly wonderDetails = signal<WonderSelection | undefined>(undefined);
   private placeRequest = 0;
   protected readonly region = signal<AreaSelection | undefined>(undefined);
   private readonly areaPanel = viewChild<ElementRef<HTMLElement>>('areaPanel');
@@ -489,10 +491,11 @@ export class App {
 
   protected endTour(decision: Decision): void {
     const finished = this.tourStop() === 5 && !this.tour()?.paused();
+    const refit = this.map.phoneControls() ? this.map.phoneTourViewUntouched : finished;
     if (this.tourStop() === 4) this.riesenradEgg.close();
     this.tourFocusPending.set(false);
     this.tour()?.end(decision);
-    if (finished) afterNextRender(() => this.fit(), { injector: this.injector });
+    if (refit) afterNextRender(() => this.fit(), { injector: this.injector });
     (this.tourTrigger?.isConnected ? this.tourTrigger : this.canvas()).focus({
       preventScroll: true,
     });
@@ -505,6 +508,7 @@ export class App {
   }
 
   private restoreSelection(release: Release, tile: number | null, link = this.link.initial) {
+    this.wonderDetails.set(undefined);
     this.riesenradEgg.resetGesture();
     this.riesenradEgg.close();
     this.resumeExplorerOnCityClose = false;
@@ -862,16 +866,13 @@ export class App {
       this.header().focusTrigger('wonders');
       return;
     }
-    const { id, kind, target, tile, point } = selection;
-    // Curated landmark cards expose their interactions inside the tile inspector.
-    const place =
-      kind === 'curated' && target === 'detail'
-        ? undefined
-        : inspectedPlace(this.state.places().find((place) => place.id === `site:${id}`));
+    const { id, target, tile, point } = selection;
+    const place = inspectedPlace(this.state.places().find((place) => place.id === `site:${id}`));
     this.link.visit(() => {
       this.scene.wonderMarkersVisible.set(true);
       if (this.explorerLevel() && this.map.compactWorkspace()) this.hideExplorer();
       this.select(tile, { place, wonderPoint: point });
+      if (target === 'detail') this.wonderDetails.set(selection);
       if (target === 'map' && this.map.shortScreen()) this.shortMap.set(true);
     });
     afterNextRender(
@@ -960,6 +961,7 @@ export class App {
     const release = this.state.release();
     if (!release || !this.map.ready()) return;
     this.failedPlace.set(null);
+    this.wonderDetails.set(undefined);
     if (place?.id !== `site:${RIESENRAD_ID}`) {
       this.riesenradEgg.resetGesture();
       this.riesenradEgg.close();
@@ -1079,6 +1081,10 @@ export class App {
             this.map.measureLayout(false);
             const bounds = tileBounds(this.state.release()!.tiles, place.regionTiles);
             if (bounds) this.map.fit(bounds);
+            if (this.map.phoneControls() && !this.map.shortScreen()) {
+              this.revealSelection = 'tile';
+              this.revealSelected();
+            }
           }
           if (focusInspector) this.inspector()?.nativeElement.focus({ preventScroll: true });
         },
@@ -1201,6 +1207,12 @@ export class App {
     } else if (this.riesenradEgg.showing()) {
       event.preventDefault();
       this.closeRiesenradResult();
+    } else if (!this.map.phoneControls() && this.scene.activeLens() === REACH_LENS) {
+      event.preventDefault();
+      if (this.window.document.activeElement?.closest('app-strategy-legend')) {
+        this.canvas().focus({ preventScroll: true });
+      }
+      this.scene.closeStrategy();
     } else if (this.explorerLevel() && this.map.compactWorkspace()) {
       event.preventDefault();
       this.closeExplorer();

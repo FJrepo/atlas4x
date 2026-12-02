@@ -73,7 +73,7 @@ export function inspectorMetricValue(
     metric.method === 'modelled' && magnitude > 0 && step !== undefined && magnitude <= step
       ? i18n.text('inspectorModelResolution')
       : undefined;
-  let unitLabel = i18n.unit(unit);
+  let unitLabel = i18n.unit(unit, metric.method === 'modelled' ? Math.round(value) : value);
   const display = (text: string, label = unitLabel) => ({
     text: withApproximation(text, magnitude, metric.method === 'modelled'),
     unit: label,

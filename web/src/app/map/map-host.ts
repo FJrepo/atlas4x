@@ -10,7 +10,7 @@ import {
 import { I18n } from '../core/i18n/i18n';
 import { hexAt, neighbour, tileKey, type Direction } from '../core/grid/grid';
 import { ReleaseState } from '../core/release/release-state';
-import { metricValue, statusText } from '../core/tile-format';
+import { inspectorMetricValue, metricValue, statusText } from '../core/tile-format';
 import type { LandmarkHit } from './landmarks/pixi-landmarks';
 import { MapScene } from './map-scene';
 import { MapViewport } from './map-viewport';
@@ -67,6 +67,8 @@ export class MapHost {
     const { q, r } = release.tiles;
     const terrainMetric = release.metricsById.get('terrain.class');
     const terrain = this.state.terrain()?.values[index];
+    const lens = this.scene.activeLens()!;
+    const value = data.values[index];
     return {
       key: tileKey(q[index], r[index]),
       municipality: this.state.tile(index).municipality,
@@ -74,16 +76,12 @@ export class MapHost {
         terrainMetric && terrain != null && metric !== terrainMetric
           ? metricValue(this.i18n, terrainMetric, terrain)
           : null,
-      label: this.i18n.label(this.scene.activeLens()!.label),
-      value:
-        data.values[index] === null
-          ? null
-          : metricValue(
-              this.i18n,
-              metric,
-              data.values[index]!,
-              !!this.scene.activeLens()!.perCapitaOf,
-            ),
+      label: this.i18n.label(lens.label),
+      value: value === null ? null : metricValue(this.i18n, metric, value, !!lens.perCapitaOf),
+      unit:
+        value !== null && metric.unit === 'monuments' && !lens.perCapitaOf
+          ? inspectorMetricValue(this.i18n, metric, value).unit
+          : this.scene.legendUnit(),
       status: data.status?.[index],
       fog: release.fogTiles[index],
     };

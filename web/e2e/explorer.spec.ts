@@ -253,11 +253,10 @@ test(
     await expect
       .poll(() => page.evaluate(() => window.__atlas?.explorerTiles))
       .toEqual(districts.tiles[0]);
-    await area.getByRole('button', { name: 'Inspect a tile' }).click();
+    const target = tileKey(tiles.q[label], tiles.r[label]);
+    await area.getByRole('button', { name: `Inspect map tile ${target}`, exact: true }).click();
     await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toBeVisible();
-    await expect
-      .poll(() => page.evaluate(() => window.__atlas?.selected))
-      .toBe(tileKey(tiles.q[label], tiles.r[label]));
+    await expect.poll(() => page.evaluate(() => window.__atlas?.selected)).toBe(target);
     await page.getByRole('button', { name: 'Explorer' }).click();
     await panel.getByRole('combobox', { name: 'Administrative level' }).selectOption('district');
     const first = grid.locator('#explorer-row-0');
@@ -487,10 +486,15 @@ test.describe('Austria Explorer audit regressions', () => {
     const id = await cursor.getAttribute('data-unit');
     await page.keyboard.press('Enter');
     await expect.poll(() => query(page.url(), 'unit')).toBe(id);
-    await expect(
-      page
-        .getByRole('complementary', { name: 'Municipality profile' })
-        .getByRole('heading', { name: nameToOpen, exact: true }),
-    ).toBeVisible();
+    const profile = page.getByRole('complementary', { name: 'Municipality profile' });
+    await expect(profile.getByRole('heading', { name: nameToOpen, exact: true })).toBeVisible();
+    const [profileBox, body, table] = await Promise.all([
+      profile.boundingBox(),
+      profile.locator('.city-body').boundingBox(),
+      page.locator('app-explorer-panel').boundingBox(),
+    ]);
+    expect(body!.height).toBeGreaterThan(300);
+    expect(profileBox!.x).toBeGreaterThanOrEqual(table!.x + table!.width);
+    expect(profileBox!.y + profileBox!.height).toBeCloseTo(table!.y + table!.height, 0);
   });
 });

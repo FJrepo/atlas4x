@@ -30,7 +30,7 @@ export GIT_INDEX_FILE="$stage/.source-index"
 git read-tree "$commit"
 git ls-files --cached -z -- \
   .env.example .githooks .github .gitignore .mvn .repo-allow-large \
-  AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE LICENSE-ASSETS LICENSES \
+  AGENTS.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md LICENSE LICENSE-ASSETS LICENSES \
   Makefile README.md SECURITY.md THIRD-PARTY-NOTICES.md \
   atlas-cli atlas-core canaries curation docker docs fixtures mvnw mvnw.cmd pom.xml \
   rulesets scripts sources.yaml tools web worlds \

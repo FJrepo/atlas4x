@@ -87,7 +87,9 @@ for (const width of [390, 1280, 1600]) {
       const layers = page.locator('.layers-trigger');
       const checked = layerMenu.locator('input:checked');
       const names = page.locator('.layer-names');
-      await expect(names.locator('span')).toHaveCount(await checked.count());
+      await expect(names.locator('span, button[aria-pressed="true"]')).toHaveCount(
+        await checked.count(),
+      );
       const corridors = layerMenu.getByRole('checkbox', { name: config.corridors });
       await expect(corridors).toHaveAccessibleDescription(/.+/u);
       await expect(
@@ -265,4 +267,33 @@ test('active layer names stay visible and the legend keeps its directional contr
     .toBe('tourism-winter-intensity');
   await page.getByRole('button', { name: 'Deutsch' }).click();
   await expectClearScale();
+});
+
+test('desktop dock toggles stay in place and agree with the Layers menu', async ({ page }) => {
+  test.skip(
+    !existsSync(catalogue) || !transport || !wonders || !relief,
+    'Requires the Austria overlays',
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?release=at&lang=de');
+  const viewsLabel = page.locator('.lens-menu-trigger .lens-menu-short');
+  await expect(viewsLabel).toHaveText('Mehr');
+  await expect(viewsLabel).toBeVisible();
+  expect(await viewsLabel.evaluate((label) => label.scrollWidth)).toBeLessThanOrEqual(
+    await viewsLabel.evaluate((label) => label.clientWidth),
+  );
+  const dock = page.locator('.layer-names');
+  for (const name of ['Autobahnen & Bahn', 'Wunder auf der Karte', 'Relief']) {
+    const toggle = dock.getByRole('button', { name, exact: true });
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    const before = await toggle.getAttribute('aria-pressed');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', String(before === 'false'));
+    const menu = await openLayers(page);
+    const checkbox = menu.getByRole('checkbox', { name, exact: true });
+    await expect(checkbox).toBeChecked({ checked: before === 'false' });
+    await page.keyboard.press('Escape');
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-pressed', before!);
+  }
 });

@@ -47,22 +47,42 @@
   .layer-names {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem;
+    gap: 0 0.2rem;
     min-inline-size: 0;
-    max-block-size: 2.35rem;
+    max-block-size: 3rem;
     margin-inline-start: 0.3rem;
     overflow: auto;
     scrollbar-width: thin;
   }
-  .layer-names > span {
+  .layer-names > :is(span, button) {
     padding: 0.1rem 0.32rem;
     border-radius: 1rem;
-    background: var(--chip);
     color: var(--ink);
     font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.15;
     white-space: nowrap;
+  }
+  .layer-names > :is(span, button[aria-pressed='true']) {
+    background: var(--chip);
+  }
+  .layer-names > span {
+    // Keep active layer status visible when the dock wraps its shortcuts.
+    order: -1;
+  }
+  .layer-names > button {
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    border: 1px solid var(--line);
+    background: transparent;
+
+    &:hover {
+      border-color: var(--accent);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
   }
   .map-scale {
     flex: none;
@@ -185,14 +205,14 @@
       inline-size: 9.5rem;
     }
 
-    .credit-navigation {
+    .map-credit {
       display: grid;
-      // Allow two 24px targets inside the dock's 48px height and 1px top border.
-      margin-block-start: -1px;
+      grid-template-columns: repeat(3, max-content);
 
-      // Size this column from the About link so the legal label cannot widen the dock.
       .legal-link {
-        contain: inline-size;
+        grid-column: 1 / -1;
+        justify-self: end;
+        white-space: nowrap;
       }
     }
   }
@@ -297,7 +317,10 @@
     }
 
     .map-meta:has(app-strategy-legend) {
-      inset-inline-start: var(--edge);
+      inset-inline: var(--edge) calc(var(--edge) + 3 * 44px + 0.5rem);
+      inline-size: auto;
+      max-inline-size: none;
+      justify-items: stretch;
     }
   }
 
@@ -377,6 +400,9 @@
     .tooltip-landmark {
       font-weight: 700;
       font-size: 0.86rem;
+    }
+    .tooltip-tile {
+      color: color-mix(in srgb, var(--tooltip-ink) 75%, var(--tooltip));
     }
   }
 }

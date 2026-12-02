@@ -114,6 +114,16 @@ export class AtlasToolbar {
     return layers.filter((layer) => layer.available);
   });
   protected readonly activeLayers = computed(() => this.layers().filter(({ checked }) => checked));
+  protected readonly dockLayerToggles = computed(() =>
+    this.layers().filter(
+      ({ label }) => label === 'transport' || label === 'wondersMapLayer' || label === 'relief',
+    ),
+  );
+  protected readonly layerStatus = computed(() =>
+    this.map.phoneControls()
+      ? this.activeLayers()
+      : this.activeLayers().filter((layer) => !this.dockLayerToggles().includes(layer)),
+  );
   protected readonly activeLayersDescription = computed(() =>
     this.activeLayers()
       .map(({ label }) => this.i18n.text(label))

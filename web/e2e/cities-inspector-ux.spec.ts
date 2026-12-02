@@ -49,8 +49,15 @@ test('Cities keeps Traun selected, outlined and named on the map and on reload',
       inspector(page).getByRole('heading', { name: 'Traun', exact: true }),
     ).toBeVisible();
     await expect(inspector(page).locator('.tile-id')).toHaveText('Kartenfeld 604_647');
-    await expect(inspector(page).locator('.tile-admin')).toContainText('Leonding');
-    const reach = inspector(page).getByRole('button', { name: 'Erreichbarkeit zeigen' });
+    await expect(inspector(page).locator('.tile-admin-status')).toHaveText('Stadtgemeinde');
+    await expect(inspector(page).locator('.tile-admin [title="Bezirk"]')).toHaveText('Linz-Land');
+    await expect(inspector(page).locator('.tile-admin [title="Bundesland"]')).toHaveText(
+      'Oberösterreich',
+    );
+    await expect(inspector(page).locator('.tile-majority')).toHaveText(
+      'Größter Gemeindeanteil im Kartenfeld: Leonding',
+    );
+    const reach = inspector(page).getByRole('button', { name: 'Bewegungsreichweite' });
     const openProfile = inspector(page).getByRole('button', { name: 'Stadtprofil Traun' });
     const [reachBox, profileBox] = await Promise.all([
       reach.boundingBox(),
@@ -117,7 +124,8 @@ test('Hallein hover and click use the same identity whilst the hover labels its 
   const y = (text.top + text.bottom) / 2;
   await page.mouse.move(x, y);
   await expect(page.locator('.tooltip-place')).toHaveText('Hallein');
-  await expect(page.locator('.map-tooltip')).toContainText('Kartenfeld 595_632 · Adnet');
+  await expect(page.locator('.map-tooltip')).toContainText('Adnet · Kartenfeld 595_632');
+  await expect(page.locator('.tooltip-tile')).toHaveText('Kartenfeld 595_632');
   await page.mouse.click(x, y);
   await expect(profile(page).getByRole('heading', { name: 'Hallein', exact: true })).toBeVisible();
 });
@@ -138,6 +146,18 @@ test('Explorer states the total geographic coverage and opens a state or distric
   await expect(explorer(page).locator('.result')).toHaveText(
     '2.249 Gemeinden · 2.092 in Österreich + 157 in CH/LI',
   );
+  const regions = explorer(page).locator('.region-filter');
+  await expect(regions.locator('optgroup')).toHaveCount(3);
+  expect(
+    await regions
+      .locator('optgroup')
+      .evaluateAll((groups) => groups.map((group) => group.getAttribute('label'))),
+  ).toEqual(['Bundesländer', 'Nachbargebiete (CH/LI)', 'Bezirke']);
+  await expect(regions.locator('optgroup[label="Bundesländer"] option')).toHaveCount(9);
+  await expect(regions.locator('optgroup[label="Nachbargebiete (CH/LI)"]')).toContainText(
+    'Graubünden',
+  );
+  await expect(explorer(page).getByRole('grid')).toHaveAttribute('aria-rowcount', '2250');
   await openExplorer(page);
   await search(page).fill('Tirol');
   await page.getByRole('option', { name: /^Tirol.* · Bundesland/ }).click();
@@ -253,8 +273,11 @@ test.describe('phone', () => {
     await showOnMap.tap();
     const tile = inspector(page);
     await expect(tile.locator('.tile-id')).toHaveText('Kartenfeld 604_647');
-    await expect(tile.locator('.tile-admin')).toContainText('Leonding');
-    const reach = tile.getByRole('button', { name: 'Erreichbarkeit zeigen' });
+    await expect(tile.locator('.tile-admin-status')).toHaveText('Stadtgemeinde');
+    await expect(tile.locator('.tile-majority')).toHaveText(
+      'Größter Gemeindeanteil im Kartenfeld: Leonding',
+    );
+    const reach = tile.getByRole('button', { name: 'Bewegungsreichweite' });
     const openProfile = tile.getByRole('button', { name: 'Stadtprofil Traun' });
     const [reachBox, profileBox] = await Promise.all([
       reach.boundingBox(),

@@ -142,7 +142,7 @@
                 [attr.aria-invalid]="draft?.error ? 'true' : null"
                 [attr.aria-describedby]="draft?.error ? 'scatter-range-error-' + field : null"
                 [placeholder]="i18n.text(side === 0 ? 'scatterRangeMin' : 'scatterRangeMax')"
-                [value]="draft?.text ?? rangeText()[field] ?? ''"
+                [scatterRangeValue]="draft?.text ?? rangeText()[field] ?? ''"
                 (input)="editRange(field, bound.value)"
                 (blur)="commitRange(field)"
                 (keydown.enter)="commitRange(field, $event)"

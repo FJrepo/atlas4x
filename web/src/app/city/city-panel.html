@@ -311,7 +311,7 @@
                     } @else if (typeof metric.value === 'number') {
                       {{ profile.display(metric.column, metric.value) }}
                       @if (metric.column.unit !== 'share') {
-                        <small>{{ i18n.unit(metric.column.unit) }}</small>
+                        <small>{{ i18n.unit(metric.column.unit, metric.value) }}</small>
                       }
                     } @else {
                       {{

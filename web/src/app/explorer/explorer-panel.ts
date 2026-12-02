@@ -201,10 +201,13 @@ export class ExplorerPanel implements OnInit {
     const options = [...ids]
       .map((id) => this.admins().get(id)!)
       .sort((a, b) => this.collator().compare(a.name, b.name));
-    return (['state', 'district'] as const).map((level) => ({
-      level,
-      options: options.filter((unit) => unit.level === level),
-    }));
+    const states = options.filter((unit) => unit.level === 'state');
+    const isNeighbour = ({ iso }: { iso: string }) => iso === 'CH' || iso === 'LI';
+    return [
+      { label: 'explorerStates', options: states.filter((unit) => !isNeighbour(unit)) },
+      { label: 'explorerNeighbourRegions', options: states.filter(isNeighbour) },
+      { label: 'explorerDistricts', options: options.filter((unit) => unit.level === 'district') },
+    ] as const;
   });
   protected readonly displayRows = computed(() =>
     visibleRows(

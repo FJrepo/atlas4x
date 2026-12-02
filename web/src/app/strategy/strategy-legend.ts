@@ -12,7 +12,7 @@ import { formatHeaderGdp } from '../core/release/header-totals';
 import { ReleaseState } from '../core/release/release-state';
 import { MapScene } from '../map/map-scene';
 import { MapViewport } from '../map/map-viewport';
-import { strategyText, type StrategyMessage } from './strategy-i18n';
+import { strategyText, turnLabel, type StrategyMessage } from './strategy-i18n';
 import { MAX_TURNS, POINTS_PER_TURN, REACH } from './movement-graph';
 import { CHOKE_BREAKS, chokeSwatches } from './strategy-palette';
 import { StrategyRoadNote } from './strategy-road-note';
@@ -28,6 +28,7 @@ export class StrategyLegend {
   readonly selected = input(false);
   protected readonly i18n = inject(I18n);
   protected readonly text = strategyText(this.i18n);
+  protected readonly turnLabel = turnLabel;
   protected readonly scene = inject(MapScene);
   protected readonly strategy = this.scene.strategy;
   private readonly state = inject(ReleaseState);

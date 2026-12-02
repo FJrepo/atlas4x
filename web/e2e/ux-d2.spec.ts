@@ -198,7 +198,10 @@ test.describe('Austria audit edition', () => {
     expect(current(page).get('region')).toBe(region);
     await expect.poll(() => page.evaluate(() => window.__atlas?.explorerTiles)).toEqual(outline);
     await expect.poll(() => page.evaluate(() => window.__atlas!.view!.zoom)).toBeLessThan(zoomed);
-    await area.getByRole('button', { name: 'Kartenfeld untersuchen' }).click();
+    const inspect = area.getByRole('button', { name: /^Kartenfeld -?\d+_-?\d+ untersuchen$/u });
+    const target = (await inspect.innerText()).match(/-?\d+_-?\d+/u)![0];
+    await inspect.click();
+    await expect.poll(() => current(page).get('tile')).toBe(target);
     await expect(inspector(page)).toBeVisible();
     await page.goBack();
     await expect(area).toBeVisible();

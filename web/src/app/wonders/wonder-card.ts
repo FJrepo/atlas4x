@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { I18n } from '../core/i18n/i18n';
 import type { Credit } from '../core/release/release';
 import type { WonderFeature, WonderKind } from '../core/release/wonder-features';
@@ -9,6 +9,7 @@ import { riesenradCopy } from '../eggs/riesenrad-copy';
 import { RiesenradEggState } from '../eggs/riesenrad-egg-state';
 import { ZwentendorfEgg } from '../eggs/zwentendorf-egg';
 import { formatWonderStatistic, MODEL_POINT } from './wonder-statistic';
+import type { WonderSelection } from './wonders-index';
 
 @Component({
   selector: 'app-wonder-card',
@@ -21,6 +22,8 @@ export class WonderCard {
   readonly credits = input.required<readonly Credit[]>();
   readonly tile = input<number>();
   readonly municipality = input<string>();
+  readonly detailsRequest = input<WonderSelection>();
+  protected readonly detailsOpen = linkedSignal(() => !!this.detailsRequest());
   protected readonly i18n = inject(I18n);
   protected readonly modelPoint = MODEL_POINT;
   protected readonly riesenrad = inject(RiesenradEggState, { optional: true });

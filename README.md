@@ -2,7 +2,7 @@
 
 **Explore Austria, hex by hex.** An interactive atlas on a 5 km hex grid, built from open geographic and statistical data and styled like a 4X strategy map. Every value carries its date, method and source.
 
-**[Open the atlas →](https://atlas4x.pages.dev)** · [Database download (ODbL)](https://github.com/FJrepo/atlas4x/releases) · German and English · no accounts, no tracking
+**[Open the atlas →](https://atlas4x.pages.dev)** · [Database download (ODbL)](https://github.com/FJrepo/atlas4x/releases/tag/at-2026.16%2Brules-0.4.1.r3-public) · [What's new](CHANGELOG.md) · German and English · no accounts, no tracking
 
 [![Atlas4X: the hex map of Austria](docs/brand/readme-hero.webp)](https://atlas4x.pages.dev)
 
@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/6a29d921-1d81-4072-bd99-b2957a4d64a3
 - **Ask a hex where its number comes from.** Select a population estimate to see its date, source and how residents were allocated to that tile. The ≈ symbol marks modelled values.
 - **Compare all 2,092 Austrian municipalities.** Open a profile for national and state ranks. Choose from 84 municipal indicators in Explorer, sort the table, or draw a box on the scatter plot to filter it to those places.
 - **Find 71 wonders.** Locate peaks, lakes, glaciers and World Heritage sites, or open a landmark’s map pin to see where it stands.
-- **Play the geography.** Inspect a hex’s six yields, see how far you can travel in turns, or close a pass or tunnel in Chokepoints to find out which towns face a detour or lose access.
+- **Play the geography.** Inspect a hex’s six yields, use Movement range to see where the game rules let you go in each turn, or close a pass or tunnel in Chokepoints to see which towns face a detour or lose access.
 - **Hear from nine fictional advisors.** Choose Austria or a federal state and listen to a briefing in German or English.
 
 | Salzburg up close | Explorer selection | Arlberg detours |
@@ -30,7 +30,7 @@ Share a link pinned to the edition and view you explored. The atlas remembers yo
 
 The public edition covers 8,843 hexes across Austria and its surroundings. Its `credits.json` lists 22 open data sources, including Statistics Austria, BEV, Eurostat, Copernicus, GeoSphere Austria and OpenStreetMap. A municipal population count is a measured observation. To estimate how many residents live in each hex, the atlas distributes that count using the GHSL population grid, falling back to area where the grid shows no residents.
 
-Each edition is an immutable snapshot. Its inventory records a SHA-256 checksum for every data file, and its manifest pins every source input by SHA-256. The [ZIP on GitHub Releases](https://github.com/FJrepo/atlas4x/releases) contains the ODbL 1.0 database and its source credits. With the CLI built and the public edition installed, run the read-only verifier from the checkout root.
+Each edition is an immutable snapshot. Its inventory records a SHA-256 checksum for every data file, and its manifest pins every source input by SHA-256. The ZIP linked above contains the ODbL 1.0 database and its source credits. With the CLI built and the public edition installed, run the read-only verifier from the checkout root.
 
 ```bash
 scripts/atlas.sh verify --release at-public --strict --no-db

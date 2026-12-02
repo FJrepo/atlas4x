@@ -25,6 +25,7 @@ export class CameraTransform implements MapCamera {
   private fitArea: ScreenArea;
   private overlays: readonly ScreenArea[] = [];
   private fitHexes: readonly Point[] = [];
+  private viewRevision = 0;
   fitZoom = 1;
 
   constructor(private viewport: Viewport | FrameViewport) {
@@ -37,6 +38,12 @@ export class CameraTransform implements MapCamera {
     viewport.position.copyFrom(this.viewport.position);
     viewport.scale.copyFrom(this.viewport.scale);
     this.viewport = viewport;
+    viewport.on('moved', ({ type }) => {
+      if (type === 'drag') this.viewRevision++;
+    });
+    viewport.on('zoomed', ({ type }) => {
+      if (type === 'wheel' || type === 'pinch') this.viewRevision++;
+    });
     this.configureZoom();
     this.panBounds.attach(viewport);
     this.setPanInertia(this.inertiaEnabled);
@@ -50,6 +57,10 @@ export class CameraTransform implements MapCamera {
 
   get visibleArea(): ScreenArea {
     return this.area;
+  }
+
+  get userViewRevision(): number {
+    return this.viewRevision;
   }
 
   get isRefitting(): boolean {
@@ -116,7 +127,7 @@ export class CameraTransform implements MapCamera {
     };
   }
 
-  private fit(animate = false): void {
+  fit(animate = false): void {
     if (!this.bounds) return;
     this.inertia?.reset();
     const target = this.fitPosition();
@@ -195,6 +206,7 @@ export class CameraTransform implements MapCamera {
   }
 
   zoomBy(factor: number): void {
+    this.viewRevision++;
     this.panBounds.stopTransition();
     const { left, right, top, bottom } = this.fitArea;
     const anchor = this.viewport.toWorld((left + right) / 2, (top + bottom) / 2);

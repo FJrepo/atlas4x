@@ -12,6 +12,7 @@
       </button>
     </header>
     @if (view.origin !== undefined) {
+      <p>{{ text('strategyReachSubtitle') }}</p>
       <p>
         <strong>{{ origin() }}</strong> ·
         {{ text('strategyTurnCost').replace('{points}', '' + pointsPerTurn) }}
@@ -21,7 +22,7 @@
       } @else {
         <ol class="ramp turns" [attr.aria-label]="text('strategyTurnBands')">
           @for (turn of turns; track turn) {
-            <li>
+            <li [title]="turnLabel(text, turn)">
               <span [style.background]="scene.activeStyle()?.colorFor(turn)"></span>
               {{ turn }}
             </li>

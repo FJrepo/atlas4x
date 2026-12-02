@@ -176,9 +176,9 @@ test('public Austria works with enforced CSP and without diagnostics or off-orig
     await expect
       .poll(() => [...requests].some((path) => path.startsWith(`${base}relief/ao/1/`)))
       .toBe(true);
-    await page.getByRole('button', { name: 'Show reachability', exact: true }).click();
+    await page.getByRole('button', { name: 'Movement range', exact: true }).click();
     await expect(reachBands(page).getByRole('listitem')).toHaveCount(10);
-    await expect(page.getByRole('region', { name: 'Reachability', exact: true })).toContainText(
+    await expect(page.getByRole('region', { name: 'Movement range', exact: true })).toContainText(
       'Innsbruck',
     );
     expect(new Set(workers).size).toBeGreaterThanOrEqual(3);
@@ -571,7 +571,7 @@ test('the public strategy worker rejects a mismatched inventory hash', async ({ 
     page.waitForResponse(
       (response) => new URL(response.url()).pathname === `${base}${corridorPath}`,
     ),
-    page.getByRole('button', { name: 'Show reachability', exact: true }).click(),
+    page.getByRole('button', { name: 'Movement range', exact: true }).click(),
   ]);
   expect(corridors.ok()).toBe(true);
   await expect(page.locator('.lens-feedback[role=alert]')).toHaveText(en.mapError);

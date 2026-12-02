@@ -17,6 +17,7 @@ excluded_paths=(
   tools/relief/mockup.py tools/relief/mockup_lighting.py
 )
 touch "$repo/AGENTS.md" "$repo/CLAUDE.md"
+cp "$root/CHANGELOG.md" "$repo/"
 for path in "${excluded_paths[@]}"; do
   touch "$repo/$path"
 done
@@ -55,6 +56,7 @@ done
 [[ -x "$scratch/export/scripts/public-export.sh" ]]
 [[ "$(cat "$scratch/export/SOURCE_COMMIT")" == "$(git -C "$repo" rev-parse HEAD)" ]]
 cmp -s "$scratch/export/web/legal/index.html" "$repo/web/legal/index.html"
+cmp -s "$scratch/export/CHANGELOG.md" "$repo/CHANGELOG.md"
 sed -n '/^  cd -- /,$p' "$scratch/commands" | bash >"$scratch/commit-log"
 grep -Fx 'Atlas4X <110668253+FJrepo@users.noreply.github.com> | Atlas4X <110668253+FJrepo@users.noreply.github.com>' "$scratch/commit-log"
 env -u ATLAS_PRIVATE_DENYLIST "$repo/scripts/public-export.sh" "$scratch/warn" > /dev/null 2>"$scratch/warnings"

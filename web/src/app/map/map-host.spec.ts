@@ -59,7 +59,7 @@ it('names the hovered banner and keeps its field reading separately identified',
     'Hallein',
     'Einwohnerzahl: 20.000',
     'Tertiärabschluss: 31 %',
-    'Kartenfeld 595_632 · Adnet',
+    'Adnet · Kartenfeld 595_632',
     'Bevölkerung · 165 Personen',
   ]);
   expect(fixture.nativeElement.querySelector('[role="img"]').getAttribute('aria-label')).toBe(
@@ -67,5 +67,6 @@ it('names the hovered banner and keeps its field reading separately identified',
   );
   place.set(undefined);
   fixture.detectChanges();
-  expect(lines()[0]).toBe('595_632 · Adnet');
+  expect(lines()[0]).toBe('Adnet · Kartenfeld 595_632');
+  expect(hover.querySelector('.tooltip-tile')?.textContent?.trim()).toBe('Kartenfeld 595_632');
 });

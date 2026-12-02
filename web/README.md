@@ -71,14 +71,14 @@ With keyboard focus on the map, the first movement key selects the centre tile
 or, if the centre is outside the release, the first indexed tile. Subsequent
 presses move to an adjacent hex.
 
-| Direction | Key |
-| --- | --- |
-| East | Right arrow |
-| Northeast | E |
-| Northwest | Q |
-| West | Left arrow |
-| Southwest | Z |
-| Southeast | C |
+| Direction | Key         |
+| --------- | ----------- |
+| East      | Right arrow |
+| Northeast | E           |
+| Northwest | Q           |
+| West      | Left arrow  |
+| Southwest | Z           |
+| Southeast | C           |
 
 Escape clears the selection or closes the active dialog. Browser Back and Forward
 revisit selections and changes between view groups. Camera movements update the
@@ -105,6 +105,7 @@ On phones the legend opens above the dock. **Views** opens at the current view. 
 Open **Layers** to choose overlays. Major transport routes draw roads and railways
 along their mapped paths. Tile crossings mark the shared hex edges they cross.
 A tunnel can therefore give access across an otherwise impassable mountain edge.
+On desktop, the dock buttons for motorways and rail, wonders, and relief toggle those layers directly.
 
 The neighbouring area uses muted colours. A tile with at least one quarter of
 its area in full-coverage countries keeps its value colour. Missing values and
@@ -116,6 +117,9 @@ areas outside coverage have separate legend entries. The
 The inspector starts with the active view's reading. Open a topic for related
 metrics, then **Method & sources** for the observation period, method and inputs.
 The address identifies the geographic scope of the reading.
+The population method details include the GHSL model for comparison. When a chosen
+municipality differs from the one with the largest share of the tile, its own status,
+district and state appear first, with the largest share named below.
 
 On phones, the header, actions and details scroll together above the map dock.
 The phone scale bar spans 70–105 CSS pixels to leave room for the footer links.
@@ -162,12 +166,14 @@ municipality and district tables. A column's availability depends on the level.
 For example, the municipal structure distributions appear at municipality level.
 
 Filter by name or region and select a column set. Sort using the column heading.
+The region filter groups states, neighbouring areas (CH/LI), and districts.
 The terrain column sorts by the category labels in the current language.
 On phones, an empty result in Explorer or Cities shows the search text and offers **Reset filters**.
 The table keeps the names visible while you scroll through metrics.
 Open a column's information control to see its full name, method and unit.
 
 Use the pin to locate a row on the map. A municipality opens its profile.
+On desktop the profile stays alongside Explorer while you work with the table.
 For a district, the area panel gives the published aggregate. A dash or a
 reporting-status marker in the table has a different meaning from numeric zero.
 
@@ -187,6 +193,7 @@ does not recalculate those national reference lines.
 
 Drag an area of the chart or open **Enter range** to filter the table. Use Enter
 or Tab to commit a bound, and Escape to undo an edit or close the range fields.
+The rectangle and share link use the same committed bounds as the table.
 Blank bounds use the plotted extrema. Erase all four bounds or use **Clear
 selection** to clear the brush. Enter values in the axis units even on a log
 scale, and enter shares as percentages. Filtering uses exact published values,
@@ -203,7 +210,8 @@ are separate statistics. A lake or glacier area describes the mapped footprint.
 
 Select a feature for its statistic or editorial description, its location and
 its sources. A serial World Heritage property can have several mapped sites.
-Opening the details from Wonders moves keyboard focus to the inspector reading area.
+Opening **Details** from Wonders expands the chosen wonder card and moves keyboard
+focus to the inspector reading area. The pin focuses the map at the wonder's location.
 Choosing a wonder centres its location in the available map area. On portrait phones,
 that is the strip below the legend and zoom row and above the inspector. The map zooms in
 when the coverage edge blocks centring and briefly highlights the tile if it
@@ -251,10 +259,12 @@ The [ruleset](../docs/ruleset.md#yields) gives the six formulas.
 
 ## Strategic geography
 
-**Show reachability** starts from the selected tile. The bands show travel
+**Movement range** starts from the selected tile. The bands show the game
 cost in turns, with three movement points per turn. The origin stays fixed
 while you inspect another tile. The legend distinguishes places beyond the
 ten-turn range from disconnected or impassable terrain.
+Press Escape on desktop, or use the legend's close button, to end the view.
+On phones the view stays active after you close the tile sheet.
 
 The chokepoint view shows where routes between settlement anchors concentrate.
 Close a crossing or tile to see which municipalities lose access or face a

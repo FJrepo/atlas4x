@@ -102,7 +102,9 @@ test('the Großglockner tooltip reports the landmark tile over a neighbouring he
   await page.mouse.move(canvas.x + x, canvas.y + y);
   const tooltip = page.locator('.map-tooltip');
   await expect(tooltip.locator('.tooltip-landmark')).toHaveText(name);
-  await expect(tooltip.locator('strong')).toHaveText('597_616');
+  // UX 2026-12-02: the tooltip names the place first and the tile ID second (muted).
+  await expect(tooltip.locator('.tooltip-tile')).toContainText('597_616');
+  await expect(tooltip.locator('strong')).toHaveText('Heiligenblut am Großglockner');
 });
 
 async function settle(page: Page) {

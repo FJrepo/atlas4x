@@ -13,11 +13,11 @@
   <p class="tile-admin">{{ i18n.text(placeLevelKey(area())) }}</p>
   <div class="area-actions">
     @if (release().explorer) {
-      <button type="button" (click)="explore.emit()">
+      <button type="button" class="explore" (click)="explore.emit()">
         {{ exploreLabel() }}
       </button>
     }
-    <button type="button" (click)="inspect.emit(area().tile)">{{ i18n.text('inspectHex') }}</button>
+    <button type="button" (click)="inspect.emit(area().tile)">{{ inspectLabel() }}</button>
   </div>
 </div>
 <div class="area-summary">
@@ -33,7 +33,7 @@
           <dt>{{ i18n.label(row.column.label) }}</dt>
           <dd>
             @if (row.value !== null) {
-              @let value = metricValue(i18n, row.column, row.value);
+              @let value = metricValue(row.column, row.value);
               {{ value.text }} {{ value.unit }}
             } @else {
               {{ statusText(row.status) }}

@@ -41,13 +41,14 @@ import { TERRAIN_CLASSES, tileArt, variantOf } from './map/terrain-art';
 import { TileBadge } from './map/tile-badge';
 import { REACH } from './strategy/movement-graph';
 import { StrategyActions } from './strategy/strategy-actions';
-import { strategyText } from './strategy/strategy-i18n';
+import { strategyText, turnLabel } from './strategy/strategy-i18n';
 import { CHOKEPOINT_LENS, REACH_LENS } from './strategy/strategy-lenses';
 import { parkFootprints } from './wonders/wonder-geography';
 import { WonderPicture } from './wonders/wonder-picture';
 import { wonderIndexPictureFrame } from './wonders/wonder-index-picture';
 import { wonderPlaces } from './wonders/wonders-index-data';
 import { WonderCard } from './wonders/wonder-card';
+import type { WonderSelection } from './wonders/wonders-index';
 import { formatWonderStatistic } from './wonders/wonder-statistic';
 import { TileYields } from './yields/tile-yields';
 import { YieldIcon } from './yields/yield-icon';
@@ -78,7 +79,6 @@ const PREVIEW_METRICS = [
   'terrain.class',
   'climate.temperature',
   'heritage.monuments',
-  'ghsl.pop',
 ];
 
 @Component({
@@ -99,6 +99,7 @@ const PREVIEW_METRICS = [
 export class TileInspector {
   readonly index = input.required<number>();
   readonly place = input<InspectedPlace>();
+  readonly wonderDetails = input<WonderSelection>();
   readonly showProfileAction = input(true);
   readonly profile = output<string>();
   readonly closed = output<void>();
@@ -144,20 +145,28 @@ export class TileInspector {
     return this.state.release()?.units?.find((unit) => unit.id === id);
   });
   protected readonly admin = computed(() => {
-    const context = this.state.tileAdmin(this.index());
-    const { municipality, municipalityId } = this.selection();
+    const place = this.place();
+    const chosen = place?.level === 'municipality' ? place : undefined;
+    const context = this.state.tileAdmin(this.index(), chosen?.id);
+    const tile = this.selection();
+    const municipality = chosen?.name ?? tile.municipality;
     const english = this.i18n.language() === 'en';
     const tileUnit = english
-      ? this.state.release()?.units?.find(({ id }) => id === municipalityId)
+      ? this.state.release()?.units?.find(({ id }) => id === tile.municipalityId)
       : undefined;
+    const unit = chosen ? this.municipality() : tileUnit;
     const district = context?.district?.name.replace(/(\S)\(/gu, '$1 (');
     const cityDistrict = municipality && district === `${municipality} (Stadt)`;
     const state = context?.state;
     return {
-      municipality: (tileUnit && englishAdminName(tileUnit)) || municipality,
+      municipality: (english && unit && englishAdminName(unit)) || municipality,
       repeatsHeading:
         municipality === this.heading() ||
-        (tileUnit && englishAdminName(tileUnit) === this.heading()),
+        (english && unit && englishAdminName(unit) === this.heading()),
+      tileMunicipality:
+        chosen && chosen.id !== tile.municipalityId
+          ? (english && tileUnit && englishAdminName(tileUnit)) || tile.municipality
+          : undefined,
       district: cityDistrict || district === municipality ? undefined : district,
       state:
         state && state.name !== municipality && state.name !== district
@@ -246,10 +255,10 @@ export class TileInspector {
               ? 'strategyOrigin'
               : value === REACH.beyond
                 ? 'strategyBeyond'
-                : 'strategyTurn';
+                : undefined;
       return {
         label,
-        text: this.strategyText(key).replace('{turn}', this.i18n.number(value)),
+        text: key ? this.strategyText(key) : turnLabel(this.strategyText, value),
         unit: '',
         method: '',
         yieldName: undefined,
@@ -310,8 +319,15 @@ export class TileInspector {
   });
   /** Yields have their own section (pips and rules) instead of a plain metric group. */
   protected readonly hasYields = computed(() => hasYields(this.state.release()));
+  protected readonly populationComparison = computed(() => {
+    const metrics = this.state.release()?.metricsById;
+    return metrics?.has('pop.total') ? metrics.get('ghsl.pop') : undefined;
+  });
   protected readonly metricGroups = computed(() => {
-    const groups = groupMetrics(this.state.release()?.metrics ?? []);
+    const comparison = this.populationComparison();
+    const groups = groupMetrics(
+      (this.state.release()?.metrics ?? []).filter((metric) => metric !== comparison),
+    );
     return groups
       .filter(({ id }) => id !== 'yields' || !this.hasYields())
       .map(({ id, metrics }) => {
@@ -408,6 +424,8 @@ export class TileInspector {
     effect(() => {
       // One representative per group provides the summary without loading its remaining rows.
       const ids = new Set(this.metricGroups().map(({ preview }) => preview.id));
+      const comparison = this.openMetric() === 'pop.total' && this.populationComparison();
+      if (comparison) ids.add(comparison.id);
       const release = this.state.release();
       // The same detail columns as the map, even when the active view is not Terrain.
       const art = this.selection().fog
@@ -498,7 +516,7 @@ export class TileInspector {
     const amount = metric.unit === 'share' ? value * 100 : value;
     return this.readingText(this.i18n, {
       text: this.i18n.number(amount, { maximumSignificantDigits: 15 }),
-      unit: metric.unit === 'share' ? '%' : this.i18n.unit(metric.unit),
+      unit: metric.unit === 'share' ? '%' : this.i18n.unit(metric.unit, amount),
     });
   }
 

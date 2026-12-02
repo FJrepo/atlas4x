@@ -59,11 +59,13 @@ test('shows all ten Innsbruck reach bands, recolours in light, and clears back t
     ),
   ).toBe(false);
   const workersBefore = workerRequests.length;
-  await page.getByRole('button', { name: 'Show reachability' }).click();
-  const legend = page.getByRole('region', { name: 'Reachability', exact: true });
+  await page.getByRole('button', { name: 'Movement range' }).click();
+  const legend = page.getByRole('region', { name: 'Movement range', exact: true });
   await expect(legend).toContainText('Innsbruck');
   expect(workerRequests.length).toBeGreaterThan(workersBefore);
   await expect(legend).toContainText('1 turn = 3 movement points');
+  await expect(legend).toContainText('Game rule, not travel time');
+  await expect(legend.getByTitle('Reachable in 3 turns', { exact: true })).toBeVisible();
   await expect(
     legend.getByRole('list', { name: 'Reachable tiles by turn' }).getByRole('listitem'),
   ).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -84,6 +86,12 @@ test('shows all ten Innsbruck reach bands, recolours in light, and clears back t
   await legend.getByRole('button', { name: 'Close map view' }).click();
   await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('terrain');
   await expect.poll(() => new URL(page.url()).searchParams.has('reach')).toBe(false);
+  await page.getByRole('button', { name: 'Movement range', exact: true }).click();
+  await expect(legend).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(legend).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('terrain');
+  await expect(page.getByRole('complementary', { name: 'Tile inspector' })).toBeVisible();
 });
 
 test('ranks the Arlberg corridor high and shares and reopens its closure', async ({
@@ -168,7 +176,7 @@ test('reports the Kleinwalsertal route found in the release and dismisses the no
   await openTile(page, '556_622', undefined, 48);
   const note = page.getByTestId('strategy-road-note');
   await expect(note).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show reachability' }).click();
+  await page.getByRole('button', { name: 'Movement range' }).click();
   await expect(note).toContainText(
     'Greetings from Kleinwalsertal! The road to the rest of Austria goes via Germany. Our map also finds a walking route over the mountains.',
   );
@@ -183,7 +191,7 @@ test('reports the Kleinwalsertal route found in the release and dismisses the no
   await expect(close).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(note).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Reachability', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Movement range', exact: true })).toBeVisible();
 });
 
 test.describe('on a German phone', () => {
@@ -192,13 +200,27 @@ test.describe('on a German phone', () => {
   test('keeps both the reach and closure controls usable', async ({ page }) => {
     test.skip(!installed, 'Install the published Austria rules release');
     await openTile(page, '575_620', undefined, 17);
-    await page.getByRole('button', { name: 'Erreichbarkeit zeigen' }).tap();
-    const reach = page.getByRole('region', { name: 'Erreichbarkeit', exact: true });
-    await expect(reach).toContainText('1 Zug = 3 Bewegungspunkte');
+    await page.getByRole('button', { name: 'Bewegungsreichweite' }).tap();
+    const reach = page.getByRole('region', { name: 'Bewegungsreichweite', exact: true });
+    await expect(reach).toContainText('1 Runde = 3 Bewegungspunkte');
+    await expect(reach).toContainText('Spielregel, keine Fahrzeit');
+    await expect(reach.getByTitle('In 3 Runden erreichbar', { exact: true })).toBeVisible();
     await expect(
-      reach.getByRole('list', { name: 'Erreichbare Kartenfelder nach Zug' }),
+      reach.getByRole('list', { name: 'Erreichbare Kartenfelder nach Runde' }),
     ).toBeInViewport();
     await screenshot(page, 'reach-innsbruck-phone-de');
+    const zoom = page.locator('.map-tools button').first();
+    await zoom.tap({ trial: true });
+    await page.getByRole('button', { name: 'Felddetails schließen' }).tap();
+    await expect(reach).toBeVisible();
+    const currentZoom = await page.evaluate(() => window.__atlas!.view!.zoom);
+    await zoom.tap();
+    await expect
+      .poll(() => page.evaluate(() => window.__atlas!.view!.zoom))
+      .toBeGreaterThan(currentZoom);
+    await reach.getByRole('button', { name: 'Kartenansicht schließen' }).tap();
+    await expect(reach).toHaveCount(0);
+    await expect.poll(() => new URL(page.url()).searchParams.has('reach')).toBe(false);
 
     await openTile(page, '559_616', 'chokepoints');
     const choke = page.getByRole('region', { name: 'Engstellen', exact: true });
@@ -209,7 +231,7 @@ test.describe('on a German phone', () => {
     await page.getByRole('button', { name: 'Sperren', exact: true }).tap();
     await expect(choke.getByTestId('strategy-impact')).toContainText('Abgeschnitten · 0 Orte');
     await expect(choke.getByTestId('strategy-impact')).toContainText(
-      'Spürbar länger (≥1 Zug) · 2 Orte · 3.751 Personen',
+      'Spürbar länger (≥1 Runde) · 2 Orte · 3.751 Personen',
     );
     await expect(choke.getByRole('button', { name: 'Sperre aufheben' })).toBeInViewport();
     await screenshot(page, 'closure-arlberg-phone-de');

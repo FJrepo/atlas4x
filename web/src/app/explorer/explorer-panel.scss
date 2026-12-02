@@ -70,6 +70,10 @@ h2 {
   flex: 0 1 auto;
   max-inline-size: 16rem;
 }
+.filters .level-filter {
+  // The level names are short; never truncate them when a profile narrows the row.
+  flex-shrink: 0;
+}
 .search {
   position: relative;
   display: flex;

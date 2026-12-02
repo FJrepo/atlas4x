@@ -251,6 +251,7 @@
             <app-tile-inspector
               [index]="selected()!"
               [place]="mappedPlace()"
+              [wonderDetails]="wonderDetails()"
               [showProfileAction]="tourStop() !== 2 || !!tour()?.paused()"
               [style.display]="riesenradEgg.showing() ? 'none' : null"
               (profile)="openCity($event, { tile: selected(), focus: true })"

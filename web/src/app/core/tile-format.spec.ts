@@ -198,3 +198,17 @@ it.each([
     ),
   ).toBe(share);
 });
+
+it.each([
+  ['de', 'Denkmal', 'Denkmäler'],
+  ['en', 'monument', 'monuments'],
+] as const)('inflects displayed monument counts in %s', (language, singular, plural) => {
+  const i18n = TestBed.inject(I18n);
+  i18n.setLanguage(language);
+  const reading = (value: number, method: 'measured' | 'modelled' = 'measured') =>
+    inspectorReadingText(i18n, inspectorMetricValue(i18n, { unit: 'monuments', method }, value));
+  expect(reading(0)).toBe(`0 ${plural}`);
+  expect(reading(1)).toBe(`1 ${singular}`);
+  expect(reading(2)).toBe(`2 ${plural}`);
+  expect(reading(1.2, 'modelled')).toBe(`≈ 1 ${singular}`);
+});

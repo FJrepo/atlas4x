@@ -30,7 +30,7 @@ Use these terms in the German interface, map exports and generated texts. Use in
 | highest value (Austria or Land) / value (municipality) | Höchster Wert / Wert | — |
 | national ranks / municipalities with data | Ränge in Österreich / Gemeinden mit Daten | — |
 | sources (advisor disclosure) | Quellen | — |
-| reachability (inspector action) | Erreichbarkeit | — |
+| movement range (inspector action) | Bewegungsreichweite | — |
 | population model (inspector section) | Bevölkerungsmodell | Eingabedaten des Bevölkerungsmodells |
 | People in this tile (population headline) | Personen in diesem Kartenfeld | — |
 | Population in this edition (allocated municipal counts or area-weighted census grid in neighbouring areas) | Bevölkerung laut Ausgabe | — |
@@ -153,6 +153,6 @@ as in „Weisskugel“. Retain „Großvenediger“ in English as well. Keep oth
 
 The tile inspector shows „Stadtprofil“ for Statutarstädte and Stadtgemeinden. Use „Gemeindeprofil“
 for other municipalities or editions without municipality status. The accessible name includes
-the name from the heading, for example „Stadtprofil Kitzbühel“. The „Erreichbarkeit“ button has
-the accessible name „Erreichbarkeit zeigen“. Use the status as the noun of the municipality line,
+the name from the heading, for example „Stadtprofil Kitzbühel“. The movement-range button uses
+„Bewegungsreichweite“ as both its visible and accessible name. Use the status as the noun of the municipality line,
 for example „Stadtgemeinde Kitzbühel · Tirol“. Use „Gemeinde {Name}“ when status is unavailable.

@@ -111,7 +111,13 @@ test.describe('Zwentendorf on a phone', () => {
     const start = egg.getByRole('button', { name: 'Switch on', exact: true });
     const slip = egg.locator('.slip');
     await expect(start).toBeVisible();
-    await card.locator(':scope > article > details > summary').focus();
+    const details = card.locator(':scope > article > details');
+    await expect(details).toHaveAttribute('open', '');
+    await details.locator('summary').focus();
+    for (const link of await details.getByRole('link').all()) {
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+    }
     await page.keyboard.press('Tab');
     await expect(start).toBeFocused();
     await page.keyboard.press('Space');

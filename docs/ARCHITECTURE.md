@@ -80,12 +80,18 @@ After a transient line-chunk fetch failure, the retry builds alone to give it th
 available geometry budget.
 
 On portrait phones, tile reveal and wonder centring use the map strip between the
-controls and the inspector. A layout resize preserves the selection's camera mode.
+controls and the inspector. Closing a sheet refits the free map area when the camera
+has received no pan or zoom input since the sheet opened. The same rule applies to
+explicitly dismissing the tour note.
 
 The map, Explorer, municipality profiles and Wonders share the edition and selection. Austria
 publishes official status for 2,092 municipalities. The Cities filter includes 15 statutory cities
 and 190 towns. A separate population filter includes municipalities of any status with at
 least 5,000 residents. Rendered labels and sprites lead to the underlying places and data.
+
+Explorer keeps one committed scatter range for the plot rectangle, table filter and share URL.
+The range fields hold local drafts until Enter or blur commits them. If a commit fills the
+next focused field with its default bound, that update preserves a full text selection.
 
 The strategy worker computes reachability, routes and the effect of closing a tile or edge.
 Advisors generate their briefings from edition data and bilingual templates. Optional voice
