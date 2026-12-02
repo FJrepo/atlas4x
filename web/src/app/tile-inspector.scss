@@ -1,4 +1,9 @@
 :host {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  --metric-info-size: 28px;
+  --metric-padding-end: 1rem;
   --tile-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   --metric-row-size: 2.125rem;
   --metric-unit-width: 5.15rem;
@@ -74,12 +79,20 @@
 }
 
 .tile-identity-text .tile-admin {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.12rem 0.35rem;
   margin: 0;
   padding: 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
+
+  .tile-admin-separator {
+    color: var(--text-muted);
+  }
 }
 
 .tile-admin-status,
@@ -337,8 +350,20 @@
   max-inline-size: min(12.5rem, 44vw);
 }
 
+@media (min-width: 64rem) {
+  :host {
+    flex: 0 1 auto;
+    block-size: auto;
+    min-block-size: 0;
+  }
+}
+
 @media (max-width: 640px) {
   :host {
+    flex: none;
+    block-size: auto;
+    --metric-info-size: 44px;
+    --metric-padding-end: 0.5rem;
     --metric-row-size: 2.75rem;
   }
 

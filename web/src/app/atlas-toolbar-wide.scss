@@ -1,0 +1,30 @@
+@media (min-width: 76rem) {
+  :root[data-theme='light'] :where(app-root .bottom-bar) {
+    .dock-separator {
+      background: var(--masthead-rule);
+    }
+
+    .map-credit a {
+      color: var(--masthead-muted);
+    }
+
+    // Limit the masthead palette to dock controls. Popovers use the theme's paper and ink.
+    .dock-pill,
+    .dock-help,
+    .layer-names,
+    .lens-bar > button,
+    .map-footer {
+      --ink: var(--masthead-ink);
+      --line: var(--forest-border);
+      --accent: var(--forest-light);
+      --accent-strong: var(--forest-light);
+      --on-accent: var(--forest);
+      --chip: #2c4a3d;
+      --surface-hover: #2c4a3d;
+    }
+
+    .dock-help {
+      color: var(--masthead-focus);
+    }
+  }
+}

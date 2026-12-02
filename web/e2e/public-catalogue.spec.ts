@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
+import type { Manifest } from '../src/app/core/release/release';
 import { chooseLens } from './legend';
 
 const en: typeof import('../src/assets/i18n/en.json') = JSON.parse(
@@ -469,19 +470,52 @@ test('a default visit follows the live alias when the document hints a different
   );
 });
 
+function trackEditionReads(page: Page): string[] {
+  const reads: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/releases\/[^/]+\//.test(path)) reads.push(path);
+  });
+  return reads;
+}
+
 test('the public loader refuses a local manifest before fetching any edition payload', async ({
   page,
 }) => {
-  const reads: string[] = [];
-  page.on('request', (request) => reads.push(new URL(request.url()).pathname));
-  await page.route('**/manifest.json', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), audience: 'local' } });
-  });
+  const reads = trackEditionReads(page);
+  const localId = 'at-2000.1+rules-0.1.0';
+  const manifestPath = `/releases/${encodeURIComponent(localId)}/manifest.json`;
+  const manifest = await (await page.request.get(`${base}manifest.json`)).json();
+  // The live alias has moved since the page pinned the digest for the published edition.
+  await page.route('**/aliases.json', (route) => route.fulfill({ json: { 'at-public': localId } }));
+  await page.route(
+    (url) => url.pathname === manifestPath,
+    (route) => route.fulfill({ json: { ...manifest, releaseId: localId, audience: 'local' } }),
+  );
   await page.goto('/');
   await expect(page.getByRole('alert')).toHaveText(`${en.invalidError} · manifest.json (audience)`);
   await expect(mapCanvas(page)).toHaveCount(0);
-  expect(reads.filter((path) => path.startsWith(base))).toEqual([`${base}manifest.json`]);
+  expect(reads).toEqual([manifestPath]);
+});
+
+test('the public loader rejects a same-ID manifest digest mismatch before fetching any payload', async ({
+  page,
+}) => {
+  const reads = trackEditionReads(page);
+  const manifestPath = `${base}manifest.json`;
+  await page.route(
+    (url) => url.pathname === manifestPath,
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()) + ' ' });
+    },
+  );
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toHaveText(
+    `${en.invalidError} · SHA-256 mismatch for release file manifest.json`,
+  );
+  await expect(mapCanvas(page)).toHaveCount(0);
+  expect(reads).toEqual([manifestPath]);
 });
 
 test('the public client refuses changed bytes for a listed JSON file', async ({ page }) => {
@@ -497,15 +531,40 @@ test('the public client refuses changed bytes for a listed JSON file', async ({ 
 });
 
 test('the public strategy worker rejects a mismatched inventory hash', async ({ page }) => {
-  await page.route('**/manifest.json', async (route) => {
-    const response = await route.fetch();
-    const manifest = await response.json();
-    manifest.files['edges/corridors.json'] = `sha256:${'0'.repeat(64)}`;
-    await route.fulfill({ response, json: manifest });
-  });
+  const manifestPath = `${base}manifest.json`;
+  const corridorPath = 'edges/corridors.json';
+  const original = await (await page.request.get(manifestPath)).body();
+  const manifest: Manifest = JSON.parse(original.toString());
+  expect(manifest.files[corridorPath]).toMatch(/^sha256:[a-f0-9]{64}$/);
+  manifest.files[corridorPath] = `sha256:${'0'.repeat(64)}`;
+  const body = JSON.stringify(manifest);
+  const originalDigest = createHash('sha256').update(original).digest('hex');
+  const digest = createHash('sha256').update(body).digest('hex');
+
+  // Pin the fixture manifest in both startup hints and serve the real corridor bytes.
+  await page.route(
+    (url) => url.pathname === '/',
+    async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      expect(html).toContain(`data-digest="${originalDigest}"`);
+      expect(html).toContain(`"digest":"${originalDigest}"`);
+      await route.fulfill({ response, body: html.replaceAll(originalDigest, digest) });
+    },
+  );
+  await page.route(
+    (url) => url.pathname === manifestPath,
+    (route) => route.fulfill({ contentType: 'application/json', body }),
+  );
   await page.goto('/?tile=575_620&view=4426257,2685033,48');
   await expect(mapCanvas(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Show reachability', exact: true }).click();
+  const [corridors] = await Promise.all([
+    page.waitForResponse(
+      (response) => new URL(response.url()).pathname === `${base}${corridorPath}`,
+    ),
+    page.getByRole('button', { name: 'Show reachability', exact: true }).click(),
+  ]);
+  expect(corridors.ok()).toBe(true);
   await expect(page.locator('.lens-feedback[role=alert]')).toHaveText(en.mapError);
   await expect(reachBands(page)).toHaveCount(0);
 });

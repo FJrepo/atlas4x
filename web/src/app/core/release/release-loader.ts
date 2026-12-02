@@ -56,6 +56,7 @@ const PUBLISHED_ID =
   /^[a-z\d-]+-\d+\.\d+\+(?:facts|rules-\d+\.\d+\.\d+)(?:\.r(?:[2-9]|[1-9]\d+))?(?:-public)?$/;
 
 interface EditionSummary {
+  releaseId: string;
   features: NonNullable<Release['overviewFeatures']>;
   digest: string;
   fogExceptions: number[];
@@ -81,6 +82,7 @@ export class ReleaseLoader {
     private readonly pageSummary?: EditionSummary,
     private readonly detailCamera = false,
     private readonly strictPublic = publicMode,
+    private readonly deferOverview = true,
   ) {}
   private aliasRequest?: Promise<Map<string, string>>;
   private indexRequest?: Promise<ReleaseChoice[]>;
@@ -265,6 +267,8 @@ export class ReleaseLoader {
     };
 
     const bytes = await readBytes('manifest.json');
+    const pinned = this.pageSummary?.releaseId === releaseId ? this.pageSummary : undefined;
+    if (pinned) await checkReleaseHash('manifest.json', `sha256:${pinned.digest}`, bytes, true);
     let manifest: Manifest;
     try {
       manifest = JSON.parse(new TextDecoder().decode(bytes));
@@ -273,15 +277,7 @@ export class ReleaseLoader {
     }
     validateManifest(manifest, releaseId);
     if (this.strictPublic) requireValid(manifest.audience === 'public', 'manifest.json (audience)');
-    let summary = this.pageSummary;
-    if (summary) {
-      try {
-        await checkReleaseHash('manifest.json', `sha256:${summary.digest}`, bytes, true);
-      } catch (error) {
-        if (!(error instanceof ReleaseError)) throw error;
-        summary = undefined;
-      }
-    }
+    const summary = this.deferOverview ? pinned : undefined;
     const mapView = readMapView(manifest);
     const hashFor = (path: string) =>
       Object.hasOwn(manifest.files, path) ? manifest.files[path] : undefined;
@@ -767,7 +763,7 @@ export function openRelease(requested: string | null) {
     'tour',
   ].some((key) => query?.has(key));
   let summary: EditionSummary | undefined;
-  if (publicMode && hint && !wantsFeatures) {
+  if (publicMode && hint) {
     try {
       summary = JSON.parse(hint);
     } catch {
@@ -775,7 +771,7 @@ export function openRelease(requested: string | null) {
     }
   }
   const zoom = Number(query?.get('view')?.split(',')[2]);
-  const loader = new ReleaseLoader(summary, zoom >= 45);
+  const loader = new ReleaseLoader(summary, zoom >= 45, publicMode, !wantsFeatures);
   const result =
     requested === null
       ? loader.loadDefault()

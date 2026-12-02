@@ -6,10 +6,12 @@ import { AtlasLink } from '../core/atlas-link';
 import type { DeepLink, LayerChoices } from '../core/deep-link';
 import { compactCount, percent } from '../core/format';
 import { I18n } from '../core/i18n/i18n';
+import type { PlaceNames } from '../core/place-name';
 import { numericValue } from '../core/release/explorer-data';
 import { perCapita } from '../core/release/lens-data';
 import type { LineLayerId } from '../core/release/line-files';
 import { groupLenses, quickLenses } from '../core/release/metric-groups';
+import { adminSearchNames } from '../core/release/places';
 import { ReleaseState } from '../core/release/release-state';
 import { isTransientFetch, retryFetch } from '../core/release/retry-fetch';
 import type { Label, Lens, MetricData, Release } from '../core/release/release';
@@ -115,7 +117,16 @@ export class MapScene {
   readonly mapTheme = computed(() => mapTheme(this.theme.theme()));
   readonly stateBordersVisible = signal(false);
   readonly stateBordersPending = signal(false);
-  readonly stateLegend = signal<{ name: string; color: string }[]>([]);
+  private readonly stateLabels = signal<(PlaceNames & { color: string })[]>([]);
+  readonly stateLegend = computed(() => {
+    const language = this.i18n.language();
+    return this.stateLabels()
+      .map(({ name, englishName, germanName, color }) => ({
+        name: (language === 'en' ? englishName : germanName) ?? name,
+        color,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, language));
+  });
   private statesAssigned = false;
   private bordersRequest = 0;
   private terrainDetailRequested = false;
@@ -716,11 +727,12 @@ export class MapScene {
           'state',
         ).map((state, tile) => (release.fogTiles[tile] ? null : state));
         renderer.setStates(states);
-        const names = new Map(release.units.map(({ id, name }) => [id, name]));
-        this.stateLegend.set(
-          renderer.stateColors
-            .map(({ id, color }) => ({ name: names.get(id) ?? id, color }))
-            .sort((a, b) => a.name.localeCompare(b.name, this.i18n.language())),
+        const units = new Map(release.units.map((unit) => [unit.id, unit]));
+        this.stateLabels.set(
+          renderer.stateColors.map(({ id, color }) => {
+            const unit = units.get(id);
+            return { name: unit?.name ?? id, color, ...adminSearchNames(unit) };
+          }),
         );
         this.statesAssigned = true;
       } catch (error) {

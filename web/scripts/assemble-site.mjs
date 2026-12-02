@@ -20,6 +20,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const data = join(root, 'data');
 const hash = (bytes, encoding = 'hex') => createHash('sha256').update(bytes).digest(encoding);
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const releaseJson = (bytes) => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 const releaseId = /^at-\d+\.\d+\+rules-\d+\.\d+\.\d+(?:\.r(?:[2-9]|[1-9]\d+))?-public$/;
 
 function requireCondition(condition, message) {
@@ -269,6 +270,7 @@ function copyBrowser(stage, advisors, manifest, origin) {
   const populated = (path) =>
     Object.hasOwn(manifest.files, path) && json(join(editionPath, path)).length > 0;
   const summary = JSON.stringify({
+    releaseId: manifest.releaseId,
     digest,
     features: {
       wonders: populated('tiles/wonder-features.json'),
@@ -347,7 +349,7 @@ export function copyRelease(stage, id, previous, releases = join(data, 'releases
       `Cannot retain ${id}: the previous publisher rewrote its manifest, or the installed copy differs from the deployed edition.`,
     );
   }
-  const manifest = JSON.parse(bytes);
+  const manifest = releaseJson(bytes);
   requireCondition(
     manifest.releaseId === id && manifest.world === 'at' && manifest.audience === 'public',
     `Invalid public Austria manifest for ${id}`,
@@ -361,7 +363,7 @@ export function copyRelease(stage, id, previous, releases = join(data, 'releases
         'sha256:' + hash(payload) === manifest.files[inventory],
       'Invalid relief inventory',
     );
-    const shard = JSON.parse(payload);
+    const shard = releaseJson(payload);
     const keys = Object.keys(shard.files);
     requireCondition(
       keys.length > 0 &&
@@ -399,9 +401,10 @@ export function copyRelease(stage, id, previous, releases = join(data, 'releases
       payload.length === manifest.sizes[path] && `sha256:${hash(payload)}` === expected,
       `Inventory mismatch while copying ${id}/${path}`,
     );
+    requireCondition(isReleaseData(path, payload), `Unsupported release payload: ${id}/${path}`);
 
     if (path === reliefPath) {
-      const { generator } = JSON.parse(payload);
+      const { generator } = releaseJson(payload);
       requireCondition(
         !generator || !Object.hasOwn(generator, 'device'),
         `${id}/${path} contains generator.device. Publish a redacted release revision with the Java publisher.`,
@@ -410,6 +413,29 @@ export function copyRelease(stage, id, previous, releases = join(data, 'releases
     write(join(target, path), payload);
   }
   write(join(target, 'manifest.json'), bytes);
+}
+
+function isReleaseData(path, payload) {
+  switch (extname(path)) {
+    case '.json':
+      try {
+        releaseJson(payload);
+        return true;
+      } catch {
+        return false;
+      }
+    case '.webp':
+      return (
+        payload.length >= 20 &&
+        payload.toString('latin1', 0, 4) === 'RIFF' &&
+        payload.readUInt32LE(4) === payload.length - 8 &&
+        ['WEBPVP8 ', 'WEBPVP8L', 'WEBPVP8X'].includes(payload.toString('latin1', 8, 16)) &&
+        payload.readUInt32LE(16) > 0 &&
+        payload.readUInt32LE(16) <= payload.length - 20
+      );
+    default:
+      return false;
+  }
 }
 
 export function releaseCatalogue(installed, prior, active, launched, retired = []) {

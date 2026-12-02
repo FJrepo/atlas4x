@@ -1,4 +1,5 @@
 import type { Language } from '../core/i18n/i18n';
+import { formatBounded } from '../core/format';
 import { numericValue } from '../core/release/explorer-data';
 import type { Municipality, MunicipalityColumn } from './municipalities';
 
@@ -7,12 +8,12 @@ export const STANDOUT_HIGH = 1.5;
 export const STANDOUT_LOW = 0.67;
 
 export function formatGdpPerPerson(value: number, language: Language, modelled: boolean): string {
-  const rounded = modelled ? Math.round(value / 1000) * 1000 : value;
-  return rounded.toLocaleString(language === 'de' ? 'de' : 'en-GB', {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
+  return formatBounded(value, modelled ? 1000 : 1, (amount) =>
+    (modelled ? Math.round(amount / 1000) * 1000 : amount).toLocaleString(
+      language === 'de' ? 'de' : 'en-GB',
+      { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 },
+    ),
+  );
 }
 
 export type Standout = 'high' | 'low' | null;

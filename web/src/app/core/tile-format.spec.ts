@@ -70,16 +70,16 @@ it('marks a modelled category and resolves its localized label', () => {
 
 it.each([
   ['MIO EUR', 0.42, '≈ 420', 'Tsd. €'],
-  ['MIO EUR', 0.00000001, '≈ 0,01', '€'],
-  ['persons', 0.35, '≈ < 1', 'Person'],
-  ['jobs', 0.00000001, '≈ < 1', 'beschäftigte Person'],
+  ['MIO EUR', 0.00000001, '< 1 €', ''],
+  ['persons', 0.35, '< 1', 'Person'],
+  ['jobs', 0.00000001, '< 1', 'beschäftigte Person'],
   ['persons/km²', 0.368, '≈ 0,37', 'Personen/km²'],
   ['nights/resident', 0.371, '≈ 0,37', 'Nächt./Einw.'],
   ['share', 0.00374, '≈ 0,37', '%'],
-  ['share', 0.000000003, '≈ 0,0000003', '%'],
+  ['share', 0.000000003, '< 0,0001', '%'],
   ['km²', 0.003, '≈ 0,3', 'ha'],
   ['ha', 0.005, '≈ 50', 'm²'],
-  ['m²', 0.0000001, '≈ 0,0000001', 'm²'],
+  ['m²', 0.0000001, '< 1', 'm²'],
   ['m²', 0, '0', 'm²'],
   ['MIO EUR', 0, '0', 'Mio. €'],
   ['persons', -0, '0', 'Personen'],
@@ -106,6 +106,51 @@ it('qualifies the smallest modelled step and cites zero building area only when 
   expect(inspectorZeroReason(i18n, metric, 20)).toBe('modelled value is exactly zero');
   expect(inspectorStatus(i18n, 'missing')).toBe('no data');
   expect(inspectorStatus(i18n, 'suppressed')).toBe(i18n.text('status_suppressed'));
+});
+
+describe.each(['de', 'en'] as const)('inspector reading precision in %s', (language) => {
+  const de = language === 'de';
+  const densityUnit = de ? 'Personen/km²' : 'people/km²';
+  const person = de ? 'Person' : 'person';
+  const people = de ? 'Personen' : 'people';
+  const thousands = de ? 'Tsd. €' : 'thousand €';
+  const millions = de ? 'Mio. €' : 'million EUR';
+  const densityBound = de ? '< 0,1' : '< 0.1';
+
+  it.each([
+    [0, '0', '0', `0 ${people}`, `0 ${millions}`],
+    [1e-10, '< 1', densityBound, `< 1 ${person}`, de ? '< 1 €' : '< €1'],
+    [0.004, '< 1', densityBound, `< 1 ${person}`, `≈ 4 ${thousands}`],
+    [0.04, '< 1', densityBound, `< 1 ${person}`, `≈ 40 ${thousands}`],
+    [0.3, '< 1', de ? '≈ 0,3' : '≈ 0.3', `< 1 ${person}`, `≈ 300 ${thousands}`],
+    [0.96, '< 1', de ? '≈ 0,96' : '≈ 0.96', `< 1 ${person}`, `≈ 960 ${thousands}`],
+    [1, '1', '≈ 1', `≈ 1 ${people}`, `≈ 1 ${millions}`],
+    [12, '12', '≈ 12', `≈ 12 ${people}`, `≈ 12 ${millions}`],
+  ] as const)('formats %s according to each displayed unit', (value, area, density, count, gdp) => {
+    const i18n = TestBed.inject(I18n);
+    i18n.setLanguage(language);
+    const read = (unit: string, method: Metric['method'] = 'modelled') =>
+      inspectorReadingText(i18n, inspectorMetricValue(i18n, { unit, method }, value));
+
+    expect(read('m²', 'measured')).toBe(`${area} m²`);
+    expect(read('persons/km²')).toBe(`${density} ${densityUnit}`);
+    expect(read('persons')).toBe(count);
+    expect(read('MIO EUR')).toBe(gdp);
+  });
+
+  it('keeps the threshold and a realistic fractional density visible', () => {
+    const i18n = TestBed.inject(I18n);
+    i18n.setLanguage(language);
+    const density = { unit: 'persons/km²', method: 'modelled' } as const;
+    expect(inspectorMetricValue(i18n, density, 0.1).text).toBe(de ? '≈ 0,1' : '≈ 0.1');
+    expect(inspectorMetricValue(i18n, density, 0.4).text).toBe(de ? '≈ 0,4' : '≈ 0.4');
+    expect(inspectorMetricValue(i18n, { unit: 'MIO EUR', method: 'modelled' }, 1e-6)).toMatchObject(
+      {
+        text: '≈ 1',
+        unit: '€',
+      },
+    );
+  });
 });
 
 it('reads the active lens column with its allocation method and unavailable status', () => {

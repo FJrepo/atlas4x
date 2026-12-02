@@ -61,7 +61,11 @@ const NAME = 'name';
   selector: 'app-explorer-panel',
   imports: [ScrollingModule, ExplorerScatter, ExplorerCell, RowMapPin],
   templateUrl: './explorer-panel.html',
-  styleUrls: ['./explorer-panel.scss', './explorer-panel-phone.scss'],
+  styleUrls: [
+    './explorer-panel.scss',
+    './explorer-panel-layout.scss',
+    './explorer-panel-phone.scss',
+  ],
   host: {
     '[class.sheet-peek]': "sheet() === 'peek'",
     '[class.sheet-full]': "sheet() === 'full'",

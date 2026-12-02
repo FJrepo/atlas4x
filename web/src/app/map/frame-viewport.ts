@@ -58,9 +58,13 @@ export class FrameViewport extends Container {
     for (const event of this.pending.splice(0)) this.canvas.dispatchEvent(event);
   }
 
-  override destroy(options?: Parameters<Container['destroy']>[0]): void {
+  stopBuffering(): void {
     this.inputListeners.abort();
     this.pending.length = 0;
+  }
+
+  override destroy(options?: Parameters<Container['destroy']>[0]): void {
+    this.stopBuffering();
     super.destroy(options);
   }
   get center() {

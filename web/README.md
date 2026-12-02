@@ -50,6 +50,8 @@ a different edition from the current default.
 On the public overview, source details and some map features load after the first frame.
 Panels that need those details show their loading progress and offer **Try again** if a read fails.
 If a language download fails, the atlas keeps the current language and offers to reload the page.
+If the entry bundle fails, the page offers German and English links to reload the atlas home page.
+If the map controls fail to load after the first frame, the map offers to reload the current page.
 
 ## Moving around the map
 
@@ -119,8 +121,11 @@ The phone scale bar spans 70–105 CSS pixels to leave room for the footer links
 
 A measured municipal observation can become a modelled tile estimate when the
 pipeline allocates it across hexes. The approximation sign identifies a modelled
-reading. A displayed zero is a value. An unavailable reading has a status,
-such as missing, suppressed or outside coverage.
+reading at or above the display precision. Tile details and municipality
+profiles show lower non-zero amounts as bounds in the displayed unit, such as
+`< 1 m²`, `< €1` or `< 0.1 people/km²`. A bound carries only its comparison sign.
+A displayed zero is exact. An unavailable reading has a status, such as missing,
+suppressed or outside coverage.
 
 A selected place can share its representative hex with another municipality.
 Open the profile for the selected municipality's totals. This matters at borders
@@ -320,7 +325,8 @@ npm run e2e-smoke -- --reporter=line,html
 The smoke command also builds the public mock edition. The full browser suite and
 the public-site suite are release checks on local hardware. Run `make e2e`
 with the required editions installed. After assembling the site with `scripts/build-site.sh`,
-run `ATLAS_E2E_PUBLIC=1 make e2e`. See the [local release gate](../docs/development.md#local-browser-release-gate).
+run `ATLAS_E2E_PUBLIC=1 make e2e`. See the [local release gate](../docs/development.md#local-browser-release-gate)
+for the public release integrity checks.
 
 The accessibility suite covers both themes and languages, wide and phone
 viewports, keyboard focus and dialog behaviour. The [contribution guide](../CONTRIBUTING.md)

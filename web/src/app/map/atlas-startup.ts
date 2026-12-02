@@ -36,6 +36,7 @@ export type SourceStatus = 'loading' | 'failed';
 export class AtlasStartup {
   readonly slow = signal(false);
   readonly firstFrame = signal(false);
+  readonly gesturesFailed = signal(false);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly i18n = inject(I18n);
@@ -219,7 +220,9 @@ export class AtlasStartup {
           this.retry = loadSources;
           await Promise.all([
             loadSources(),
-            renderer.enableGestures?.(),
+            renderer.enableGestures?.().catch(() => {
+              if (!this.destroyRef.destroyed) this.gesturesFailed.set(true);
+            }),
             release.loadSupplement || this.state.searchError()
               ? undefined
               : this.state.prepareSearch(release),

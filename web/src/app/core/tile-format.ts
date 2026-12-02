@@ -1,4 +1,14 @@
-import { euros, formatArea, formatValue, isAreaUnit, type Language } from './format';
+import {
+  euros,
+  formatArea,
+  formatBounded,
+  formatDecimal,
+  formatValue,
+  isAreaUnit,
+  readingMinimum,
+  withApproximation,
+  type Language,
+} from './format';
 import type { I18n, Message } from './i18n/i18n';
 import { VALUE_STATUSES, type Lens, type Metric, type MetricData } from './release/release';
 
@@ -32,7 +42,7 @@ export function metricValue(
 ): string {
   if (typeof value === 'number') {
     return ratio && metric.unit !== 'share'
-      ? i18n.number(value)
+      ? formatDecimal(value, i18n.language())
       : formatValue(value, metric.unit, metric.method, i18n.language()).text;
   }
   if (metric.scale?.type === 'categorical') {
@@ -64,6 +74,12 @@ export function inspectorMetricValue(
       ? i18n.text('inspectorModelResolution')
       : undefined;
   let unitLabel = i18n.unit(unit);
+  const display = (text: string, label = unitLabel) => ({
+    text: withApproximation(text, magnitude, metric.method === 'modelled'),
+    unit: label,
+    ...(resolution ? { resolution } : {}),
+  });
+  const language = i18n.language();
   if (unit === 'm²' && magnitude >= 10_000) {
     const kilometres = magnitude >= 1_000_000;
     unit = kilometres ? 'km²' : 'ha';
@@ -80,33 +96,32 @@ export function inspectorMetricValue(
     unitLabel = unit;
   }
   if (unit === 'MIO EUR' && magnitude > 0 && magnitude < 1) {
+    if (magnitude < readingMinimum(unit)) return display(euros(value, language), '');
     const thousands = magnitude >= 0.001;
     value *= thousands ? 1_000 : 1_000_000;
     unitLabel = thousands ? i18n.text('inspectorThousandEuros') : '€';
   }
 
-  const language = i18n.language();
   if (unit === 'share') unitLabel = '%';
   if (unit === 'nights/resident') unitLabel = i18n.text('inspectorNightsPerResident');
   if (magnitude === 0) return { text: '0', unit: unitLabel };
 
-  const prefix = metric.method === 'modelled' ? '≈ ' : '';
-  const display = (text: string, unit = unitLabel) => ({
-    text: prefix + text,
-    unit,
-    ...(resolution ? { resolution } : {}),
-  });
   if (compactModelled && unit === 'MIO EUR' && metric.method === 'modelled' && magnitude >= 1) {
     const compact = euros(value, language);
     return language === 'de' ? display(compact.replace(/\s*€$/u, ''), '€') : display(compact, '');
   }
   if (singular && magnitude < 1) {
-    return display(value > 0 ? '< 1' : '> −1', i18n.text(singular));
+    return display(formatDecimal(value, language, 0), i18n.text(singular));
   }
   if (isAreaUnit(unit)) return display(formatInspectorArea(value, language));
   const amount = unit === 'share' ? value * 100 : value;
   if (Math.abs(amount) < 1) {
-    return display(i18n.number(amount, { maximumSignificantDigits: 2 }));
+    const minimum = unit === 'share' ? 0.0001 : readingMinimum(unit);
+    return display(
+      formatBounded(amount, minimum, (reading) =>
+        i18n.number(reading, { maximumSignificantDigits: 2 }),
+      ),
+    );
   }
   if (unit === 'MIO EUR' && magnitude < 1) {
     return display(i18n.number(value, { maximumFractionDigits: 1 }));
@@ -192,7 +207,7 @@ export function inspectorStatus(i18n: I18n, status?: string): string {
 
 export function formatInspectorArea(value: number, language: Language): string {
   const magnitude = Math.abs(value);
-  // Keep a visible decimal for small areas and preserve sub-unit precision.
+  // Keep a visible decimal for small areas.
   return magnitude >= 1 && magnitude < 10
     ? value.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
     : formatArea(value, language);

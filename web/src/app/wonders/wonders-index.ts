@@ -65,7 +65,7 @@ class WondersViewState {
     AtlasSourceStatus,
   ],
   templateUrl: './wonders-index.html',
-  styleUrl: './wonders-index.scss',
+  styleUrls: ['./wonders-index.scss', './wonders-index-responsive.scss'],
 })
 export class WondersIndex implements OnInit {
   readonly wonders = input.required<readonly WonderFeature[]>();

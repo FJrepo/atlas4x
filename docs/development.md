@@ -71,6 +71,10 @@ run the public-site browser suite against the assembled `data/site` as part of t
 ATLAS_E2E_PUBLIC=1 make e2e
 ```
 
+The public suite checks the manifest digest for the embedded edition ID, the audience gate
+after an alias rollover, and the strategy worker's verification of corridor data against the
+manifest inventory. Its fixtures intercept browser responses without modifying the assembled site.
+
 ## Inspect a release
 
 Use the alias for the installed default rules edition. An immutable edition ID works in its place.
@@ -93,6 +97,9 @@ scripts/build-site.sh --github-repo OWNER/REPO --public-origin https://your-atla
 
 The build assembles the Angular app, public release catalogue, share previews, database ZIPs
 and checksums. It verifies both the assembled release directories and freshly extracted ZIPs.
+Edition payloads copied onto the site must be UTF-8 JSON (`.json`) or WebP (`.webp`), with
+content that matches the extension. The site embeds the active edition ID and its manifest digest
+in the page. A changed manifest for that ID is rejected, and an alias can advance to another ID.
 `--voices` includes the installed voice pack. Use `--previous-site DIR` and repeat
 `--launched EDITION_ID` for the public editions whose links and downloads must keep working.
 

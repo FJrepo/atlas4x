@@ -280,35 +280,41 @@ export class PixiMapRenderer implements MapRenderer {
   }
 
   async enableGestures(): Promise<void> {
-    const { Viewport, attachGestures } = await import('./viewport-camera');
-    if (this.destroyed || !(this.viewport instanceof FrameViewport)) return;
     const frame = this.viewport;
-    const viewport = new Viewport({
-      screenWidth: frame.screenWidth,
-      screenHeight: frame.screenHeight,
-      events: this.renderer.events,
-      passiveWheel: false,
-      noTicker: true,
-    });
-    attachGestures(this.camera, viewport);
-    // removeChildren() returns reverse draw order and detaches render-layer memberships.
-    for (const child of [...frame.children]) {
-      const layer = child.parentRenderLayer;
-      viewport.addChild(child);
-      layer?.attach(child);
+    if (this.destroyed || !(frame instanceof FrameViewport)) return;
+    try {
+      const { Viewport, attachGestures } = await import('./viewport-camera');
+      if (this.destroyed || this.viewport !== frame) return;
+      const viewport = new Viewport({
+        screenWidth: frame.screenWidth,
+        screenHeight: frame.screenHeight,
+        events: this.renderer.events,
+        passiveWheel: false,
+        noTicker: true,
+      });
+      attachGestures(this.camera, viewport);
+      // removeChildren() returns reverse draw order and detaches render-layer memberships.
+      for (const child of [...frame.children]) {
+        const layer = child.parentRenderLayer;
+        viewport.addChild(child);
+        layer?.attach(child);
+      }
+      this.stage.addChildAt(viewport, this.stage.getChildIndex(frame));
+      this.viewport = viewport;
+      this.dirty = true;
+      viewport.on('clicked', ({ screen }) => this.clickAt(screen));
+      this.stage.removeChild(frame);
+      if (frame.hasPendingInput) {
+        // Pixi derives the viewport hit area on update, and the event boundary from the rendered tree.
+        viewport.update(0);
+        this.drawFrame();
+        frame.handoff();
+      }
+      frame.destroy();
+    } catch (error) {
+      frame.stopBuffering();
+      throw error;
     }
-    this.stage.addChildAt(viewport, this.stage.getChildIndex(frame));
-    this.viewport = viewport;
-    this.dirty = true;
-    viewport.on('clicked', ({ screen }) => this.clickAt(screen));
-    this.stage.removeChild(frame);
-    if (frame.hasPendingInput) {
-      // Pixi derives the viewport hit area on update, and the event boundary from the rendered tree.
-      viewport.update(0);
-      this.drawFrame();
-      frame.handoff();
-    }
-    frame.destroy();
   }
 
   private clickAt(screen: { x: number; y: number }): void {

@@ -1,0 +1,113 @@
+:where(app-root) {
+  .inspector:has(app-tile-inspector) {
+    overflow: hidden;
+  }
+  .inspector-head {
+    padding: 0.75rem 1rem;
+    background: var(--surface-head);
+    border-block-end: 1px solid var(--line);
+    > p + p {
+      margin-block-start: 0.38rem;
+    }
+  }
+  .inspector-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .inspector-close {
+    flex: none;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .tile-details {
+    margin-block-start: 0.6rem;
+    font-size: 0.875rem;
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    dt {
+      color: var(--text-muted);
+    }
+    dd {
+      font-weight: 650;
+    }
+  }
+  .inspector:has(.feature-inspect) {
+    display: flex;
+    flex-direction: column;
+
+    app-tile-inspector {
+      min-block-size: 0;
+    }
+  }
+
+  .feature-inspect {
+    flex: none;
+    align-self: start;
+    min-block-size: 1.5rem;
+    margin: 0.55rem 0.8rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .inspector:has(app-tile-inspector):not(.riesenrad-drawer) {
+      overflow: auto;
+    }
+    .inspector-head {
+      padding-block: 0.44rem;
+
+      > p + p {
+        margin-block-start: 0.12rem;
+      }
+    }
+    .inspector-heading {
+      position: relative;
+      padding-inline-end: 2.6rem;
+    }
+    .inspector-close {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+    }
+  }
+
+  @media (max-width: 640px) and (height > 32rem) {
+    .workspace:not(.touring, .explorer-open, .riesenrad-open):has(
+        > .inspector > app-tile-inspector
+      ) {
+      // Reserve space for the controls and a close-zoom hex above the sheet.
+      grid-template-rows: minmax(0, 1fr) min(70dvh, max(0px, calc(100% - 8rem)));
+
+      > .inspector {
+        block-size: auto;
+      }
+
+      .map-meta,
+      .map-tools {
+        inset-block: 0 auto;
+      }
+
+      .legend-sheet {
+        inset-block: calc(100% + 0.4rem) auto;
+      }
+
+      .legend-heading .legend-mini {
+        display: none;
+      }
+    }
+  }
+}

@@ -192,7 +192,7 @@ describe('yield explanations', () => {
     expect(scoreValue('gold', 2.46, 'en')).toBe('€2.5 million');
     expect(scoreValue('food', 0.85, 'de')).toBe(nb('85 %'));
     expect(scoreValue('tourism', 250000, 'de')).toBe('250.000');
-    expect(inputValue('nights', 0.4, 'modelled', 'en')).toBe('≈ < 1');
+    expect(inputValue('nights', 0.4, 'modelled', 'en')).toBe('< 1');
     expect(inputValue('MIO EUR', 12.3, 'modelled', 'de')).toBe('≈ 12 Mio. €');
   });
 });

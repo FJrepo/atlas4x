@@ -98,6 +98,7 @@
   "databaseThirdPartyTerms": "Third-party terms still apply, including CC BY attribution and Article 6 of the Copernicus WorldDEM-30 licence for covered material. See the source credits below.",
   "close": "Close",
   "refresh": "Reload",
+  "mapGesturesFailed": "The map controls could not load.",
   "loading": "Loading edition…",
   "versionError": "Unsupported edition format version",
   "gridError": "Unsupported edition grid",

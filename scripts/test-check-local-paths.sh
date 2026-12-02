@@ -22,34 +22,34 @@ windows='C:'
 windows+='\Users\Alice'
 mkdir docs
 printf 'Heading\nclean\n+++ %s\n' "$encoded" >'docs/review notes.md'
-printf 'Heading\n%s\n{"path": "%s"}\n{"path": "%s"}\n%s\n%s\n' \
+printf 'Heading\n%s synthetic-credential\n{"path": "%s"}\n{"path": "%s"}\n%s\n%s\n' \
   "$capital" "$bare" "$escaped" "$uri" "$windows" >docs/absolute.md
 printf '%s\n' "$encoded" >pins.lock
 printf '%s\n' "$capital" >docs/pins.lock
+printf 'Heading\n%s\n' "$capital" >'docs/line:42:notes.md'
 printf 'PNG\0tEXt\0%s\0' "$capital" >'docs/path tokens.png'
 printf 'Portable scratch: %s\nURL: %s\n' '/tmp/example' "https://example.invalid${home}archive" >docs/clean.md
 git add .
 
 assert_hits() {
-  local hits expected
+  local hits locations expected
   if hits="$("$guard" "$@" 2>&1)"; then
     printf 'Expected local path violations\n' >&2
     exit 1
   fi
-  for expected in "docs/review notes.md:3:+++ $encoded" "docs/absolute.md:2:$capital" \
-    "docs/absolute.md:3:" "\"$bare\"" "docs/absolute.md:4:" "\"$escaped\"" \
-    "docs/absolute.md:5:$uri" "docs/absolute.md:6:$windows" \
-    "pins.lock:1:$encoded" "docs/pins.lock:1:$capital" 'Binary file docs/path tokens.png matches'; do
-    if [[ "$hits" != *"$expected"* || "$hits" == *'docs/clean.md'* ]]; then
-      printf 'Expected %s in diagnostics:\n%s\n' "$expected" "$hits" >&2
-      exit 1
-    fi
-  done
+  locations="$(printf '%s\n' "$hits" | tail -n +2 | sort)"
+  expected="$(printf '  %s\n' 'docs/review notes.md:3' 'docs/absolute.md:2' \
+    'docs/absolute.md:3' 'docs/absolute.md:4' 'docs/absolute.md:5' 'docs/absolute.md:6' \
+    'docs/line:42:notes.md:2' 'pins.lock:1' 'docs/pins.lock:1' 'docs/path tokens.png:1' | sort)"
+  if [[ "$locations" != "$expected" || "$hits" == *synthetic-credential* ]]; then
+    printf 'Expected only repository-relative locations in diagnostics\n' >&2
+    exit 1
+  fi
 }
 
 assert_hits
 # Make the working tree clean but preserve the staged violations.
-for file in 'docs/review notes.md' docs/absolute.md pins.lock docs/pins.lock; do
+for file in 'docs/review notes.md' docs/absolute.md pins.lock docs/pins.lock 'docs/line:42:notes.md'; do
   printf 'Heading\nclean\n' >"$file"
 done
 printf 'PNG\0clean\0' >'docs/path tokens.png'

@@ -78,6 +78,53 @@ test('release copying keeps the disclosure outside the ZIP input tree', (t) => {
   assert.throws(() => copyRelease(stage, first, '', releases), /Unlisted file.*legal\/index.html/);
 });
 
+test('release copying requires both an allowed extension and matching content', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'atlas-release-payload-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const releases = join(dir, 'installed');
+  const edition = join(releases, first);
+  const webp = Buffer.from(
+    'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/v02aAA=',
+    'base64',
+  );
+  const html = '<!doctype html><title>Fixture</title>';
+  const fixtures = [
+    ['data.json', '{"tiles":[]}'],
+    ['tile.webp', webp],
+    ['page.html', html, false],
+    ['module.js', '[]', false],
+    ['image.svg', '<svg/>', false],
+    ['data.json', html, false],
+    ['data.json', Buffer.from([0x22, 0xff, 0x22]), false],
+    ['tile.webp', html, false],
+    ['tile.webp', webp.subarray(0, 20), false],
+  ];
+  for (const [index, [path, content, allowed = true]] of fixtures.entries()) {
+    rmSync(edition, { recursive: true, force: true });
+    mkdirSync(edition, { recursive: true });
+    writeFileSync(join(edition, path), content);
+    writeFileSync(
+      join(edition, 'manifest.json'),
+      JSON.stringify({
+        releaseId: first,
+        world: 'at',
+        audience: 'public',
+        files: { [path]: 'sha256:' + createHash('sha256').update(content).digest('hex') },
+        sizes: { [path]: Buffer.byteLength(content) },
+      }),
+    );
+    const stage = join(dir, `stage-${index}`);
+    const copy = () => copyRelease(stage, first, '', releases);
+    if (allowed) {
+      copy();
+      assert.ok(existsSync(join(stage, 'releases', first, path)));
+    } else {
+      assert.throws(copy, /Unsupported release payload/);
+      assert.ok(!existsSync(join(stage, 'releases', first, path)));
+    }
+  }
+});
+
 test('hints follow the live alias and matching public manifest before requesting edition files', async () => {
   const manifest = {
     releaseId: first,

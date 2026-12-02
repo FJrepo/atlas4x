@@ -1,5 +1,5 @@
 import { inRegion } from '../core/i18n/region-name';
-import { euros, formatValue, percent, type Language } from '../core/format';
+import { euros, formatValue, percent, withApproximation, type Language } from '../core/format';
 import { messageText, unitLabel } from '../core/i18n/i18n';
 import { numericValue, type ExplorerTable } from '../core/release/explorer-data';
 import type { AdminUnit } from '../core/release/release';
@@ -317,7 +317,10 @@ function rankings(column: MunicipalityColumn, peers: readonly Municipality[]): R
 /** A value with its unit; "≈" stays on the line of its number (no-break space). */
 function display(column: MunicipalityColumn, value: number, language: Language): string {
   if (column.unit === 'MIO EUR') {
-    return (column.method === 'modelled' ? '≈\u00a0' : '') + euros(value, language);
+    return withApproximation(euros(value, language), value, column.method === 'modelled').replace(
+      /^≈ /,
+      '≈\u00a0',
+    );
   }
   if (column.unit === 'share') return percent(value, language, 2);
   const unit =

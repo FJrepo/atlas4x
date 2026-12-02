@@ -32,6 +32,15 @@ describe('field note entry', () => {
       expect(tourEntry(url(query), denied)).toEqual({ demo: false, open: false });
     }
   });
+  it('ignores tracking parameters while preserving map destinations', () => {
+    const tracking = 'utm_source=x&utm_campaign=y&fbclid=z&gclid=w&ref=v';
+    expect(tourEntry(url(`?demo&${tracking}`), () => 'done')).toEqual({ demo: true, open: true });
+    expect(tourEntry(url(`?${tracking}`), () => null)).toEqual({ demo: false, open: true });
+    expect(tourEntry(url(`?demo&tile=634_649&${tracking}`), () => null)).toEqual({
+      demo: false,
+      open: false,
+    });
+  });
 });
 
 describe('field note station bounds', () => {

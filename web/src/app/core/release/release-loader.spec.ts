@@ -101,10 +101,11 @@ afterEach(() => {
 });
 
 describe('public edition integrity', () => {
-  function publicFixture() {
-    const fixture = releaseFixture();
+  function publicFixture(id?: string, aliases?: Record<string, string>) {
+    const fixture = releaseFixture(id, aliases);
     fixture.manifest.audience = 'public';
     const summary = {
+      releaseId: fixture.manifest.releaseId,
       features: { wonders: false, unesco: false },
       digest: fixture.hash(JSON.stringify(fixture.manifest)).slice('sha256:'.length),
       fogExceptions: [],
@@ -134,18 +135,39 @@ describe('public edition integrity', () => {
     });
   });
 
-  it('uses the manifest digest to decide whether to defer credits and features', async () => {
+  it('defers credits and features for the pinned manifest on the overview', async () => {
     const { summary, manifest } = publicFixture();
     const matched = await new ReleaseLoader(summary, false, true).load(manifest.releaseId);
     expect(matched.credits).toEqual([]);
     expect(await matched.loadCredits?.()).toEqual([{ source: 'fixture' }]);
     expect(matched.loadSupplement).toBeTypeOf('function');
+    const detailed = await new ReleaseLoader(summary, false, true, false).load(manifest.releaseId);
+    expect(detailed.credits).toEqual([{ source: 'fixture' }]);
+    expect(detailed.loadCredits).toBeUndefined();
+    expect(detailed.loadSupplement).toBeUndefined();
+  });
 
+  it.each([true, false])('rejects a changed pinned manifest (deferOverview=%s)', async (defer) => {
+    const { summary, manifest, requested } = publicFixture();
     manifest.title = { de: 'Neuer Titel', en: 'New title' };
-    const mismatched = await new ReleaseLoader(summary, false, true).load(manifest.releaseId);
-    expect(mismatched.credits).toEqual([{ source: 'fixture' }]);
-    expect(mismatched.loadCredits).toBeUndefined();
-    expect(mismatched.loadSupplement).toBeUndefined();
+    await expect(
+      new ReleaseLoader(summary, false, true, defer).load(manifest.releaseId),
+    ).rejects.toMatchObject({
+      code: 'invalid',
+      detail: 'SHA-256 mismatch for release file manifest.json',
+    });
+    expect(requested).toEqual(['manifest.json']);
+  });
+
+  it('loads the new edition and its credits during alias rollover', async () => {
+    const previous = publicFixture('at-2026.1+rules-0.1.0-public');
+    const next = 'at-2026.2+rules-0.1.0-public';
+    publicFixture(next, { 'at-public': next });
+    const release = await new ReleaseLoader(previous.summary, false, true).load('at-public');
+    expect(release.manifest.releaseId).toBe(next);
+    expect(release.credits).toEqual([{ source: 'fixture' }]);
+    expect(release.loadCredits).toBeUndefined();
+    expect(release.loadSupplement).toBeUndefined();
   });
 
   it('reports a release error when SHA-256 is unavailable with a page summary', async () => {

@@ -125,7 +125,12 @@
             <ng-container [ngTemplateOutlet]="mapLegend" />
           </div>
         }
-        @if (placeNotice(); as notice) {
+        @if (startup.gesturesFailed()) {
+          <div class="lens-feedback panel">
+            <span role="alert">{{ i18n.text('mapGesturesFailed') }}</span>
+            <button type="button" (click)="state.reload()">{{ i18n.text('refresh') }}</button>
+          </div>
+        } @else if (placeNotice(); as notice) {
           <div class="lens-feedback panel">
             <span role="alert">{{ state.errorText(notice.error) }}</span>
             <button type="button" (click)="retryLinkedPlace()">{{ i18n.text('retry') }}</button>

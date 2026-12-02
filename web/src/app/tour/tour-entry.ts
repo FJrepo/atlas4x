@@ -3,7 +3,9 @@ export const FIRST_TOUR = 'atlas4x.firstTour.v1';
 export function tourEntry(url: URL, read: (key: string) => string | null) {
   const demo = url.searchParams.has('demo');
   const destination = [...url.searchParams.keys()].some(
-    (key) => !['lang', 'demo', 'dev', 'opening', 'release'].includes(key),
+    (key) =>
+      !['lang', 'demo', 'dev', 'opening', 'release'].includes(key) &&
+      !/^(?:utm_|(?:fbclid|gclid|ref)$)/i.test(key),
   );
   if (destination) return { demo: false, open: false };
   if (demo) return { demo: true, open: true };

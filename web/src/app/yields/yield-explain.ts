@@ -2,7 +2,7 @@
  * Every pip explains itself: the rule in words from the published trace (input metrics, their values,
  * the score and the threshold it crossed), following docs/release-format.md#yields-optional-rules-output.
  */
-import { sharePercent, type Language } from '../core/format';
+import { formatBounded, sharePercent, withApproximation, type Language } from '../core/format';
 import type { Label, ValueStatus } from '../core/release/release';
 import type { YieldTrace } from '../core/release/yield-trace';
 import type { YieldName } from './yields';
@@ -63,18 +63,17 @@ export function earnedPips(score: number | null, thresholds: readonly number[]):
 const APPROXIMATE = new Set(['modelled', 'estimated']);
 
 function countText(value: number, language: Language, approximate: boolean): string {
-  if (approximate && value > 0 && value < 1) return '< 1';
-  return (approximate ? Math.round(value) : value).toLocaleString(language, {
-    maximumFractionDigits: 1,
-  });
+  return formatBounded(value, approximate ? 1 : 0.1, (amount) =>
+    (approximate ? Math.round(amount) : amount).toLocaleString(language, {
+      maximumFractionDigits: 1,
+    }),
+  );
 }
 
 function euroText(millions: number, language: Language): string {
-  return euroAmount(
-    millions.toLocaleString(language, {
-      maximumFractionDigits: Math.abs(millions) < 10 ? 1 : 0,
-    }),
-    language,
+  const digits = Math.abs(millions) < 10 ? 1 : 0;
+  return formatBounded(millions, 10 ** -digits, (amount) =>
+    euroAmount(amount.toLocaleString(language, { maximumFractionDigits: digits }), language),
   );
 }
 
@@ -127,7 +126,7 @@ export function scoreValue(
       : precision === undefined && approximate && value > 0 && value < 1
         ? '< 1'
         : amount;
-  return approximate ? `≈ ${text}` : text;
+  return withApproximation(text, value, approximate);
 }
 
 /** Keep the score visibly on the correct side of each threshold, including the next pip. */
@@ -172,7 +171,7 @@ export function inputValue(
       : unit === 'MIO EUR'
         ? euroText(value, language)
         : countText(value, language, approximate);
-  return approximate ? `≈ ${text}` : text;
+  return withApproximation(text, value, approximate);
 }
 
 export interface PipStep {

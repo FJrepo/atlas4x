@@ -1,6 +1,6 @@
 import { ADVISOR_METRICS, advisorBrief } from '../advisors/advice';
 import { computed, signal, type DestroyRef, type Signal } from '@angular/core';
-import { compactCount, euros, formatValue, percent } from '../core/format';
+import { compactCount, euros, formatDecimal, formatValue, sharePercent } from '../core/format';
 import { tileKey } from '../core/grid/grid';
 import type { I18n, Message } from '../core/i18n/i18n';
 import {
@@ -354,11 +354,11 @@ export class CityProfile {
   }
 
   number(value: number, digits = 0): string {
-    return value.toLocaleString(this.i18n.language(), { maximumFractionDigits: digits });
+    return formatDecimal(value, this.i18n.language(), digits);
   }
 
   share(value: number): string {
-    return percent(value, this.i18n.language(), value < 0.1 ? 1 : 0);
+    return sharePercent(value, this.i18n.language(), value < 0.1 ? 1 : 0);
   }
 
   readonly lakes = computed(() => {

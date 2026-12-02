@@ -98,6 +98,7 @@
   "databaseThirdPartyTerms": "Die Bedingungen der Datenanbieter gelten weiter, darunter die Namensnennung nach CC BY und Artikel 6 der Copernicus-WorldDEM-30-Lizenz für die davon erfassten Inhalte. Details stehen unten bei den Quellen.",
   "close": "Schließen",
   "refresh": "Neu laden",
+  "mapGesturesFailed": "Die Kartensteuerung konnte nicht geladen werden.",
   "loading": "Kartenausgabe wird geladen …",
   "versionError": "Nicht unterstützte Formatversion der Kartenausgabe",
   "gridError": "Nicht unterstütztes Raster",

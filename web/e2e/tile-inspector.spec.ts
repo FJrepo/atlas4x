@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
 import { center, RADIUS, WIDTH } from '../src/app/core/grid/grid';
+import type { MetricData } from '../src/app/core/release/release';
 import { contrast, mapTheme, type ThemeId } from '../src/app/map/map-theme';
 import { hexColor, rgb } from '../src/app/map/palette';
 import { preserveMapPixels } from './canvas-pixels';
@@ -709,6 +710,11 @@ for (const [width, height, theme, language] of scenarios) {
           .locator('..')
           .locator('.metric-number'),
       ).toHaveText('0');
+      for (const id of ['workplace.density', 'built.nres.area']) {
+        await expect(
+          inspector.locator(`[id="metric-details-${id}"]`).locator('..').locator('.metric-number'),
+        ).toHaveText('0');
+      }
       await gdp.getByRole('button').click();
       await expect(gdp.locator('.metric-more')).toContainText(
         de ? 'Beschäftigten am Arbeitsort' : 'workplace employment',
@@ -775,6 +781,43 @@ for (const [width, height, theme, language] of scenarios) {
         scale: 'css',
       });
     });
+
+    test('displays four non-zero readings on Mauerbach', async ({ page }) => {
+      test.skip(!realAustria, 'Requires the published Austria release');
+      const de = language === 'de';
+      const { q, r } = JSON.parse(
+        readFileSync(new URL(encodeURIComponent(alias) + '/tiles/index.json', releaseRoot), 'utf8'),
+      ) as { q: number[]; r: number[] };
+      const index = q.findIndex((column, i) => column === 631 && r[i] === 650);
+      expect(index).toBeGreaterThanOrEqual(0);
+
+      // The installed release has exact zeroes here. Supply fractional values only to this page.
+      const readings = [
+        ['gdp.total', 1.2e-16, de ? '< 1 €' : '< €1'],
+        ['workplace.total', 0.35, de ? '< 1 Person' : '< 1 person'],
+        ['workplace.density', 1.2e-10, de ? '< 0,1 Personen/km²' : '< 0.1 people/km²'],
+        ['built.nres.area', 1.2e-10, '< 1 m²'],
+      ] as const;
+      for (const [id, value] of readings) {
+        await page.route(`**/tiles/${id}.json`, async (route) => {
+          const response = await route.fetch();
+          const column: MetricData = await response.json();
+          column.values[index] = value;
+          await route.fulfill({ response, json: column });
+        });
+      }
+      await page.goto(`/?release=at&tile=631_650&lang=${language}&lens=population`);
+      const inspector = page.getByRole('complementary', {
+        name: de ? 'Felddetails' : 'Tile inspector',
+      });
+      await expect(inspector.getByRole('heading', { name: 'Mauerbach' })).toBeVisible();
+      await openGroup(inspector, de ? 'Wirtschaft' : 'Economy');
+      for (const [id, , expected] of readings) {
+        const row = inspector.locator(`[id="metric-details-${id}"]`).locator('..');
+        await expect(row.locator('.metric-value')).toHaveText(expected);
+        await expect(row.locator('.metric-zero-reason')).toHaveCount(0);
+      }
+    });
   });
 }
 
@@ -784,7 +827,7 @@ test('distinguishes a small allocated count from a missing reading', async ({ pa
   const inspector = page.getByRole('complementary', { name: 'Tile inspector' });
   await openGroup(inspector, 'Economy');
   const employment = inspector.locator('[id="metric-details-workplace.total"]').locator('..');
-  await expect(employment.locator('.metric-value')).toHaveText('≈ < 1 person');
+  await expect(employment.locator('.metric-value')).toHaveText('< 1 person');
 
   await page.goto('/?release=at&tile=643_614&lens=tourism-summer-nights');
   await expect(inspector.locator('.active-lens-reading strong')).toHaveText('—');

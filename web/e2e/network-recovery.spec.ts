@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
 import type { Manifest } from '../src/app/core/release/release';
@@ -30,6 +30,83 @@ async function abortOnce(page: Page, pattern: string) {
   let attempts = 0;
   await page.route(pattern, (route) => (++attempts === 1 ? route.abort() : route.continue()));
   return () => attempts;
+}
+
+test('blocking the entry bundle leaves usable German and English recovery links', async ({
+  page,
+}) => {
+  const bundle = '**/main-*.js';
+  await page.route(bundle, (route) => route.abort());
+  const failed = page.waitForEvent('requestfailed', (request) =>
+    /\/main-.*\.js$/.test(request.url()),
+  );
+  await page.goto('/?release=mock-0.1');
+  await failed;
+  const reload = page.getByRole('link', { name: 'Reload', exact: true });
+  await expect(page.getByText('Atlas4X could not load.')).toBeVisible();
+  await expect(page.getByText('Atlas4X konnte nicht geladen werden.')).toBeVisible();
+  await expect(reload).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Neu laden', exact: true })).toBeVisible();
+  await page.unroute(bundle);
+  await reload.click();
+  await loaded(page);
+  await expect(reload).toHaveCount(0);
+});
+
+for (const [lang, message, label] of [
+  ['en', 'The map controls could not load.', 'Reload'],
+  ['de', 'Die Kartensteuerung konnte nicht geladen werden.', 'Neu laden'],
+]) {
+  test(`gesture chunk failure stops buffering and offers reload in ${lang}`, async ({ page }) => {
+    const browser = new URL('../dist/e2e/browser/', import.meta.url);
+    const sourceMap = readdirSync(browser)
+      .filter((name) => name.startsWith('chunk-') && name.endsWith('.js.map'))
+      .find((name) => {
+        const { sources } = JSON.parse(readFileSync(new URL(name, browser), 'utf8'));
+        return sources.some((source: string) => source.endsWith('/map/viewport-camera.ts'));
+      });
+    expect(sourceMap, 'gesture module must be a separate chunk').toBeDefined();
+    const chunk = `**/${sourceMap!.slice(0, -'.map'.length)}`;
+    let fail!: () => void;
+    const held = new Promise<void>((resolve) => (fail = resolve));
+    await page.route(chunk, async (route) => {
+      await held;
+      await route.abort();
+    });
+    const canvas = page.locator('.map-canvas canvas');
+    const wheelAllowed = () =>
+      canvas.evaluate((el) =>
+        el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true })),
+      );
+    try {
+      await page.goto(`/?release=mock-0.1&lang=${lang}`, { waitUntil: 'domcontentloaded' });
+      await expect
+        .poll(() => page.evaluate(() => window.__atlas?.renderedFrames ?? 0))
+        .toBeGreaterThan(0);
+      expect(await wheelAllowed()).toBe(false);
+    } finally {
+      fail();
+    }
+    await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible();
+    const reload = page.getByRole('button', { name: label, exact: true });
+    await expect(reload).toBeVisible();
+    expect(await wheelAllowed()).toBe(true);
+
+    await page.unroute(chunk);
+    const recovered = page.waitForResponse(
+      (response) => response.url().endsWith(sourceMap!.slice(0, -'.map'.length)) && response.ok(),
+    );
+    await reload.click();
+    await recovered;
+    await loaded(page);
+    await expect(reload).toHaveCount(0);
+    const zoom = await page.evaluate(() => window.__atlas!.view!.zoom);
+    await canvas.hover();
+    await expect(async () => {
+      await page.mouse.wheel(0, -160);
+      expect(await page.evaluate(() => window.__atlas!.view!.zoom)).toBeGreaterThan(zoom);
+    }).toPass();
+  });
 }
 
 test.describe('installed Austria release', () => {

@@ -361,7 +361,7 @@ test.describe('Austria look', () => {
       const metric = new URL(request.url()).pathname.match(/\/tiles\/(.+\..+)\.json$/)?.[1];
       if (metric) columns.push(metric);
     });
-    await ready(page, 'release=at');
+    await ready(page, 'release=at&lang=en');
     await settled(page);
     expect(await page.evaluate(() => window.__atlas!.terrainArtVisible)).toBe(false);
     await expect
@@ -376,8 +376,17 @@ test.describe('Austria look', () => {
     await page.keyboard.press('Escape');
     const sheet = await openLegendSigns(page);
     await sheet.locator('.state-legend summary').click();
-    await expect(sheet.locator('.state-legend li:visible')).toHaveCount(9);
-    await expect(sheet.locator('.state-legend')).toContainText('Steiermark');
+    await expect(sheet.locator('.state-legend li:visible')).toHaveText([
+      'Burgenland',
+      'Carinthia',
+      'Lower Austria',
+      'Salzburg',
+      'Styria',
+      'Tyrol',
+      'Upper Austria',
+      'Vienna',
+      'Vorarlberg',
+    ]);
     await page.keyboard.press('Escape');
     await openLayers(page);
     await states.uncheck();
