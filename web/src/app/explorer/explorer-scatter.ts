@@ -1,11 +1,13 @@
 import {
   Component,
   DestroyRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -28,7 +30,16 @@ import { yieldLensStyle } from '../yields/yield-style';
 import { yieldNameOf } from '../yields/yields';
 import type { ExplorerRow } from './explorer-rows';
 import type { ScatterAnalysis } from './explorer-analysis';
-import { cellFormat } from './explorer-columns';
+import { cellFormat, columnDigits } from './explorer-columns';
+import {
+  clampPlotPoint,
+  editRangeBound,
+  formatRangeBound,
+  orderedRange,
+  outwardRangeBound,
+  parseRangeBound,
+  type RangeEdit,
+} from './range-input';
 import {
   categoryColourScale,
   metricColourScale,
@@ -45,6 +56,7 @@ import {
   placePlotLabel,
   populationDiameter,
   type PlotBox,
+  type ScatterRange,
   type scatterData,
 } from './scatter-data';
 
@@ -52,6 +64,9 @@ use([ScatterChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 type Column = ExplorerTable['columns'][number];
 type Pixel = [number, number];
+type RangeError = 'scatterRangeInvalid' | 'scatterRangePositive';
+type RangeDraft = { text: string; error?: RangeError };
+type RangeEditor = RangeEdit & { drafts: Partial<Record<number, RangeDraft>> };
 type PlotLabel = PlotBox & { text: string; id: string };
 interface Annotations {
   x: number | null;
@@ -61,6 +76,7 @@ interface Annotations {
 }
 const GRID = { left: 48, right: 18, top: 10, bottom: 26, outerBoundsMode: 'none' } as const;
 const PLOT = { gridIndex: 0 };
+const EDGES = [0, 1] as const;
 const CHART_COLORS = {
   light: {
     axis: '#4f6157',
@@ -106,6 +122,7 @@ export class ExplorerScatter {
   private readonly release = inject(ReleaseState).release;
   private readonly scene = inject(MapScene);
   private readonly destroy = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('plot');
   private readonly brushTarget = viewChild.required<ElementRef<HTMLDivElement>>('brushTarget');
   private readonly rectangle = viewChild.required<ElementRef<HTMLDivElement>>('rectangle');
@@ -114,6 +131,9 @@ export class ExplorerScatter {
   protected readonly logY = computed(() => this.state().logY);
   protected readonly brushing = signal(false);
   protected readonly settingsOpen = signal(false);
+  protected readonly rangeOpen = signal(false);
+  private readonly rangeButton = viewChild.required<ElementRef<HTMLButtonElement>>('rangeButton');
+  private readonly rangeInputs = viewChild.required<ElementRef<HTMLDivElement>>('rangeInputs');
   protected readonly colourMode = computed(() => {
     const choice = this.state().colourBy;
     return ['state', 'status', 'none'].includes(choice) ||
@@ -140,6 +160,58 @@ export class ExplorerScatter {
   protected readonly y = computed(() => this.plot().y);
   protected readonly data = computed(() => this.plot().data);
   protected readonly hasBrush = computed(() => this.brush() !== null);
+  protected readonly edges = EDGES;
+  private readonly rangeEditor = linkedSignal({
+    source: () => ({ brush: this.brush(), plot: this.plot(), language: this.i18n.language() }),
+    computation: ({ brush, plot, language }, previous): RangeEditor => {
+      // The parent has echoed our commit. Keep edits already started in the next field.
+      if (
+        previous?.value.brush === brush &&
+        previous.source.plot === plot &&
+        previous.source.language === language
+      ) {
+        return previous.value;
+      }
+      return { brush, omitted: [!brush, !brush, !brush, !brush], drafts: {} };
+    },
+  });
+  protected readonly rangeDrafts = computed(() => this.rangeEditor().drafts);
+  protected readonly rangeAxes = computed(() =>
+    ([this.x(), this.y()] as const).map((column, axis) => ({
+      letter: axis === 0 ? 'X' : 'Y',
+      label:
+        column.unit === 'share' ? `${this.i18n.label(column.label)} (%)` : this.axisLabel(column),
+      share: column.unit === 'share',
+      digits: columnDigits(column),
+      log: axis === 0 ? this.logX() : this.logY(),
+    })),
+  );
+  protected readonly rangeText = computed(() => {
+    const range = this.rangeEditor().brush;
+    if (!range) return [];
+    const language = this.i18n.language();
+    return orderedRange(range).flatMap((bounds, axis) => {
+      const { share, digits, log } = this.rangeAxes()[axis];
+      return bounds.map((value) => formatRangeBound(value, language, share, digits, log));
+    });
+  });
+  private readonly rangeDefaults = computed(() => {
+    const points = this.data().points;
+    if (!points.length) return null;
+    return (['x', 'y'] as const).map((key, axis) => {
+      let min = points[0][key];
+      let max = min;
+      for (const point of points) {
+        min = Math.min(min, point[key]);
+        max = Math.max(max, point[key]);
+      }
+      const { share, digits, log } = this.rangeAxes()[axis];
+      return [
+        outwardRangeBound(min, 0, share, digits, log),
+        outwardRangeBound(max, 1, share, digits, log),
+      ];
+    }) as ScatterRange;
+  });
   protected readonly brushUnits = computed(() => {
     const range = this.brush();
     return range ? brushedUnits(this.data().points, range) : null;
@@ -641,6 +713,69 @@ export class ExplorerScatter {
     return unit ? `${label} (${unit})` : label;
   }
 
+  protected toggleRange(): void {
+    this.rangeOpen.update((open) => !open);
+    if (this.rangeOpen()) {
+      afterNextRender(() => this.rangeInputs().nativeElement.querySelector('input')?.focus(), {
+        injector: this.injector,
+      });
+    } else {
+      this.rangeEditor.update((editor) => ({ ...editor, drafts: {} }));
+    }
+  }
+
+  protected editRange(field: number, text: string): void {
+    this.setRangeDraft(field, { text });
+  }
+
+  protected commitRange(field: number, event?: Event): void {
+    event?.preventDefault();
+    const editor = this.rangeEditor();
+    const draft = editor.drafts[field];
+    if (!draft) return;
+    const axis = field < 2 ? 0 : 1;
+    const side = field % 2 === 0 ? 0 : 1;
+    const { share, log } = this.rangeAxes()[axis];
+    const bound = parseRangeBound(draft.text, this.i18n.language(), share);
+    const error = Number.isNaN(bound)
+      ? 'scatterRangeInvalid'
+      : log && bound !== null && bound <= 0
+        ? 'scatterRangePositive'
+        : undefined;
+    if (error) {
+      this.setRangeDraft(field, { ...draft, error });
+      return;
+    }
+    const defaults = this.rangeDefaults();
+    if (!defaults) {
+      this.setRangeDraft(field, undefined);
+      return;
+    }
+    const next = editRangeBound(editor, defaults, axis, side, bound);
+    this.rangeEditor.set({
+      ...next,
+      drafts: next.brush ? { ...editor.drafts, [field]: undefined } : {},
+    });
+    if (editor.brush || next.brush) this.stateChanged.emit({ brush: next.brush });
+  }
+
+  protected escapeRange(field: number, event: Event): void {
+    event.preventDefault();
+    if (this.rangeDrafts()[field]) {
+      this.setRangeDraft(field, undefined);
+    } else {
+      this.toggleRange();
+      this.rangeButton().nativeElement.focus();
+    }
+  }
+
+  private setRangeDraft(field: number, draft: RangeDraft | undefined): void {
+    this.rangeEditor.update((editor) => ({
+      ...editor,
+      drafts: { ...editor.drafts, [field]: draft },
+    }));
+  }
+
   protected toggleBrush(enabled = !this.brushing()): void {
     this.brushing.set(enabled);
     if (enabled) this.chart()?.dispatchAction({ type: 'hideTip' });
@@ -687,10 +822,11 @@ export class ExplorerScatter {
   };
 
   private dragPoint(event: PointerEvent, box: DOMRect): Pixel {
-    return [
-      Math.max(GRID.left, Math.min(box.width - GRID.right, event.clientX - box.left)),
-      Math.max(GRID.top, Math.min(box.height - GRID.bottom, event.clientY - box.top)),
-    ];
+    return clampPlotPoint(
+      [event.clientX - box.left, event.clientY - box.top],
+      [GRID.left, GRID.top],
+      [box.width - GRID.right, box.height - GRID.bottom],
+    );
   }
 
   private drawBrush(): void {
@@ -702,9 +838,12 @@ export class ExplorerScatter {
       return;
     }
     const [[x0, x1], [y0, y1]] = range;
+    const { width, height } = this.host().nativeElement.getBoundingClientRect();
+    const min: Pixel = [GRID.left, GRID.top];
+    const max: Pixel = [width - GRID.right, height - GRID.bottom];
     this.drawRectangle(
-      chart.convertToPixel(PLOT, [x0, y0]) as Pixel,
-      chart.convertToPixel(PLOT, [x1, y1]) as Pixel,
+      clampPlotPoint(chart.convertToPixel(PLOT, [x0, y0]) as Pixel, min, max),
+      clampPlotPoint(chart.convertToPixel(PLOT, [x1, y1]) as Pixel, min, max),
     );
   }
 

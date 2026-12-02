@@ -35,7 +35,7 @@ import { ReleaseError } from '../core/release/release-error';
 import { ReleaseState } from '../core/release/release-state';
 import type { Release } from '../core/release/release';
 import { DEFAULT_ANALYSIS, DEFAULT_SCATTER, type ScatterAnalysis } from './explorer-analysis';
-import { ExplorerCell } from './explorer-cell';
+import { categoryLabel, ExplorerCell } from './explorer-cell';
 import {
   cellFormat,
   chooseColumnSet,
@@ -279,7 +279,12 @@ export class ExplorerPanel implements OnInit {
   });
   private readonly sortValues = computed(() => {
     const column = this.columns().find(({ id }) => id === this.sortKey());
-    return column?.values.map((_, index) => publishedValue(column, index));
+    return column?.values.map((_, index) => {
+      const value = publishedValue(column, index);
+      return typeof value === 'string'
+        ? categoryLabel(column.id, value, this.terrainLabels())
+        : value;
+    });
   });
   private readonly matchesByTile = computed(() => {
     const byTile = new Map<number, Set<string>>();

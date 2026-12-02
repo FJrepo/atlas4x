@@ -81,9 +81,8 @@ export class AtlasLink {
     this.editionId = editionId;
     const onPop = () => {
       this.window.clearTimeout(this.viewTimer);
-      const href = this.window.location.href;
-      this.i18n.restoreLanguage(href);
-      const link = readDeepLink(href);
+      this.i18n.syncLinkLanguage();
+      const link = readDeepLink(this.window.location.href);
       void this.restore((current) => restore(link, current));
     };
     this.window.addEventListener('popstate', onPop);

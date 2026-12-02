@@ -45,6 +45,11 @@ describe('unitLabel', () => {
     expect(unitLabel(null, 'de')).toBe('');
   });
 
+  it('localizes the median age unit', () => {
+    expect(unitLabel('years', 'de')).toBe('Jahre');
+    expect(unitLabel('years', 'en')).toBe('years');
+  });
+
   it('keeps physical units and unknown codes as published', () => {
     expect(unitLabel('m', 'de')).toBe('m');
     expect(unitLabel('°', 'en')).toBe('°');

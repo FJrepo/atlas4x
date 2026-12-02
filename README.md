@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/6a29d921-1d81-4072-bd99-b2957a4d64a3
 | --- | --- | --- |
 | [<img src="docs/brand/readme-closeup.webp" width="400" alt="Hohensalzburg Fortress above the red roofs of Salzburg on the terrain map">](docs/brand/readme-closeup.webp) | [<img src="docs/brand/readme-explorer.webp" width="400" alt="A box selects municipalities by population and density on the scatter plot and filters the adjacent table">](docs/brand/readme-explorer.webp) | [<img src="docs/brand/readme-strategy.webp" width="400" alt="The closed Arlberg crossing on the route map, with longer journeys for St. Anton am Arlberg and Lech">](docs/brand/readme-strategy.webp) |
 
-Share a link pinned to the edition and view you explored. The atlas works on phones, supports keyboard navigation and offers light and dark themes.
+Share a link pinned to the edition and view you explored. The atlas remembers your language choice as you revisit map views. It works on phones, supports keyboard navigation and offers light and dark themes.
 
 ## Data you can check
 

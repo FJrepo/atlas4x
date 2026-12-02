@@ -458,6 +458,9 @@ for (const viewport of [
               explorer.getByRole('checkbox', { name: text('scatterSizeByPopulation') }),
             ).toBeChecked();
             await scan('explorer-plot-options');
+            await activate(button('scatterRange'));
+            await expect(explorer.locator('#scatter-range input').first()).toBeFocused();
+            await scan('explorer-plot-range');
           }
           await activate(button('closeExplorer'));
 

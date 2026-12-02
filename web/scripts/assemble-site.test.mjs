@@ -193,6 +193,10 @@ test('hints follow the live alias and matching public manifest before requesting
     requests,
     links: ['/en.js', base + 'tiles/index.json'],
   });
+  assert.deepEqual(await visit('?release=' + first, first), {
+    requests: [base + 'manifest.json'],
+    links: ['/de.js', base + 'tiles/index.json'],
+  });
   assert.deepEqual(
     await visit('?lang=en', first, JSON.stringify({ ...manifest, audience: 'local' })),
     { requests, links: ['/en.js'] },

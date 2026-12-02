@@ -286,9 +286,11 @@ export class CityComparisons {
 
   ratioText(entry: { value: number | null; national: number | null }): string {
     if (entry.value === null || !entry.national) return '';
-    const ratio = this.profile.i18n.number(entry.value / entry.national, {
-      maximumFractionDigits: 1,
-    });
+    const value = entry.value / entry.national;
+    const ratio = this.profile.i18n.number(
+      value,
+      Math.abs(value) < 1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 1 },
+    );
     return this.profile.i18n.language() === 'de' ? this.comparisonRatio(ratio) : `${ratio}×`;
   }
   private comparisonRatio(ratio: string): string {

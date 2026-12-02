@@ -27,6 +27,15 @@ const catalogue: { id: string; title: { en: string; de: string } }[] = existsSyn
 const mapCanvas = (page: Page) => page.locator('#atlas-map canvas');
 const reachBands = (page: Page) => page.getByRole('list', { name: 'Reachable tiles by turn' });
 
+test('a hand-typed plus opens and preloads the pinned public edition', async ({ page }) => {
+  await page.goto(`/?release=${releaseId}&lang=en`);
+  await expect(mapCanvas(page)).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, 'atlasEditionRequests')?.url)).toBe(
+    base + 'manifest.json',
+  );
+  await expect.poll(() => new URL(page.url()).searchParams.get('release')).toBe(releaseId);
+});
+
 test('open Wonders and Sources recover from interrupted post-paint reads', async ({ page }) => {
   let interruptCredits!: () => void;
   let interruptWonders!: () => void;

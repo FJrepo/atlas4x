@@ -82,7 +82,8 @@ presses move to an adjacent hex.
 
 Escape clears the selection or closes the active dialog. Browser Back and Forward
 revisit selections and changes between view groups. Camera movements update the
-current history entry.
+current history entry. Changing language applies to all views revisited in the
+current page. Opening a shared link can set the language for that visit.
 
 On phones in portrait, selecting a hex opens a sheet that scrolls from the tile
 heading through its actions and categories. The selected tile remains visible
@@ -150,6 +151,8 @@ commuting patterns refer to actively employed residents, for example.
 
 Comparisons use the municipality's country and the observations available
 there. A missing comparison or an unavailable topic can reflect source coverage.
+Small ratios retain significant digits, and the Overview orders standouts
+by their proportional difference from the comparison, largest first.
 The sources tab identifies the datasets used in the profile.
 
 ## Explorer
@@ -159,6 +162,7 @@ municipality and district tables. A column's availability depends on the level.
 For example, the municipal structure distributions appear at municipality level.
 
 Filter by name or region and select a column set. Sort using the column heading.
+The terrain column sorts by the category labels in the current language.
 On phones, an empty result in Explorer or Cities shows the search text and offers **Reset filters**.
 The table keeps the names visible while you scroll through metrics.
 Open a column's information control to see its full name, method and unit.
@@ -181,9 +185,15 @@ Dashed reference lines mark the medians of Austrian municipalities with publishe
 values for the corresponding axis. Changing the table filter or selecting points
 does not recalculate those national reference lines.
 
-Select an area of the chart to filter the table. The chart and table show
-the same selection. Clear the selection with the filter chip. On a phone,
-switch between Plot and Table to inspect the selected municipalities.
+Drag an area of the chart or open **Enter range** to filter the table. Use Enter
+or Tab to commit a bound, and Escape to undo an edit or close the range fields.
+Blank bounds use the plotted extrema. Erase all four bounds or use **Clear
+selection** to clear the brush. Enter values in the axis units even on a log
+scale, and enter shares as percentages. Filtering uses exact published values,
+which can have more precision than the table or range fields display.
+
+On a phone, open **Plot options** for the brush controls and switch between
+**Plot** and **Table** to inspect the selected municipalities.
 
 ## Landmarks on the map
 
@@ -233,8 +243,9 @@ Food, production, gold, science, culture and tourism are game scores.
 One pip means the tile crossed one fixed threshold. Select a yield to see
 its score separately, or compare the combined scores in **All yields**.
 
-Inspect a pip's explanation for the input values and the threshold. An
-unavailable input leaves a tile unscored. Municipal totals weight each scored
+Inspect a pip's explanation for the input values and the threshold. The tourism
+formula shows seasonal stays and their sum at the published decimal precision.
+An unavailable input leaves a tile unscored. Municipal totals weight each scored
 tile by the municipality's share of its area, then round the sum.
 The [ruleset](../docs/ruleset.md#yields) gives the six formulas.
 
@@ -271,6 +282,7 @@ in the pack. The [asset guide](../tools/adv/README.md) explains generation.
 query parameters and URL fragments stay private.
 A municipality profile link can open the selected tab. Scatter links preserve
 the plot settings. A strategic link can include the reach origin and closure.
+A typed plus sign in an edition ID works in the `release` query parameter.
 
 On the public site, fixed preview cards are available for selected views in
 both languages. The **Preview** action copies the preview link. Newly generated
@@ -298,6 +310,7 @@ inputs immediately. Relief tiles have a separately hashed inventory. The
 lake overview and canonical shapes are independently inventoried.
 
 Camera, line visibility and texture demand depend on the viewport.
+The map retries visible line geometry if its worker fails to load or crashes.
 The [map code](src/app/map) handles drawing and picking. The
 [Explorer](src/app/explorer) and [municipality profile](src/app/city) use
 the same release and place selection as the map.

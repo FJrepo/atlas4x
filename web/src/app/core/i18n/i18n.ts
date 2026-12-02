@@ -4,7 +4,6 @@ import { showReload } from '../../../reload';
 import type { Label, MunicipalityStatus } from '../release/release';
 import {
   initialLanguage,
-  isLanguage,
   LANGUAGE_STORAGE_KEY,
   hasDictionary,
   loadDictionary,
@@ -33,6 +32,7 @@ const UNITS: Record<string, Record<Language, string>> = {
   sites: { en: 'sites', de: 'Stätten' },
   nights: { en: 'overnight stays', de: 'Nächtigungen' },
   'nights/resident': { en: 'overnight stays / resident', de: 'Nächtigungen je Einwohner' },
+  years: { en: 'years', de: 'Jahre' },
   jobs: { en: 'workers', de: 'Beschäftigte' },
   'MIO EUR': { en: 'million EUR', de: 'Mio. €' },
   pips: { en: 'yield pips', de: 'Ertragspunkte' },
@@ -83,13 +83,8 @@ export class I18n {
     else setTimeout(load, 0);
   }
 
-  restoreLanguage(href: string): void {
-    const language = new URL(href).searchParams.get('lang');
-    if (isLanguage(language)) this.applyLanguage(language);
-  }
-
   setLanguage(language: Language): void {
-    this.applyLanguage(language, true);
+    this.applyLanguage(language);
   }
 
   private persistLanguage(language: Language): void {
@@ -100,7 +95,14 @@ export class I18n {
     } catch {
       // The choice still applies to the current page.
     }
-    // Keep an explicit shared-link language in sync when the visitor uses the language switch.
+    this.syncLinkLanguage();
+  }
+
+  /** Keep explicit language parameters current when switching language or revisiting a map view. */
+  syncLinkLanguage(): void {
+    const window = this.window;
+    if (!window) return;
+    const language = this.language();
     const url = new URL(window.location.href);
     if (url.searchParams.has('lang') && url.searchParams.get('lang') !== language) {
       url.searchParams.set('lang', language);
@@ -109,13 +111,13 @@ export class I18n {
   }
 
   private request = 0;
-  private applyLanguage(language: Language, persist = false): void {
+  private applyLanguage(language: Language): void {
     const request = ++this.request;
     const apply = () => {
       if (this.request !== request) return;
       this.current.set(language);
       this.document.documentElement.lang = language;
-      if (persist) this.persistLanguage(language);
+      this.persistLanguage(language);
     };
     if (!this.dictionaries.has(language)) {
       void this.dictionaries.load(language).then(apply, () => {

@@ -874,13 +874,16 @@ export class PixiLines extends Container {
       if (!request) return;
       const [layer, path] = request;
       const coverage = this.coverage;
+      const current = () =>
+        !this.destroyed && this.coverage === coverage && this.desired.get(layer) === path;
       try {
-        const bytes = await this.files.bytes(layer, path);
-        if (this.destroyed || this.coverage !== coverage || this.desired.get(layer) !== path)
+        const meshes = await retryFetch(async () => {
+          if (!current()) return;
+          const bytes = await this.files!.bytes(layer, path);
+          if (current()) return this.build(layer, path, bytes);
           return;
-        const meshes = await this.build(layer, path, bytes);
-        if (this.destroyed || this.coverage !== coverage || this.desired.get(layer) !== path)
-          return;
+        });
+        if (!meshes || !current()) return;
         const group = new Container<LineMesh>({
           eventMode: 'none',
           zIndex: this.layerOrder(layer),
@@ -898,7 +901,7 @@ export class PixiLines extends Container {
         if (layer === 'rivers' || layer === 'roads-major') this.invalidateOverlap();
         this.changed();
       } catch (error) {
-        if (!this.destroyed && this.coverage === coverage && this.desired.get(layer) === path) {
+        if (current()) {
           this.failed.set(layer, { path, error });
           this.report(error);
         }
@@ -933,12 +936,13 @@ export class PixiLines extends Container {
         signal?.removeEventListener('abort', abort);
         this.builds.delete(activeWorker);
       };
-      const abort = () => {
+      const discard = (error: unknown) => {
         cleanup();
         activeWorker.terminate();
         this.workers.delete(activeWorker);
-        reject(signal?.reason ?? invalid);
+        reject(error);
       };
+      const abort = () => discard(signal?.reason ?? invalid);
       this.builds.set(activeWorker, abort);
       signal?.addEventListener('abort', abort, { once: true });
       activeWorker.onmessage = ({
@@ -948,9 +952,8 @@ export class PixiLines extends Container {
         if (data.meshes) resolve(data.meshes);
         else reject(data.overBudget ? new LineBudgetError(path) : invalid);
       };
-      activeWorker.onerror = () => {
-        abort();
-      };
+      activeWorker.onerror = activeWorker.onmessageerror = () =>
+        discard(signal?.reason ?? new ReleaseError('fetch', path));
       activeWorker.postMessage(
         { layer, path, bytes, width: LINE_PAINT[layer].width, budget, window, highwaysOnly },
         [bytes],

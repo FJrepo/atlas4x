@@ -761,7 +761,7 @@ export function openRelease(requested: string | null) {
     'unesco',
     'riesenrad',
     'tour',
-  ].some((key) => query?.has(key));
+  ].some((key) => (key === 'city' ? query?.get(key) : query?.has(key)));
   let summary: EditionSummary | undefined;
   if (publicMode && hint) {
     try {
@@ -772,10 +772,11 @@ export function openRelease(requested: string | null) {
   }
   const zoom = Number(query?.get('view')?.split(',')[2]);
   const loader = new ReleaseLoader(summary, zoom >= 45, publicMode, !wantsFeatures);
+  const selection = requested?.replaceAll(' ', '+') ?? null;
   const result =
-    requested === null
+    selection === null
       ? loader.loadDefault()
-      : loader.load(requested).then((release) => ({ release, selection: requested }));
+      : loader.load(selection).then((release) => ({ release, selection }));
   // The shell observes the original rejection, even if the request fails before it boots.
   void result.catch(() => undefined);
   return { loader, result };

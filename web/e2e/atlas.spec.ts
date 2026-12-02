@@ -16,6 +16,15 @@ const read = <T>(path: string): T =>
   JSON.parse(readFileSync(new URL(path, manifestUrl), 'utf8')) as T;
 const query = (url: string, key: string) => new URL(url).searchParams.get(key);
 
+test('an empty city query leaves the map in its regular layout', async ({ page }) => {
+  await page.goto('/?release=mock-0.1&city=&cityTab=economy');
+  await expect.poll(() => page.evaluate(() => window.__atlas?.ready)).toBe(true);
+  const workspace = page.locator('.workspace');
+  await expect(workspace).not.toHaveClass(/\b(?:city-open|drawer-open)\b/);
+  await expect(workspace.locator('app-city-panel')).toHaveCount(0);
+  await expect.poll(() => query(page.url(), 'city')).toBeNull();
+});
+
 test(
   'the map keeps rendering after zoom without requestIdleCallback',
   { tag: '@smoke' },

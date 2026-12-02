@@ -80,6 +80,7 @@ Use these terms in the German interface, map exports and generated texts. Use in
 | World Heritage locations (property count and disclosure) | Standorte (ab 2 anzeigen) | 1 Stätte, n Stätten |
 | theme options | Nachtatlas / Helle Karte | — |
 | select area (scatter plot) | Bereich markieren | Brush |
+| enter range (scatter plot) | Bereich eingeben | — |
 | chart selection (table filter chip) | Auswahl im Diagramm | — |
 | Austrian average (profile comparison) | Österreich-Schnitt | AT |
 | source column | Datenspalte | Faktenspalte |

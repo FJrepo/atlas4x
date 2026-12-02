@@ -270,6 +270,34 @@ test.describe('installed Austria release', () => {
     expect(attempts()).toBe(2);
   });
 
+  test('visible line chunks recover from a failed geometry worker script', async ({ page }) => {
+    needs('lines-lod.json');
+    test.skip(!manifest?.extensions?.mapView, 'Requires a release with a spatial line index');
+    const browser = new URL('../dist/e2e/browser/', import.meta.url);
+    const sourceMap = readdirSync(browser)
+      .filter((name) => name.startsWith('worker-') && name.endsWith('.js.map'))
+      .find((name) => {
+        const { sources } = JSON.parse(readFileSync(new URL(name, browser), 'utf8'));
+        return sources.some((source: string) => source.endsWith('/line-geometry.worker.ts'));
+      });
+    expect(sourceMap, 'line geometry must use a separate worker').toBeDefined();
+    const attempts = await abortOnce(page, `**/${sourceMap!.slice(0, -'.map'.length)}`);
+    await page.goto('/?release=at&benchmark&view=4734080,2677070,42');
+    await loaded(page);
+    await expect.poll(attempts).toBeGreaterThan(1);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const map = window.__atlas!;
+            const lines = map.lineChunks;
+            return map.lineIdle && !!lines?.visible.length && lines.missing.length === 0;
+          }),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+  });
+
   test('the park tint retries an interrupted metric while Wonders stays enabled', async ({
     page,
   }) => {

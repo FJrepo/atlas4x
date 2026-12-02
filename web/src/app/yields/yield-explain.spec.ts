@@ -119,6 +119,36 @@ describe('yield explanations', () => {
     ).toBe(true);
   });
 
+  it.each([
+    ['en', '94.9 + 3.5 = ≈ 98.4'],
+    ['de', '94,9 + 3,5 = ≈ 98,4'],
+  ] as const)('shows seasonal tourism inputs that visibly add up in %s', (language, formula) => {
+    const tourism: YieldTrace = {
+      metric: 'yield.tourism',
+      ruleId: 'rules-0.4.1/yield.tourism',
+      transform: 'SUM',
+      thresholds: [5000, 25000, 100000, 250000, 500000],
+      inputs: [
+        { metric: 'tourism.summer.nights', method: 'modelled', unit: 'nights', values: [94.9] },
+        { metric: 'tourism.winter.nights', method: 'modelled', unit: 'nights', values: [3.5] },
+      ],
+      score: [98.4],
+    };
+    const why = explainYield(
+      'tourism',
+      tourism,
+      0,
+      { value: 0 },
+      context(language, {
+        de: 'Tourismus',
+        en: 'Tourism',
+      }),
+    );
+    expect(why.formula).toBe(formula);
+    expect(why.pips).toBe(0);
+    expect(why.mismatch).toBe(false);
+  });
+
   it('shows how several inputs combine', () => {
     const culture: YieldTrace = {
       metric: 'yield.culture',

@@ -1,7 +1,7 @@
 import { setHeaderLanguage } from './masthead';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
 import { center, tileKey, WIDTH } from '../src/app/core/grid/grid';
 import { legendDisclosure } from './legend';
@@ -563,6 +563,233 @@ test(
     ).toBeVisible();
   },
 );
+
+async function tabTo(page: Page, target: Locator) {
+  await expect(target).toBeVisible();
+  for (let step = 0; step < 60; step++) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(target).toBeFocused();
+}
+
+for (const language of ['de', 'en'] as const) {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    test(`keyboard scatter range and shared brush · ${language} · ${width}px`, async ({
+      context,
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      const german = language === 'de';
+      const phone = width === 390;
+      const rangeName = german ? 'Bereich eingeben' : 'Enter range';
+      const settingsName = german ? 'Diagrammoptionen' : 'Plot options';
+      const tableName = german ? 'Tabelle' : 'Table';
+      const selected = german ? '1 markiert' : '1 selected';
+      const activate = async (target: Locator, onPage = page) => {
+        await tabTo(onPage, target);
+        await onPage.keyboard.press('Enter');
+      };
+      await page.setViewportSize({ width, height });
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await go(page, 'mock-0.1', `&lang=${language}&explorer=municipality&scatter=1&logX=1`);
+      const panel = page.getByRole('region', { name: 'Explorer', exact: true });
+      const range = panel.getByRole('button', { name: rangeName, exact: true });
+      const fields = panel.locator('#scatter-range').getByRole('textbox');
+      if (phone) await activate(panel.getByRole('button', { name: settingsName }));
+      await expect(range).toHaveAttribute('aria-expanded', 'false');
+      await expect(fields).toHaveCount(0);
+      const drag = panel.getByRole('button', {
+        name: german ? 'Bereich markieren' : 'Select area',
+      });
+      await tabTo(page, drag);
+      await page.keyboard.press('Space');
+      await expect(
+        panel.getByRole('status').filter({ hasText: new RegExp(rangeName) }),
+      ).toBeVisible();
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Tab');
+      await expect(range).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(fields.first()).toBeFocused();
+      await expect(fields.first()).toHaveAccessibleName(
+        german ? /^X von, Bevölkerung/ : /^X from, Population/,
+      );
+      await expect(fields.first()).toHaveAttribute('inputmode', 'decimal');
+      await page.keyboard.type('0');
+      await page.keyboard.press('Enter');
+      await expect(fields.first()).toHaveAttribute('aria-invalid', 'true');
+      await expect(panel.getByRole('alert')).toHaveText(
+        german
+          ? 'Auf einer Log-Achse muss der Wert größer als 0 sein.'
+          : 'On a log axis the value must be greater than 0.',
+      );
+      await page.keyboard.press('Control+a');
+      await page.keyboard.type('-1');
+      await page.keyboard.press('Enter');
+      await expect(fields.first()).toHaveAttribute('aria-invalid', 'true');
+      expect(new URL(page.url()).searchParams.has('brush')).toBe(false);
+      await page.keyboard.press('Escape');
+      await expect(fields.first()).toHaveValue('');
+      await expect(panel.getByRole('alert')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(range).toBeFocused();
+      await expect(range).toHaveAttribute('aria-expanded', 'false');
+      await page.keyboard.press('Enter');
+      const values = german
+        ? ['60.000', '80.000', '25,5', '60,9']
+        : ['60,000', '80,000', '25.5', '60.9'];
+      for (const [index, value] of values.entries()) {
+        await expect(fields.nth(index)).toBeFocused();
+        await page.keyboard.press('Control+a');
+        await page.keyboard.type(value);
+        await page.keyboard.press(index === values.length - 1 ? 'Enter' : 'Tab');
+      }
+      await expect(fields.last()).toBeFocused();
+      const brushParam = (onPage = page) => new URL(onPage.url()).searchParams.get('brush');
+      await expect.poll(() => brushParam()).toBe('60000,80000,25.5,60.9');
+      await expect(panel.locator('.result')).toContainText(selected);
+      await expect(panel.locator('#scatter-note')).toContainText(selected);
+      const rectangle = panel.locator('.brush-rectangle');
+      await expect(rectangle).toBeVisible();
+      const rectangleStyle = await rectangle.getAttribute('style');
+      const expectTable = async (onPage: Page) => {
+        const grid = onPage.getByRole('grid');
+        await expect(grid).toHaveAttribute('aria-rowcount', '2');
+        await expect(
+          grid.getByRole('gridcell', { name: 'Tannengrund', exact: true }),
+        ).toBeVisible();
+      };
+      if (!phone) await expectTable(page);
+
+      if (phone)
+        await activate(
+          page.getByRole('button', { name: german ? 'Atlas-Optionen' : 'Atlas options' }),
+        );
+      await activate(page.getByRole('button', { name: german ? 'Teilen' : 'Share', exact: true }));
+      await expect(page.locator('.share-toast')).toHaveText(
+        german ? 'Kartenlink kopiert' : 'Map link copied',
+      );
+      const link = await page.evaluate(() => navigator.clipboard.readText());
+      if (phone) {
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#atlas-header-utilities')).toBeHidden();
+        await activate(panel.getByRole('button', { name: tableName, exact: true }));
+        await expectTable(page);
+        await activate(
+          panel.getByRole('button', { name: german ? 'Diagramm' : 'Plot', exact: true }),
+        );
+      }
+      await activate(
+        panel.getByRole('button', {
+          name: german ? 'Markierung löschen' : 'Clear selection',
+          exact: true,
+        }),
+      );
+      await expect.poll(() => brushParam()).toBeNull();
+      await expect(rectangle).toBeHidden();
+      for (const field of await fields.all()) await expect(field).toHaveValue('');
+      const legend = page.locator('.map-meta button.legend-heading[aria-expanded="true"]');
+      if (await legend.isVisible()) await activate(legend);
+      expect(
+        await page.evaluate(() => document.activeElement?.matches('#scatter-range input')),
+      ).toBe(false);
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+
+      const shared = await context.newPage();
+      await shared.setViewportSize({ width, height });
+      await shared.emulateMedia({ reducedMotion: 'reduce' });
+      await shared.goto(link);
+      expect(brushParam(shared)).toBe('60000,80000,25.5,60.9');
+      await expect(shared.locator('.brush-rectangle')).toBeVisible({ timeout: 20_000 });
+      if (phone) await activate(shared.getByRole('button', { name: settingsName }), shared);
+      const sharedRange = shared.getByRole('button', { name: rangeName, exact: true });
+      await expect(sharedRange).toHaveAttribute('aria-expanded', 'false');
+      await activate(sharedRange, shared);
+      for (const [index, value] of values.entries())
+        await expect(shared.locator('#scatter-range input').nth(index)).toHaveValue(value);
+      await expect(shared.locator('.brush-rectangle')).toHaveAttribute('style', rectangleStyle!);
+      if (phone)
+        await activate(shared.getByRole('button', { name: tableName, exact: true }), shared);
+      await expectTable(shared);
+      await shared.close();
+    });
+  }
+}
+
+test('mouse scatter ranges sync with the fields and typed rectangles stay in the plot', async ({
+  page,
+}) => {
+  await go(page, 'mock-0.1', '&explorer=municipality&scatter=1&logX=1');
+  const range = page.getByRole('button', { name: 'Enter range', exact: true });
+  await range.click();
+  const fields = page.locator('#scatter-range input');
+  const brushParam = () => new URL(page.url()).searchParams.get('brush');
+  await brush(page, 0.32, 0.25, 0.78, 0.71);
+  const original = brushParam()!.split(',').map(Number);
+  const expected = [
+    ...original
+      .slice(0, 2)
+      .sort((a, b) => a - b)
+      .map((value) => value.toLocaleString('en', { maximumFractionDigits: 0 })),
+    ...original
+      .slice(2)
+      .sort((a, b) => a - b)
+      .map((value) =>
+        value.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      ),
+  ];
+  for (const [index, value] of expected.entries())
+    await expect(fields.nth(index)).toHaveValue(value);
+  await fields.first().press('Enter');
+  expect(brushParam()!.split(',').map(Number)).toEqual(original);
+  await fields.first().fill('60,00');
+  await fields.first().press('Enter');
+  await expect(fields.first()).toHaveAccessibleDescription('Enter a number.');
+  await expect(page.getByRole('alert')).toHaveText('Enter a number.');
+  expect(brushParam()!.split(',').map(Number)).toEqual(original);
+  await fields.first().press('Escape');
+  await expect(fields.first()).toHaveValue(expected[0]);
+  await fields.nth(1).fill('900,000,000');
+  await fields.nth(1).press('Enter');
+  await expect.poll(() => brushParam()?.split(',')[1]).toBe('900000000');
+  expect(brushParam()!.split(',').slice(2).map(Number)).toEqual(
+    original.slice(2).sort((a, b) => a - b),
+  );
+  const rectangle = (await page.locator('.brush-rectangle').boundingBox())!;
+  const plot = (await page.locator('.chart').boundingBox())!;
+  expect(rectangle.x).toBeGreaterThanOrEqual(plot.x + 48);
+  expect(rectangle.x + rectangle.width).toBeCloseTo(plot.x + plot.width - 18, 1);
+  expect(rectangle.y).toBeGreaterThanOrEqual(plot.y + 10);
+  expect(rectangle.y + rectangle.height).toBeLessThanOrEqual(plot.y + plot.height - 26);
+  // Dispatch the edits in a single browser task, before Angular renders the parent brush again.
+  const commitTogether = (values: string[]) =>
+    fields.evaluateAll((inputs, bounds) => {
+      inputs.forEach((input, index) => {
+        (input as HTMLInputElement).value = bounds[index];
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      });
+    }, values);
+  await commitTogether(['60,000', '80,000', '25.5', '60.9']);
+  await expect.poll(brushParam).toBe('60000,80000,25.5,60.9');
+  await commitTogether(['', '', '', '']);
+  await expect.poll(brushParam).toBeNull();
+  for (const field of await fields.all()) await expect(field).toHaveValue('');
+
+  if (hasAustria) {
+    await go(page, 'at', '&explorer=municipality&scatter=1&x=built.share');
+    await range.click();
+    await expect(fields.first()).toHaveAccessibleName(/^X from, .* \(%\)$/);
+    await fields.first().fill('4.0');
+    await fields.first().press('Enter');
+    await expect.poll(() => brushParam()?.split(',')[0]).toBe('0.04');
+  }
+});
 
 for (const [width, height] of [
   [1600, 1000],

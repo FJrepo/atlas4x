@@ -21,6 +21,17 @@ interface TileIndex {
   r: number[];
 }
 
+test('sorts terrain by the localized labels displayed in the table', async ({ page }) => {
+  await page.goto(`${release}&explorer=municipality&sort=terrain.dominant&lang=de`);
+  const grid = page.getByRole('grid');
+  const terrain = grid.locator('.entry').getByRole('gridcell', { name: /^(Berge|Gletscher)$/ });
+  await expect(terrain).toHaveText(['Berge', 'Berge', 'Gletscher']);
+  await page.getByRole('button', { name: /English/ }).click();
+  await expect(
+    grid.locator('.entry').getByRole('gridcell', { name: /^(Glacier|Mountains)$/ }),
+  ).toHaveText(['Glacier', 'Mountains', 'Mountains']);
+});
+
 test('opens lazily, sorts, filters, and links the table and map in both directions', async ({
   page,
 }) => {
@@ -383,6 +394,13 @@ const austriaExplorer = `/?release=${encodeURIComponent(austria)}&explorer=munic
 test.describe('Austria Explorer audit regressions', () => {
   test.skip(!existsSync(austriaUnits), 'Requires the installed UX audit release');
   test.use({ reducedMotion: 'reduce', hasTouch: true });
+
+  test('shows the German median age unit in Explorer', async ({ page }) => {
+    await page.goto('/?release=at&explorer=municipality&sort=age.median&lang=de');
+    await expect(
+      page.getByRole('grid').getByRole('button', { name: /alter.*Jahre/i }),
+    ).toBeVisible();
+  });
 
   test('Abfaltersbach keeps its values in its own search result', async ({ page }) => {
     await page.goto(`${austriaExplorer}&unit=AT%3Agem%3A2026%3A70701&filter=Abfaltersbach`);

@@ -93,7 +93,7 @@
       {{ i18n.text('scatterSizeByPopulation') }}
     </label>
   </div>
-  <div class="brush-actions">
+  <div class="brush-actions" role="group" [attr.aria-label]="i18n.text('scatterTableFilter')">
     <button
       type="button"
       [attr.aria-pressed]="brushing()"
@@ -101,6 +101,16 @@
       (click)="toggleBrush()"
     >
       {{ i18n.text('scatterBrush') }}
+    </button>
+    <button
+      #rangeButton
+      type="button"
+      aria-controls="scatter-range"
+      [attr.aria-expanded]="rangeOpen()"
+      [disabled]="!rangeOpen() && !data().points.length"
+      (click)="toggleRange()"
+    >
+      {{ i18n.text('scatterRange') }} <span aria-hidden="true">{{ rangeOpen() ? '▾' : '▸' }}</span>
     </button>
     @if (hasBrush()) {
       <button type="button" (click)="clearBrush()">{{ i18n.text('scatterClear') }}</button>
@@ -112,6 +122,45 @@
       <button type="button" class="map-colour-action" (click)="colourMap()">
         {{ i18n.text('scatterColourMap') }}
       </button>
+    }
+  </div>
+  <div #rangeInputs id="scatter-range" class="range-inputs" [hidden]="!rangeOpen()">
+    @if (rangeOpen()) {
+      @for (axis of rangeAxes(); track axis.letter; let axisIndex = $index) {
+        <div class="range-axis">
+          @for (side of edges; track side) {
+            @let field = axisIndex * 2 + side;
+            @let edge = i18n.text(side === 0 ? 'scatterRangeFrom' : 'scatterRangeTo');
+            @let draft = rangeDrafts()[field];
+            <label>
+              <span>{{ side === 0 ? axis.letter + ' ' + edge : edge }}</span>
+              <input
+                #bound
+                type="text"
+                inputmode="decimal"
+                [attr.aria-label]="axis.letter + ' ' + edge + ', ' + axis.label"
+                [attr.aria-invalid]="draft?.error ? 'true' : null"
+                [attr.aria-describedby]="draft?.error ? 'scatter-range-error-' + field : null"
+                [placeholder]="i18n.text(side === 0 ? 'scatterRangeMin' : 'scatterRangeMax')"
+                [value]="draft?.text ?? rangeText()[field] ?? ''"
+                (input)="editRange(field, bound.value)"
+                (blur)="commitRange(field)"
+                (keydown.enter)="commitRange(field, $event)"
+                (keydown.escape)="escapeRange(field, $event)"
+              />
+              @if (axis.share) {
+                <span aria-hidden="true">%</span>
+              }
+            </label>
+          }
+          @for (side of edges; track side) {
+            @let field = axisIndex * 2 + side;
+            @if (rangeDrafts()[field]?.error; as error) {
+              <p role="alert" [id]="'scatter-range-error-' + field">{{ i18n.text(error) }}</p>
+            }
+          }
+        </div>
+      }
     }
   </div>
 </div>

@@ -62,6 +62,17 @@ test('offers aliases first, shows the resolved id, and keeps the alias through U
   expect(new URL(page.url()).searchParams.get('release')).toBe('at');
 });
 
+test('opens a hand-typed release ID containing a plus', async ({ page }) => {
+  await page.goto(`/?release=${target}`);
+  await expect
+    .poll(() => page.evaluate(() => window.__atlas))
+    .toMatchObject({
+      ready: true,
+      releaseId: target,
+    });
+  await expect.poll(() => new URL(page.url()).searchParams.get('release')).toBe(target);
+});
+
 for (const missing of [true, false]) {
   test(`opens a release id when ${missing ? 'aliases.json is missing' : 'no alias matches'}`, async ({
     page,

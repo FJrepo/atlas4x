@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
+import type { YieldTrace } from '../src/app/core/release/yield-trace';
 
 const releases = new URL('../../data/releases/', import.meta.url);
 const installed = (id: string | undefined) =>
@@ -188,7 +189,15 @@ test.describe('yields', () => {
     await expect(tourism.locator('.yield-rule')).toHaveText(
       /^≈ [\d.]+ Nächtigungen im Sommer und Winter ≥ 500\.000 → 5 Tourismus$/,
     );
-    await expect(tourism.locator('.yield-formula')).toHaveText(/^[\d.]+ \+ [\d.]+ = ≈ [\d.]+$/);
+    const [q, r] = TOURISM_TILE.split('_').map(Number);
+    const tiles = read('tiles/index.json') as { q: number[]; r: number[] };
+    const tile = tiles.q.findIndex((column, index) => column === q && tiles.r[index] === r);
+    const trace = read('yields/tourism.json') as YieldTrace;
+    const decimal = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
+    const sum = trace.inputs.map(({ values }) => decimal.format(values[tile]!)).join(' + ');
+    await expect(tourism.locator('.yield-formula')).toHaveText(
+      `${sum} = ≈ ${decimal.format(trace.score[tile]!)}`,
+    );
     await expect(tourism.locator('.yield-more')).toContainText('Nächtigungen · Winter 2024/25');
   });
 

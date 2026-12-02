@@ -235,6 +235,10 @@ export function explainYield(
     scoreValue(name, trace.thresholds[index], language, false, 'exact');
   const reading =
     score === null ? null : explainScore(name, score, trace.thresholds, language, approximate);
+  const formulaReading =
+    score !== null && name === 'tourism' && trace.transform === 'SUM'
+      ? scoreValue(name, score, language, approximate, 1)
+      : reading;
   const scoreText = reading === null ? null : `${reading} ${YIELD_SCORES[name].noun[language]}`;
   let rule: string | null = null;
   if (scoreText !== null && pips !== null) {
@@ -265,7 +269,7 @@ export function explainYield(
     score: scoreText,
     rule,
     next,
-    formula: reading === null ? null : formula(trace, tile, language, reading),
+    formula: formulaReading === null ? null : formula(name, trace, tile, language, formulaReading),
     steps: trace.thresholds.map((_, index) => ({
       pip: index + 1,
       threshold: threshold(index),
@@ -279,6 +283,7 @@ export function explainYield(
 
 /** The combination of several inputs with their values; IDENTITY needs none. */
 function formula(
+  name: YieldName,
   trace: YieldTrace,
   tile: number,
   language: Language,
@@ -287,6 +292,10 @@ function formula(
   if (trace.transform === 'IDENTITY') return null;
   const values = trace.inputs.map((input) => input.values[tile]);
   if (values.some((value) => value === null || value === undefined)) return null;
+  if (name === 'tourism' && trace.transform === 'SUM') {
+    const parts = values.map((value) => scoreNumber('count', value!, language, 1));
+    return `${parts.join(' + ')} = ${result}`;
+  }
   const read = (index: number) =>
     inputValue(
       trace.inputs[index].unit,

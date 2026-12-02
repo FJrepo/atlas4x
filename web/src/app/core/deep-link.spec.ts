@@ -16,6 +16,20 @@ function roundTrip(link: DeepLink, href = base): string {
   return href;
 }
 
+it('treats an empty city as absent and keeps a separate place selection', () => {
+  const href = base + '&city=&cityTab=economy&place=AT%3Agem%3A2026%3A60101';
+  const link = readDeepLink(href);
+  expect(link).toMatchObject({ city: null, cityTab: 'overview', place: 'AT:gem:2026:60101' });
+  expect(new URL(roundTrip(link, href)).searchParams.has('city')).toBe(false);
+});
+
+it('reads a typed plus in a release ID and serializes it as an encoded plus', () => {
+  const href = base + '&release=at-2026.16+rules-0.4.1.r3';
+  const link = readDeepLink(href);
+  expect(link.releaseId).toBe('at-2026.16+rules-0.4.1.r3');
+  expect(new URL(roundTrip(link, href)).search).toContain('release=at-2026.16%2Brules-0.4.1.r3');
+});
+
 it('round-trips Explorer filters, sorting, plot axes, scales and a raw data-space brush', () => {
   const link: DeepLink = {
     ...readDeepLink(base),

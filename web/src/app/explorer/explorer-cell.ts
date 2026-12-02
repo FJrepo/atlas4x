@@ -2,6 +2,10 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { messageText, type Language } from '../core/i18n/i18n';
 import { publishedValue, type ExplorerTable } from '../core/release/explorer-data';
 
+export function categoryLabel(id: string, value: string, terrain: ReadonlyMap<string, string>) {
+  return (id === 'terrain.dominant' && terrain.get(value)) || value;
+}
+
 @Pipe({ name: 'explorerCell' })
 export class ExplorerCell implements PipeTransform {
   // A pure pipe caches each rendered cell until its row, column, or display settings change.
@@ -21,6 +25,6 @@ export class ExplorerCell implements PipeTransform {
       };
     }
     if (typeof value === 'number') return { text: format(value) };
-    return { text: (column.id === 'terrain.dominant' && terrain.get(value)) || value };
+    return { text: categoryLabel(column.id, value, terrain) };
   }
 }

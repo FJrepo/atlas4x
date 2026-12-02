@@ -34,7 +34,8 @@ select {
 }
 
 select,
-button {
+button,
+.range-inputs input {
   min-block-size: 1.8rem;
   padding-inline: 0.4rem;
   font: inherit;
@@ -64,6 +65,33 @@ button[aria-pressed='true'] {
 
 .map-colour-action {
   margin-inline-start: auto;
+}
+
+.range-inputs:not([hidden]),
+.range-axis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.5rem;
+}
+
+.range-inputs {
+  margin-block-start: 0.25rem;
+
+  input {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+
+    &::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+  }
+
+  p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
 }
 
 .scatter-legend {
@@ -155,7 +183,14 @@ button[aria-pressed='true'] {
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
-  border: 1px dashed var(--text-muted);
+  overflow: clip;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px dashed var(--text-muted);
+  }
 }
 
 p,
@@ -181,6 +216,14 @@ p,
   button {
     min-block-size: 1.48rem;
   }
+  .range-inputs:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .range-inputs input {
+    min-block-size: 1.5rem;
+  }
+
   .chart-frame {
     min-block-size: 0;
   }

@@ -6,6 +6,19 @@ import type {} from '../src/app/app';
 const capture = process.env['ATLAS_POLISH_B_SCREEN_DIR'] ?? process.env['ATLAS_SIDEBAR_SCREEN_DIR'];
 const hasAustria = existsSync(new URL('../../data/releases/aliases.json', import.meta.url));
 
+test('Overview shows a small non-zero national ratio in both languages', async ({ page }) => {
+  test.skip(!hasAustria, 'Requires the Austria release');
+  await page.goto('/?release=at&city=AT%3Agem%3A2026%3A20409&lang=en');
+  const standouts = page.locator('.standouts');
+  await expect(
+    standouts.getByRole('listitem').filter({ hasText: 'Overnight stays per resident' }),
+  ).toContainText('0.022×');
+  await page.getByRole('button', { name: /Deutsch/ }).click();
+  await expect(
+    standouts.getByRole('listitem').filter({ hasText: 'Nächtigungen je Einwohner' }),
+  ).toContainText('das 0,022-Fache des Österreichwerts');
+});
+
 for (const [width, height, theme, language] of [
   [1600, 1000, 'dark', 'de'],
   [1600, 1000, 'light', 'en'],

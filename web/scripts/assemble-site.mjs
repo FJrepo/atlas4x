@@ -63,7 +63,7 @@ const preloadEdition = `{
   const { edition, files, en, de, close } = document.currentScript.dataset;
   const query = new URLSearchParams(location.search);
   const view = query.get('view')?.split(',').map(Number);
-  const requested = query.get('release');
+  const requested = query.get('release')?.replaceAll(' ', '+') ?? null;
   const warm = () => {
     const startup = window.atlasEditionRequests = {};
     if (requested !== edition && requested !== null && requested !== 'at-public') return;

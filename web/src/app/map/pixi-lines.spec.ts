@@ -17,6 +17,55 @@ it('retains regional river widths and caps the broadest river at 5.4px', () => {
   expect(width(500)).toBeCloseTo(5.4);
 });
 
+it('retries legacy line geometry with a fresh worker and fresh bytes after a crash', async () => {
+  vi.useFakeTimers();
+  const terminate = vi.fn();
+  let workers = 0;
+  vi.stubGlobal(
+    'Worker',
+    class {
+      readonly id = ++workers;
+      onerror?: () => void;
+      onmessage?: (event: { data: { meshes: [] } }) => void;
+      postMessage(message: { path?: string }): void {
+        if (!message.path) return;
+        queueMicrotask(() => {
+          if (this.id === 1) this.onerror?.();
+          else this.onmessage?.({ data: { meshes: [] } });
+        });
+      }
+      terminate = terminate;
+    },
+  );
+  const report = vi.fn();
+  const lines = new PixiLines(vi.fn(), report);
+  const layers = { 'borders-municipality': 'lines/borders-municipality.json' };
+  const bytes = vi.fn(async () => new ArrayBuffer(16));
+  try {
+    lines.setFiles({
+      canonical: layers,
+      available: new Set(['borders-municipality']),
+      levels: async () => [{ minPxPerHex: 0, layers }],
+      bytes,
+    });
+    lines.move(65, 10, { left: -20, right: 20, top: -20, bottom: 20 });
+    lines.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(lines.idle).toBe(true);
+    expect(workers).toBe(2);
+    expect(terminate).toHaveBeenCalledOnce();
+    expect(bytes.mock.calls).toEqual([
+      ['borders-municipality', layers['borders-municipality']],
+      ['borders-municipality', layers['borders-municipality']],
+    ]);
+    expect(report).not.toHaveBeenCalled();
+  } finally {
+    lines.destroy();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
+
 it('keeps budget fallback through brief window changes and retries detail after zoom settles', async () => {
   vi.useFakeTimers();
   const path = (level: string) => `view/lines/${level}/borders-municipality/0_0.json`;

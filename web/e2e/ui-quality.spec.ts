@@ -1,4 +1,4 @@
-import { openLegendSigns } from './legend';
+import { chooseLens, openLegendSigns } from './legend';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '../src/app/app';
@@ -49,6 +49,23 @@ test(
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   },
 );
+
+test('keeps the chosen language when revisiting views with Back and Forward', async ({ page }) => {
+  await ready(page, '/?release=mock-0.1&lens=terrain&lang=en');
+  await chooseLens(page, 'Population');
+  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('population');
+  await page.getByRole('button', { name: /Deutsch/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('terrain');
+  await expect(page.getByRole('button', { name: 'Bevölkerung', exact: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('lang')).toBe('de');
+  await page.goForward();
+  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('population');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  expect(new URL(page.url()).searchParams.get('lang')).toBe('de');
+});
 
 test('map notes expose the metric method through a keyboard disclosure', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

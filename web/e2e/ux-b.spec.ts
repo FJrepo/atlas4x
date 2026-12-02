@@ -416,7 +416,11 @@ test('the local edition archive opens an earlier edition and preserves its view 
   await expect(picker.locator('option[value="' + earlier + '"]')).toHaveCount(1);
 });
 
-test('Back, Forward and Share use the language in the restored URL', async ({ page, context }) => {
+test('Back and Forward restore the map view but keep the chosen language for Share', async ({
+  page,
+  context,
+}) => {
+  // Owner decision 2026-12-02: the language is a preference. History restores the map view, not an older language.
   test.skip(!current, 'Requires the published Austria release');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/?release=at&lang=en');
@@ -427,17 +431,19 @@ test('Back, Forward and Share use the language in the restored URL', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 
   await page.evaluate(() => history.back());
-  await expect.poll(() => query(page, 'lang')).toBe('en');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  const share = page.getByRole('button', { name: 'Share', exact: true });
+  await expect.poll(() => query(page, 'city')).toBeNull();
+  await expect.poll(() => query(page, 'lang')).toBe('de');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const share = page.getByRole('button', { name: 'Teilen', exact: true });
   await share.click();
   await expect
     .poll(async () =>
       new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get('lang'),
     )
-    .toBe('en');
+    .toBe('de');
 
   await page.evaluate(() => history.forward());
+  await expect.poll(() => query(page, 'city')).toBe(graz);
   await expect.poll(() => query(page, 'lang')).toBe('de');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });

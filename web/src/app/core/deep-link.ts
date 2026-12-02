@@ -99,7 +99,7 @@ export function readDeepLink(href: string): DeepLink {
   const requestedLevel = query.get('explorer');
   const level = isExplorerLevel(requestedLevel) ? requestedLevel : null;
   const light = query.get('light');
-  const city = query.get('city');
+  const city = query.get('city') || null;
   const place = city ? null : query.get('place');
   const cityTab = query.get('cityTab');
   const toggle = (name: string) => {
@@ -117,7 +117,7 @@ export function readDeepLink(href: string): DeepLink {
       unesco: toggle('unesco'),
       lakes: toggle('lakes'),
     },
-    releaseId: query.get('release'),
+    releaseId: query.get('release')?.replaceAll(' ', '+') ?? null,
     lens: query.get('lens'),
     tile: query.get('tile'),
     view,
