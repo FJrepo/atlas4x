@@ -6,6 +6,8 @@ This file records notable changes to the Atlas4X app and site. It follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 **Clearer first visits on phones and desktop, keyboard range filters in Explorer, and a more reliable startup.**
 
 - 📱 On phones the inspector opens taller and scrolls as one sheet, and the map recentres when a sheet or the tour closes.
@@ -62,5 +64,6 @@ This file records notable changes to the Atlas4X app and site. It follows
 
 - The site ships with `at-2026.16+rules-0.4.1.r3-public`. The inaugural edition covers 8,843 hexes and credits 22 open data sources. See the [source audit](docs/sources-audit.md).
 
-[Unreleased]: https://github.com/FJrepo/atlas4x/compare/064383b...main
-[1.0.0]: https://github.com/FJrepo/atlas4x/commit/064383b
+[Unreleased]: https://github.com/FJrepo/atlas4x/compare/v1.1.0...main
+[1.1.0]: https://github.com/FJrepo/atlas4x/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/FJrepo/atlas4x/releases/tag/v1.0.0
