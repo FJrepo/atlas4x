@@ -47,8 +47,10 @@ const safeChunkFile = /^-?\d+_-?\d+\.json$/;
 function accepts(header, encoding) {
   const qualities = new Map(
     (header ?? '').split(',').map((entry) => {
-      const [name, quality] = entry.trim().split(/\s*;\s*q=/i);
-      return [name.toLowerCase(), quality === undefined ? 1 : Number(quality)];
+      // Split on ';' without a backtracking regex (CodeQL js/polynomial-redos).
+      const [name = '', ...params] = entry.split(';').map((part) => part.trim());
+      const q = params.find((param) => param.toLowerCase().startsWith('q='));
+      return [name.toLowerCase(), q === undefined ? 1 : Number(q.slice(2))];
     }),
   );
   return (qualities.get(encoding) ?? qualities.get('*') ?? 0) > 0;
