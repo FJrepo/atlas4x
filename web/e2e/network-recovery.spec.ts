@@ -43,7 +43,8 @@ test('blocking the entry bundle leaves usable German and English recovery links'
   await page.goto('/?release=mock-0.1');
   await failed;
   const reload = page.getByRole('link', { name: 'Reload', exact: true });
-  await expect(page.getByText('Atlas4X could not load.')).toBeVisible();
+  // The recovery text waits 8 s so a slow but healthy start never shows it.
+  await expect(page.getByText('Atlas4X could not load.')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Atlas4X konnte nicht geladen werden.')).toBeVisible();
   await expect(reload).toBeVisible();
   await expect(page.getByRole('link', { name: 'Neu laden', exact: true })).toBeVisible();
@@ -51,6 +52,23 @@ test('blocking the entry bundle leaves usable German and English recovery links'
   await reload.click();
   await loaded(page);
   await expect(reload).toHaveCount(0);
+});
+
+test('a slow but healthy entry bundle never shows the recovery text', async ({ page }) => {
+  const bundle = '**/main-*.js';
+  await page.route(bundle, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    await route.continue();
+  });
+  await page.goto('/?release=mock-0.1');
+  const recovery = page.locator('app-root > .boot-recovery');
+  for (let i = 0; i < 5; i++) {
+    if ((await recovery.count()) === 0) break;
+    await expect(recovery).toBeHidden();
+    await page.waitForTimeout(500);
+  }
+  await loaded(page);
+  await expect(page.getByText('Atlas4X could not load.')).toHaveCount(0);
 });
 
 for (const [lang, message, label] of [

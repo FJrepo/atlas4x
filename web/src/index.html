@@ -52,10 +52,30 @@
         document.documentElement.dataset.theme = 'dark';
       }
     </script>
+    <style>
+      /* The recovery text only appears if the app has not replaced it after 8 s (failed or stalled entry bundle). */
+      app-root > .boot-recovery {
+        visibility: hidden;
+        animation: atlas-recovery 0s linear 8s forwards;
+      }
+      @keyframes atlas-recovery {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        app-root > .boot-recovery {
+          visibility: visible;
+          animation: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <app-root>
-      <main>
+      <main class="boot-recovery">
         <p lang="de">Atlas4X konnte nicht geladen werden. <a href="/">Neu laden</a></p>
         <p lang="en">Atlas4X could not load. <a href="/">Reload</a></p>
       </main>
