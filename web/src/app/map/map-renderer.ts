@@ -56,8 +56,11 @@ export interface MapCamera {
   /** Zoom of the fitted overview, in CSS pixels per hex. */
   readonly fitZoom: number;
   readonly userViewRevision: number;
-  fit(): void;
-  fitBbox(bbox: Bbox, releaseBbox: Bbox, hexes?: readonly Point[]): void;
+  readonly isRefitting: boolean;
+  canRefit(revision: number): boolean;
+  interruptRefit(): void;
+  fit(animate?: boolean): void;
+  fitBbox(bbox: Bbox, releaseBbox: Bbox, hexes?: readonly Point[], animate?: boolean): void;
   getView(): MapView;
   setView(view: MapView): void;
   frame(point: Point, zoom: number, area: ScreenArea): void;

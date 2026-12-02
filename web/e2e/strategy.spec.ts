@@ -209,15 +209,42 @@ test.describe('on a German phone', () => {
       reach.getByRole('list', { name: 'Erreichbare Kartenfelder nach Runde' }),
     ).toBeInViewport();
     await screenshot(page, 'reach-innsbruck-phone-de');
+    const close = page.getByRole('button', { name: 'Felddetails schließen' });
     const zoom = page.locator('.map-tools button').first();
+    const mapZoom = () => page.evaluate(() => window.__atlas!.view!.zoom);
     await zoom.tap({ trial: true });
-    await page.getByRole('button', { name: 'Felddetails schließen' }).tap();
+    const interruption = await close.evaluateHandle((button) => ({
+      zoom: new Promise<number | null>((resolve) => {
+        const sheet = button.closest('#atlas-inspector')!;
+        const observer = new MutationObserver(() => {
+          if (sheet.isConnected) return;
+          observer.disconnect();
+          clearTimeout(timeout);
+          if (!window.__atlas?.isRefitting) {
+            resolve(null);
+            return;
+          }
+          // Click in the same frame that dismissed the sheet, while the refit is active.
+          const before = window.__atlas.view!.zoom;
+          document.querySelector<HTMLButtonElement>('.map-tools button')!.click();
+          resolve(before * 1.28);
+        });
+        const timeout = setTimeout(() => {
+          observer.disconnect();
+          resolve(null);
+        }, 5000);
+        observer.observe(sheet.parentElement!, { childList: true, subtree: true });
+      }),
+    }));
+    await close.tap();
+    const zoomed = await interruption.evaluate(({ zoom }) => zoom);
+    await interruption.dispose();
+    expect(zoomed, 'closing the untouched sheet started a refit').not.toBeNull();
     await expect(reach).toBeVisible();
-    const currentZoom = await page.evaluate(() => window.__atlas!.view!.zoom);
+    await expect.poll(() => page.evaluate(() => window.__atlas?.labelIdle)).toBe(true);
+    await expect.poll(mapZoom).toBeCloseTo(zoomed!, 9);
     await zoom.tap();
-    await expect
-      .poll(() => page.evaluate(() => window.__atlas!.view!.zoom))
-      .toBeGreaterThan(currentZoom);
+    await expect.poll(mapZoom).toBeCloseTo(zoomed! * 1.28, 9);
     await reach.getByRole('button', { name: 'Kartenansicht schließen' }).tap();
     await expect(reach).toHaveCount(0);
     await expect.poll(() => new URL(page.url()).searchParams.has('reach')).toBe(false);

@@ -222,21 +222,28 @@ export class MapViewport {
     this.observedOverlays = overlays;
   }
 
-  fit(bounds = this.fitBounds): void {
+  fit(bounds = this.fitBounds, animate = false): void {
     if (!bounds || !this.releaseBounds) return;
     this.fittingCoverage = bounds === this.fitBounds;
     this.renderer?.camera.fitBbox(
       bounds,
       this.releaseBounds,
       this.fittingCoverage ? this.coverageHexes : undefined,
+      animate,
     );
   }
 
-  get phoneTourViewUntouched(): boolean {
-    return (
-      this.phoneTourRevision !== undefined &&
-      this.phoneTourRevision === this.renderer?.camera.userViewRevision
-    );
+  get phoneTourViewRevision(): number | undefined {
+    return this.phoneTourRevision;
+  }
+
+  refitAfterPhoneTour(revision: number): void {
+    this.measureLayout(false);
+    if (this.renderer!.camera.canRefit(revision)) this.fit(undefined, this.animateFit);
+  }
+
+  private get animateFit(): boolean {
+    return !this.window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   frameBounds([west, south, east, north]: Bbox, maxZoom = Infinity): void {
@@ -359,32 +366,31 @@ export class MapViewport {
     const revision = camera.userViewRevision;
     this.phoneTourRevision = phone && note ? (this.phoneTourRevision ?? revision) : undefined;
     const phoneSheet = phone && (drawer || shell.classList.contains('explorer-open'));
-    const sheetClosed = phone && !phoneSheet && this.phoneSheetRevision !== undefined;
-    const restorePhoneFit = sheetClosed && !note && this.phoneSheetRevision === revision;
+    const sheetRevision = this.phoneSheetRevision;
+    const sheetClosed = phone && !phoneSheet && sheetRevision !== undefined;
+    const restorePhoneFit = sheetClosed && !note && camera.canRefit(sheetRevision);
     this.phoneSheetRevision = phoneSheet ? (this.phoneSheetRevision ?? revision) : undefined;
     const layout = [area, ...overlays];
     if (
       this.layout.length === layout.length &&
       this.layout.every((box, i) => sameArea(box, layout[i]))
     ) {
-      if (restorePhoneFit) camera.fit();
+      if (restorePhoneFit) camera.fit(this.animateFit);
       return false;
     }
     this.layout = layout;
     this.visibleArea.set(area);
     this.renderer!.setLabelExclusions(overlays);
     const sideDrawerChanged = drawerChanged && !this.compactWorkspace() && this.fittingCoverage;
-    const animate =
-      sideDrawerChanged && !this.window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     camera.setVisibleArea(
       area,
       overlays,
       refit &&
         !sheetClosed &&
         (!drawerChanged || sideDrawerChanged) &&
-        (animate ? 'animate' : true),
+        (sideDrawerChanged && this.animateFit ? 'animate' : true),
     );
-    if (restorePhoneFit) camera.fit();
+    if (restorePhoneFit) camera.fit(this.animateFit);
     return true;
   }
 

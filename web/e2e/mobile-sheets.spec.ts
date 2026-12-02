@@ -233,13 +233,20 @@ test.describe('Phone map framing at 390px', () => {
   }) => {
     test.skip(!existsSync(unitsFile), 'Uses the installed Austrian geography');
     const view = () => page.evaluate(() => window.__atlas?.view);
+    const settled = () =>
+      expect.poll(() => page.evaluate(() => window.__atlas?.labelIdle)).toBe(true);
+    const dismissTour = page.getByRole('button', { name: 'Explore freely' });
     await page.goto('/?lang=en');
-    await expect.poll(() => page.evaluate(() => window.__atlas?.ready)).toBe(true);
+    await expect(dismissTour).toBeVisible();
+    await settled();
     const tourView = await view();
-    await page.getByRole('button', { name: 'Explore freely' }).tap();
+    await dismissTour.tap();
+    await expect(dismissTour).toHaveCount(0);
     await expect.poll(view).not.toEqual(tourView);
+    await settled();
     const freeView = await view();
     await page.goto('/?lang=en');
+    await settled();
     await expect.poll(view).toEqual(freeView);
 
     const sheet = page.locator('#atlas-inspector');
@@ -267,7 +274,10 @@ test.describe('Phone map framing at 390px', () => {
         ),
       )
       .toBe(true);
+    expect(await view()).not.toEqual(freeView);
     await close.tap();
+    await expect(sheet).toHaveCount(0);
+    await settled();
     await expect.poll(view).toEqual(freeView);
 
     await openTile();
@@ -277,6 +287,21 @@ test.describe('Phone map framing at 390px', () => {
     const zoomed = await view();
     await close.tap();
     await expect(sheet).toHaveCount(0);
+    await settled();
     await expect.poll(view).toEqual(zoomed);
+
+    await page.goto('/?lang=en&demo');
+    const endPresentation = page.getByRole('button', { name: 'End presentation' });
+    await expect(endPresentation).toBeVisible();
+    await settled();
+    const immediateZoom = await endPresentation.evaluate((button: HTMLButtonElement) => {
+      button.click();
+      const zoom = window.__atlas!.view!.zoom;
+      document.querySelector<HTMLButtonElement>('.map-tools button')!.click();
+      return zoom * 1.28;
+    });
+    await expect(endPresentation).toHaveCount(0);
+    await settled();
+    await expect.poll(async () => (await view())?.zoom).toBeCloseTo(immediateZoom, 9);
   });
 });

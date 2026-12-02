@@ -491,11 +491,23 @@ export class App {
 
   protected endTour(decision: Decision): void {
     const finished = this.tourStop() === 5 && !this.tour()?.paused();
-    const refit = this.map.phoneControls() ? this.map.phoneTourViewUntouched : finished;
+    const phone = this.map.phoneControls();
+    const revision = this.map.phoneTourViewRevision;
     if (this.tourStop() === 4) this.riesenradEgg.close();
     this.tourFocusPending.set(false);
     this.tour()?.end(decision);
-    if (refit) afterNextRender(() => this.fit(), { injector: this.injector });
+    if (phone && revision !== undefined) {
+      afterNextRender(
+        {
+          read: () => {
+            if (!this.guide()) this.map.refitAfterPhoneTour(revision);
+          },
+        },
+        { injector: this.injector },
+      );
+    } else if (!phone && finished) {
+      afterNextRender(() => this.fit(), { injector: this.injector });
+    }
     (this.tourTrigger?.isConnected ? this.tourTrigger : this.canvas()).focus({
       preventScroll: true,
     });
@@ -1157,6 +1169,9 @@ export class App {
       this.canvas().focus({ preventScroll: true });
     }
     this.select(null);
+    if (this.map.ready() && this.map.phoneControls() && !this.map.shortScreen()) {
+      afterNextRender({ read: () => this.map.measureLayout(false) }, { injector: this.injector });
+    }
   }
 
   protected closeRiesenradResult(): void {
@@ -1251,8 +1266,9 @@ export class App {
     this.pauseTour();
     this.map.renderer?.camera.zoomBy(factor);
   }
-  protected fit(): void {
+  protected fit(manual = false): void {
     if (!this.map.ready()) return;
+    if (manual) this.map.renderer!.camera.interruptRefit();
     this.map.measureLayout(false);
     this.map.fit();
   }

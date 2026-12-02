@@ -6,6 +6,16 @@ This file records notable changes to the Atlas4X app and site. It follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-03
+
+**Your zoom wins: the phone map no longer undoes a pan or zoom right after a sheet or the tour closes.**
+
+- 📱 Panning or zooming right after closing a sheet or the tour note is no longer reset by the automatic refit.
+
+### Fixed
+
+- On phones, panning or zooming takes priority over automatic map refits after dismissing a sheet or the tour note.
+
 ## [1.1.0] - 2026-12-02
 
 **Clearer first visits on phones and desktop, keyboard range filters in Explorer, and a more reliable startup.**
@@ -64,6 +74,7 @@ This file records notable changes to the Atlas4X app and site. It follows
 
 - The site ships with `at-2026.16+rules-0.4.1.r3-public`. The inaugural edition covers 8,843 hexes and credits 22 open data sources. See the [source audit](docs/sources-audit.md).
 
-[Unreleased]: https://github.com/FJrepo/atlas4x/compare/v1.1.0...main
+[Unreleased]: https://github.com/FJrepo/atlas4x/compare/v1.1.1...main
+[1.1.1]: https://github.com/FJrepo/atlas4x/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/FJrepo/atlas4x/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/FJrepo/atlas4x/releases/tag/v1.0.0

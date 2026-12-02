@@ -26,6 +26,8 @@ https://github.com/user-attachments/assets/6a29d921-1d81-4072-bd99-b2957a4d64a3
 
 Share a link pinned to the edition and view you explored. The atlas remembers your language choice as you revisit map views. It works on phones, supports keyboard navigation and offers light and dark themes.
 
+On phones, closing a sheet or tour note refits the map if you’ve left the view where it was. Panning or zooming interrupts the refit.
+
 ## Data you can check
 
 The public edition covers 8,843 hexes across Austria and its surroundings. Its `credits.json` lists 22 open data sources, including Statistics Austria, BEV, Eurostat, Copernicus, GeoSphere Austria and OpenStreetMap. A municipal population count is a measured observation. To estimate how many residents live in each hex, the atlas distributes that count using the GHSL population grid, falling back to area where the grid shows no residents.

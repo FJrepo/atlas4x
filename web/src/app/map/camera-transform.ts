@@ -39,10 +39,10 @@ export class CameraTransform implements MapCamera {
     viewport.scale.copyFrom(this.viewport.scale);
     this.viewport = viewport;
     viewport.on('moved', ({ type }) => {
-      if (type === 'drag') this.viewRevision++;
+      if (type === 'drag') this.interruptRefit();
     });
     viewport.on('zoomed', ({ type }) => {
-      if (type === 'wheel' || type === 'pinch') this.viewRevision++;
+      if (type === 'wheel' || type === 'pinch') this.interruptRefit();
     });
     this.configureZoom();
     this.panBounds.attach(viewport);
@@ -65,6 +65,18 @@ export class CameraTransform implements MapCamera {
 
   get isRefitting(): boolean {
     return this.panBounds.fitTarget !== undefined;
+  }
+
+  canRefit(revision: number): boolean {
+    return (
+      revision === this.viewRevision &&
+      ('input' in this.viewport ? !this.viewport.input.count() : !this.viewport.hasPendingInput)
+    );
+  }
+
+  interruptRefit(): void {
+    this.viewRevision++;
+    this.panBounds.stopTransition();
   }
 
   private get isFitted(): boolean {
@@ -104,12 +116,12 @@ export class CameraTransform implements MapCamera {
     this.tileBounds = bounds;
   }
 
-  fitBbox(bbox: Bbox, releaseBbox: Bbox, hexes: readonly Point[] = []): void {
+  fitBbox(bbox: Bbox, releaseBbox: Bbox, hexes: readonly Point[] = [], animate = false): void {
     this.bounds = mapBounds(bbox);
     this.releaseBounds = this.tileBounds ?? mapBounds(releaseBbox);
     this.fitHexes = hexes;
     this.configureZoom();
-    this.fit();
+    this.fit(animate);
   }
 
   private boundsCentre(): Point {
@@ -131,7 +143,7 @@ export class CameraTransform implements MapCamera {
     if (!this.bounds) return;
     this.inertia?.reset();
     const target = this.fitPosition();
-    if (animate) {
+    if (animate && 'plugins' in this.viewport) {
       this.panBounds.transitionTo(target);
       return;
     }
@@ -206,8 +218,7 @@ export class CameraTransform implements MapCamera {
   }
 
   zoomBy(factor: number): void {
-    this.viewRevision++;
-    this.panBounds.stopTransition();
+    this.interruptRefit();
     const { left, right, top, bottom } = this.fitArea;
     const anchor = this.viewport.toWorld((left + right) / 2, (top + bottom) / 2);
     this.viewport.setZoom(this.viewport.scale.x * factor);

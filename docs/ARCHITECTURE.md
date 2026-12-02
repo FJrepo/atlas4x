@@ -82,7 +82,9 @@ available geometry budget.
 On portrait phones, tile reveal and wonder centring use the map strip between the
 controls and the inspector. Closing a sheet refits the free map area when the camera
 has received no pan or zoom input since the sheet opened. The same rule applies to
-explicitly dismissing the tour note.
+explicitly dismissing the tour note. Dismissal checks for camera input again after
+layout, and any pan or zoom interrupts an active refit. With reduced motion enabled,
+the refit completes without animation.
 
 The map, Explorer, municipality profiles and Wonders share the edition and selection. Austria
 publishes official status for 2,092 municipalities. The Cities filter includes 15 statutory cities

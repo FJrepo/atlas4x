@@ -28,6 +28,7 @@ interface AtlasHook {
   readonly lineIdle: boolean;
   readonly lineChunks?: MapRenderer['lineChunks'];
   readonly labelIdle: boolean;
+  readonly isRefitting: boolean;
   readonly bufferBytes: MapRenderer['bufferBytes'] | undefined;
   readonly view: MapView | undefined;
   /** Place labels shown for the current view, in placement order. */
@@ -95,6 +96,9 @@ export function publishAtlasHook(
       },
       get labelIdle() {
         return map.labelIdle;
+      },
+      get isRefitting() {
+        return map.renderer?.camera.isRefitting ?? false;
       },
       get renderedFrames() {
         return map.renderer?.renderedFrames ?? 0;

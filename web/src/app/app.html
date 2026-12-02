@@ -379,7 +379,7 @@
 </ng-template>
 
 <ng-template #zoomControls>
-  <div class="zoom-tools panel">
+  <div class="zoom-tools panel" (pointerdown)="map.renderer?.camera?.interruptRefit()">
     <button
       type="button"
       [attr.aria-label]="i18n.text('zoomIn')"
@@ -400,7 +400,7 @@
       type="button"
       [attr.aria-label]="i18n.text('fit')"
       [title]="i18n.text('fit')"
-      (click)="pauseTour(); fit()"
+      (click)="pauseTour(); fit(true)"
     >
       <span aria-hidden="true" class="fit-icon"></span>
     </button>
