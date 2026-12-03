@@ -58,6 +58,8 @@ Open the URL printed by the dev server to explore a small map with synthetic dat
 
 To build an edition from source data, follow the [data pipeline](docs/pipeline.md). The [development guide](docs/development.md) covers setup, tests and publishing. See the [architecture](docs/ARCHITECTURE.md), [grid specification](docs/grid.md) and [web guide](web/README.md) for implementation details and map controls.
 
+Run `make e2e` for the browser release gate. For local NVIDIA WebGL testing, see the [opt-in GPU runner](docs/development.md#local-e2e-with-nvidia-webgl).
+
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) to propose a change and the [security policy](SECURITY.md) to report a vulnerability.

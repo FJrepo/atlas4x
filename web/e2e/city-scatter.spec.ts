@@ -254,257 +254,270 @@ test('the tile inspector shows the official municipal status in its header', asy
 });
 
 for (const release of ['mock-0.1', 'at']) {
-  test(`scatter selects a municipality and brushes the table on ${release}`, async ({ page }) => {
-    // Find a rendered point using the light theme's uniform colour and size.
-    await page.addInitScript(() => localStorage.setItem('atlas4x.theme', 'light'));
-    const real = release === 'at';
-    test.skip(real && !hasAustria, 'The published Austria release is optional');
-    const directory = real ? at! : release;
-    const [units, tiles] = await Promise.all([
-      get<Units>(page, directory, 'explorer/municipality/units.json'),
-      get<Tiles>(page, directory, 'tiles/index.json'),
-    ]);
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    await go(page, release);
-    const { panel, canvas } = await openScatter(page);
-    const note = panel.locator('#scatter-note');
-    await expect(note).toContainText(
-      real ? '2,092 plotted · Not plotted (missing value): 157' : '3 plotted',
-    );
-    await panel.getByRole('combobox', { name: 'Colour by' }).selectOption('none');
-    await panel.getByRole('checkbox', { name: 'Size by population' }).uncheck();
-    await panel.getByRole('combobox', { name: 'Y axis' }).selectOption('area.km2');
-    await panel.getByRole('checkbox', { name: 'Logarithmic X axis' }).check();
-    await panel.getByRole('checkbox', { name: 'Logarithmic Y axis' }).check();
-    await expect(note).toContainText(real ? '2,092 plotted' : '3 plotted');
+  test(
+    `scatter selects a municipality and brushes the table on ${release}`,
+    { tag: release === 'at' ? [] : '@swiftshader' },
+    async ({ page }) => {
+      // Find a rendered point using the light theme's uniform colour and size.
+      await page.addInitScript(() => localStorage.setItem('atlas4x.theme', 'light'));
+      const real = release === 'at';
+      test.skip(real && !hasAustria, 'The published Austria release is optional');
+      const directory = real ? at! : release;
+      const [units, tiles] = await Promise.all([
+        get<Units>(page, directory, 'explorer/municipality/units.json'),
+        get<Tiles>(page, directory, 'tiles/index.json'),
+      ]);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await go(page, release);
+      const { panel, canvas } = await openScatter(page);
+      const note = panel.locator('#scatter-note');
+      await expect(note).toContainText(
+        real ? '2,092 plotted · Not plotted (missing value): 157' : '3 plotted',
+      );
+      await panel.getByRole('combobox', { name: 'Colour by' }).selectOption('none');
+      await panel.getByRole('checkbox', { name: 'Size by population' }).uncheck();
+      await panel.getByRole('combobox', { name: 'Y axis' }).selectOption('area.km2');
+      await panel.getByRole('checkbox', { name: 'Logarithmic X axis' }).check();
+      await panel.getByRole('checkbox', { name: 'Logarithmic Y axis' }).check();
+      await expect(note).toContainText(real ? '2,092 plotted' : '3 plotted');
 
-    // Sample the rightmost coloured point on the rendered canvas, away from the dense cluster.
-    const target = await canvas.evaluate((element: HTMLCanvasElement) => {
-      const { width, height } = element;
-      const pixels = element.getContext('2d')!.getImageData(0, 0, width, height).data;
-      const isPoint = (i: number) =>
-        pixels[i] < 65 &&
-        pixels[i + 1] > 105 &&
-        pixels[i + 1] < 135 &&
-        pixels[i + 2] > 75 &&
-        pixels[i + 2] < 103 &&
-        pixels[i + 3] > 125;
-      for (let x = width - 1; x >= 0; x--) {
-        for (let y = 0; y < height; y++) {
-          const i = 4 * (y * width + x);
-          if (x >= 3 && isPoint(i) && isPoint(i - 12)) {
-            return { x: (x - 2) / width, y: y / height };
+      // Sample the rightmost coloured point on the rendered canvas, away from the dense cluster.
+      const target = await canvas.evaluate((element: HTMLCanvasElement) => {
+        const { width, height } = element;
+        const pixels = element.getContext('2d')!.getImageData(0, 0, width, height).data;
+        const isPoint = (i: number) =>
+          pixels[i] < 65 &&
+          pixels[i + 1] > 105 &&
+          pixels[i + 1] < 135 &&
+          pixels[i + 2] > 75 &&
+          pixels[i + 2] < 103 &&
+          pixels[i + 3] > 125;
+        for (let x = width - 1; x >= 0; x--) {
+          for (let y = 0; y < height; y++) {
+            const i = 4 * (y * width + x);
+            if (x >= 3 && isPoint(i) && isPoint(i - 12)) {
+              return { x: (x - 2) / width, y: y / height };
+            }
           }
         }
-      }
-      return null;
-    });
-    expect(target).not.toBeNull();
-    const plot = (await canvas.boundingBox())!;
-    const point = { x: plot.x + target!.x * plot.width, y: plot.y + target!.y * plot.height };
-    await page.mouse.move(point.x, point.y);
-    const tooltip = panel.locator('.scatter-tooltip');
-    await expect(tooltip).toContainText('Population (people)');
-    await expect(tooltip).toContainText(/Colour by\s+None/);
-    await expect(tooltip).toContainText(/\sPopulation\s+[\d,]+/);
-    await page.mouse.click(point.x, point.y);
-    const grid = panel.getByRole('grid');
-    const active = grid.getByRole('row', { selected: true });
-    await expect(active).toBeVisible();
-    await expect(panel.locator('.pinned-row')).toHaveCount(0);
-    await checkSelection(page, units, tiles, (await active.getAttribute('data-unit'))!);
+        return null;
+      });
+      expect(target).not.toBeNull();
+      const plot = (await canvas.boundingBox())!;
+      const point = { x: plot.x + target!.x * plot.width, y: plot.y + target!.y * plot.height };
+      await page.mouse.move(point.x, point.y);
+      const tooltip = panel.locator('.scatter-tooltip');
+      await expect(tooltip).toContainText('Population (people)');
+      await expect(tooltip).toContainText(/Colour by\s+None/);
+      await expect(tooltip).toContainText(/\sPopulation\s+[\d,]+/);
+      await page.mouse.click(point.x, point.y);
+      const grid = panel.getByRole('grid');
+      const active = grid.getByRole('row', { selected: true });
+      await expect(active).toBeVisible();
+      await expect(panel.locator('.pinned-row')).toHaveCount(0);
+      await checkSelection(page, units, tiles, (await active.getAttribute('data-unit'))!);
 
-    await brush(page, target!.x - 0.035, target!.y - 0.045, target!.x + 0.035, target!.y + 0.045);
-    const before = units.id.length + 1;
-    const count = async () => Number(await grid.getAttribute('aria-rowcount'));
-    // The brushed selection still counts the selected point.
-    await expect.poll(count).toBeLessThan(before);
-    const total = new Intl.NumberFormat('en').format(units.id.length);
-    const selected = new Intl.NumberFormat('en').format((await count()) - 1);
-    await expect(panel.locator('.result')).toHaveText(
-      `${total} Municipalities · ${selected} selected`,
-    );
-    await expect(note).toContainText(`· ${selected} selected`);
-    await expect(panel.locator('.brush-filter')).toHaveText('Chart selection · ×');
-    await expect(active).toBeVisible();
-    if (!real) {
-      await expect(note).toContainText('1 selected');
-      const filtered = await count();
-      const activeId = await active.getAttribute('data-unit');
-      async function waitForHighlight(rgb: [number, number, number]) {
-        // Wait in the page for the chart to paint the exact, opaque selection colour.
-        const handle = await page.waitForFunction(
-          ([r, g, b]) => {
-            const element = document.querySelector<HTMLCanvasElement>('.chart canvas');
-            if (!element?.width || !element.height) return null;
-            const { width, height } = element;
-            const { data } = element.getContext('2d')!.getImageData(0, 0, width, height);
-            for (let i = 0; i < data.length; i += 4) {
-              if (data[i] === r && data[i + 1] === g && data[i + 2] === b && data[i + 3] === 255) {
-                const pixel = i / 4;
-                const box = element.getBoundingClientRect();
-                return {
-                  x: box.left + (((pixel % width) + 0.5) / width) * box.width,
-                  y: box.top + ((Math.floor(pixel / width) + 0.5) / height) * box.height,
-                };
+      await brush(page, target!.x - 0.035, target!.y - 0.045, target!.x + 0.035, target!.y + 0.045);
+      const before = units.id.length + 1;
+      const count = async () => Number(await grid.getAttribute('aria-rowcount'));
+      // The brushed selection still counts the selected point.
+      await expect.poll(count).toBeLessThan(before);
+      const total = new Intl.NumberFormat('en').format(units.id.length);
+      const selected = new Intl.NumberFormat('en').format((await count()) - 1);
+      await expect(panel.locator('.result')).toHaveText(
+        `${total} Municipalities · ${selected} selected`,
+      );
+      await expect(note).toContainText(`· ${selected} selected`);
+      await expect(panel.locator('.brush-filter')).toHaveText('Chart selection · ×');
+      await expect(active).toBeVisible();
+      if (!real) {
+        await expect(note).toContainText('1 selected');
+        const filtered = await count();
+        const activeId = await active.getAttribute('data-unit');
+        async function waitForHighlight(rgb: [number, number, number]) {
+          // Wait in the page for the chart to paint the exact, opaque selection colour.
+          const handle = await page.waitForFunction(
+            ([r, g, b]) => {
+              const element = document.querySelector<HTMLCanvasElement>('.chart canvas');
+              if (!element?.width || !element.height) return null;
+              const { width, height } = element;
+              const { data } = element.getContext('2d')!.getImageData(0, 0, width, height);
+              for (let i = 0; i < data.length; i += 4) {
+                if (
+                  data[i] === r &&
+                  data[i + 1] === g &&
+                  data[i + 2] === b &&
+                  data[i + 3] === 255
+                ) {
+                  const pixel = i / 4;
+                  const box = element.getBoundingClientRect();
+                  return {
+                    x: box.left + (((pixel % width) + 0.5) / width) * box.width,
+                    y: box.top + ((Math.floor(pixel / width) + 0.5) / height) * box.height,
+                  };
+                }
               }
-            }
-            return null;
-          },
-          rgb,
-          { polling: 100, timeout: 5_000 },
-        );
-        const point = await handle.jsonValue();
-        await handle.dispose();
-        return point!;
-      }
+              return null;
+            },
+            rgb,
+            { polling: 100, timeout: 5_000 },
+          );
+          const point = await handle.jsonValue();
+          await handle.dispose();
+          return point!;
+        }
 
-      // Hover the selected mark explicitly, independent of where the brush capture ended.
-      await page.mouse.move(0, 0);
-      const marker = await waitForHighlight([178, 78, 40]);
-      await page.mouse.move(marker.x, marker.y);
-      await expect(tooltip).toBeVisible();
-      await expect(tooltip).toContainText(units.name[units.id.indexOf(activeId!)]);
-      await expect(tooltip).toContainText('In selected area');
-      await waitForHighlight([178, 78, 40]);
-      await page.getByRole('button', { name: 'Night atlas' }).click();
-      await waitForHighlight([255, 138, 92]);
-      await expect(panel.getByRole('button', { name: 'Clear selection' })).toBeVisible();
-      await expect.poll(count).toBe(filtered);
-      await page.getByRole('button', { name: 'Deutsch' }).click();
-      await expect(panel.getByRole('button', { name: 'Markierung löschen' })).toBeVisible();
-      await waitForHighlight([255, 138, 92]);
-      await expect.poll(count).toBe(filtered);
-      await expect(active).toHaveAttribute('data-unit', activeId!);
-      await page.getByRole('button', { name: 'English' }).click();
-    }
-    await panel.getByRole('button', { name: 'Clear chart selection from the table' }).click();
-    await expect(panel.locator('.brush-filter')).toHaveCount(0);
-    await expect.poll(count).toBe(before);
-    await grid.focus();
-    await grid.press('Home');
-    const firstResult = await grid.locator('#explorer-row-0').getAttribute('data-unit');
-    expect(firstResult).toBeTruthy();
-    await expect(grid.locator('#explorer-row-0')).toHaveClass(/\bcursor\b/);
-    await grid.press('Enter');
-    await expect(active).toHaveAttribute('data-unit', firstResult!);
-    await checkSelection(page, units, tiles, firstResult!);
-    expect(errors).toEqual([]);
-  });
+        // Hover the selected mark explicitly, independent of where the brush capture ended.
+        await page.mouse.move(0, 0);
+        const marker = await waitForHighlight([178, 78, 40]);
+        await page.mouse.move(marker.x, marker.y);
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toContainText(units.name[units.id.indexOf(activeId!)]);
+        await expect(tooltip).toContainText('In selected area');
+        await waitForHighlight([178, 78, 40]);
+        await page.getByRole('button', { name: 'Night atlas' }).click();
+        await waitForHighlight([255, 138, 92]);
+        await expect(panel.getByRole('button', { name: 'Clear selection' })).toBeVisible();
+        await expect.poll(count).toBe(filtered);
+        await page.getByRole('button', { name: 'Deutsch' }).click();
+        await expect(panel.getByRole('button', { name: 'Markierung löschen' })).toBeVisible();
+        await waitForHighlight([255, 138, 92]);
+        await expect.poll(count).toBe(filtered);
+        await expect(active).toHaveAttribute('data-unit', activeId!);
+        await page.getByRole('button', { name: 'English' }).click();
+      }
+      await panel.getByRole('button', { name: 'Clear chart selection from the table' }).click();
+      await expect(panel.locator('.brush-filter')).toHaveCount(0);
+      await expect.poll(count).toBe(before);
+      await grid.focus();
+      await grid.press('Home');
+      const firstResult = await grid.locator('#explorer-row-0').getAttribute('data-unit');
+      expect(firstResult).toBeTruthy();
+      await expect(grid.locator('#explorer-row-0')).toHaveClass(/\bcursor\b/);
+      await grid.press('Enter');
+      await expect(active).toHaveAttribute('data-unit', firstResult!);
+      await checkSelection(page, units, tiles, firstResult!);
+      expect(errors).toEqual([]);
+    },
+  );
 }
 
-test('scatter colours, map lens, medians and labels follow the visible plot controls', async ({
-  page,
-}) => {
-  test.skip(!hasOfficialStatus, 'Requires the installed Austria release with municipal status');
-  await page.setViewportSize({ width: 1600, height: 1000 });
-  await go(page, 'at');
-  const { panel, canvas } = await openScatter(page);
-  const colour = panel.getByRole('combobox', { name: 'Colour by' });
-  const legend = panel.locator('.scatter-legend');
-  await expect(colour).toHaveValue('state');
-  await expect(panel.getByRole('checkbox', { name: 'Size by population' })).toBeChecked();
-  await expect(legend.getByRole('listitem')).toHaveCount(9);
-  const checkAnnotations = async () => {
-    await expect(panel.locator('.median-x')).toBeVisible();
-    await expect(panel.locator('.median-y')).toBeVisible();
-    await expect(panel.locator('.median-caption')).toHaveText('Austrian municipal median');
-    await expect(panel.locator('.point-label').filter({ hasText: 'Wien' })).toHaveText('Wien');
+test(
+  'scatter colours, map lens, medians and labels follow the visible plot controls',
+  { tag: '@swiftshader' },
+  async ({ page }) => {
+    test.skip(!hasOfficialStatus, 'Requires the installed Austria release with municipal status');
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await go(page, 'at');
+    const { panel, canvas } = await openScatter(page);
+    const colour = panel.getByRole('combobox', { name: 'Colour by' });
+    const legend = panel.locator('.scatter-legend');
+    await expect(colour).toHaveValue('state');
+    await expect(panel.getByRole('checkbox', { name: 'Size by population' })).toBeChecked();
+    await expect(legend.getByRole('listitem')).toHaveCount(9);
+    const checkAnnotations = async () => {
+      await expect(panel.locator('.median-x')).toBeVisible();
+      await expect(panel.locator('.median-y')).toBeVisible();
+      await expect(panel.locator('.median-caption')).toHaveText('Austrian municipal median');
+      await expect(panel.locator('.point-label').filter({ hasText: 'Wien' })).toHaveText('Wien');
+      expect(
+        await panel.locator('.plot-label').evaluateAll((elements) =>
+          elements.some((element, i) => {
+            const a = element.getBoundingClientRect();
+            return elements.slice(i + 1).some((other) => {
+              const b = other.getBoundingClientRect();
+              return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            });
+          }),
+        ),
+      ).toBe(false);
+    };
+    await checkAnnotations();
+
+    await expect(panel.locator('.point-label').filter({ hasText: 'Linz' })).toHaveText('Linz');
     expect(
-      await panel.locator('.plot-label').evaluateAll((elements) =>
-        elements.some((element, i) => {
-          const a = element.getBoundingClientRect();
-          return elements.slice(i + 1).some((other) => {
-            const b = other.getBoundingClientRect();
-            return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          });
-        }),
-      ),
-    ).toBe(false);
-  };
-  await checkAnnotations();
+      await panel.locator('.plot-label').evaluateAll((nodes) => {
+        const box = nodes[0].closest('.chart-frame')!.getBoundingClientRect();
+        return nodes.every((node) => {
+          const label = node.getBoundingClientRect();
+          return (
+            label.left >= box.left &&
+            label.right <= box.right &&
+            label.top >= box.top &&
+            label.bottom <= box.bottom
+          );
+        });
+      }),
+    ).toBe(true);
+    await brush(page, 0.44, 0.11, 0.83, 0.78);
+    const stateColours = await legend
+      .locator('.swatch')
+      .evaluateAll((swatches) =>
+        swatches.map((swatch) =>
+          getComputedStyle(swatch).backgroundColor.match(/\d+/g)!.map(Number),
+        ),
+      );
+    await expect
+      .poll(() =>
+        canvas.evaluate((element: HTMLCanvasElement, colours) => {
+          const data = element
+            .getContext('2d')!
+            .getImageData(0, 0, element.width, element.height).data;
+          const fullOpacity = new Set<number>();
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] === 255)
+              fullOpacity.add(data[i] * 65536 + data[i + 1] * 256 + data[i + 2]);
+          }
+          return colours.filter(([r, g, b]) => fullOpacity.has(r * 65536 + g * 256 + b)).length;
+        }, stateColours),
+      )
+      .toBeGreaterThan(2);
+    await panel.getByRole('button', { name: 'Clear selection' }).click();
 
-  await expect(panel.locator('.point-label').filter({ hasText: 'Linz' })).toHaveText('Linz');
-  expect(
-    await panel.locator('.plot-label').evaluateAll((nodes) => {
-      const box = nodes[0].closest('.chart-frame')!.getBoundingClientRect();
-      return nodes.every((node) => {
-        const label = node.getBoundingClientRect();
-        return (
-          label.left >= box.left &&
-          label.right <= box.right &&
-          label.top >= box.top &&
-          label.bottom <= box.bottom
-        );
-      });
-    }),
-  ).toBe(true);
-  await brush(page, 0.44, 0.11, 0.83, 0.78);
-  const stateColours = await legend
-    .locator('.swatch')
-    .evaluateAll((swatches) =>
-      swatches.map((swatch) => getComputedStyle(swatch).backgroundColor.match(/\d+/g)!.map(Number)),
+    await colour.selectOption('status');
+    await expect(legend.getByRole('listitem')).toHaveText([
+      'Statutory city',
+      'Town',
+      'Market town',
+      'Municipality',
+    ]);
+    await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toHaveCount(0);
+    await colour.selectOption('pop.density');
+    await panel.getByRole('button', { name: 'Colour the map by this' }).click();
+    await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('density');
+    if ((await legendDisclosure(page).getAttribute('aria-expanded')) === 'false') {
+      await legendDisclosure(page).click();
+    }
+    const mapLegend = page.getByRole('region', { name: 'Map legend' });
+    const scatterBreaks = (await legend.getByRole('listitem').allTextContents())
+      .slice(1)
+      .map((label) => label.trim().replace(/^≥ /, '').split('–')[0]);
+    await expect(mapLegend.locator('.ramp-marks span')).toHaveText(scatterBreaks);
+    const swatchColors = (swatches: Element[]) =>
+      swatches.map((swatch) => getComputedStyle(swatch).backgroundColor);
+    expect(await legend.locator('.swatch').evaluateAll(swatchColors)).toEqual(
+      await mapLegend.locator('.ramp li').evaluateAll(swatchColors),
     );
-  await expect
-    .poll(() =>
-      canvas.evaluate((element: HTMLCanvasElement, colours) => {
-        const data = element
-          .getContext('2d')!
-          .getImageData(0, 0, element.width, element.height).data;
-        const fullOpacity = new Set<number>();
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3] === 255)
-            fullOpacity.add(data[i] * 65536 + data[i + 1] * 256 + data[i + 2]);
-        }
-        return colours.filter(([r, g, b]) => fullOpacity.has(r * 65536 + g * 256 + b)).length;
-      }, stateColours),
-    )
-    .toBeGreaterThan(2);
-  await panel.getByRole('button', { name: 'Clear selection' }).click();
+    await colour.selectOption('area.km2');
+    await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toHaveCount(0);
+    await colour.selectOption('terrain.dominant');
+    await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toBeVisible();
+    await colour.selectOption('none');
+    await expect(legend).toHaveCount(0);
 
-  await colour.selectOption('status');
-  await expect(legend.getByRole('listitem')).toHaveText([
-    'Statutory city',
-    'Town',
-    'Market town',
-    'Municipality',
-  ]);
-  await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toHaveCount(0);
-  await colour.selectOption('pop.density');
-  await panel.getByRole('button', { name: 'Colour the map by this' }).click();
-  await expect.poll(() => page.evaluate(() => window.__atlas?.lens)).toBe('density');
-  if ((await legendDisclosure(page).getAttribute('aria-expanded')) === 'false') {
-    await legendDisclosure(page).click();
-  }
-  const mapLegend = page.getByRole('region', { name: 'Map legend' });
-  const scatterBreaks = (await legend.getByRole('listitem').allTextContents())
-    .slice(1)
-    .map((label) => label.trim().replace(/^≥ /, '').split('–')[0]);
-  await expect(mapLegend.locator('.ramp-marks span')).toHaveText(scatterBreaks);
-  const swatchColors = (swatches: Element[]) =>
-    swatches.map((swatch) => getComputedStyle(swatch).backgroundColor);
-  expect(await legend.locator('.swatch').evaluateAll(swatchColors)).toEqual(
-    await mapLegend.locator('.ramp li').evaluateAll(swatchColors),
-  );
-  await colour.selectOption('area.km2');
-  await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toHaveCount(0);
-  await colour.selectOption('terrain.dominant');
-  await expect(panel.getByRole('button', { name: 'Colour the map by this' })).toBeVisible();
-  await colour.selectOption('none');
-  await expect(legend).toHaveCount(0);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(panel.getByRole('button', { name: 'Plot options' })).toBeVisible();
-  await expect(colour).toBeHidden();
-  await panel.getByRole('button', { name: 'Plot options' }).click();
-  await colour.selectOption('state');
-  await expect(legend.getByRole('listitem')).toHaveCount(9);
-  await checkAnnotations();
-  await panel.getByRole('button', { name: 'Plot options' }).click();
-  await expect(colour).toBeHidden();
-  await checkAnnotations();
-});
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(panel.getByRole('button', { name: 'Plot options' })).toBeVisible();
+    await expect(colour).toBeHidden();
+    await panel.getByRole('button', { name: 'Plot options' }).click();
+    await colour.selectOption('state');
+    await expect(legend.getByRole('listitem')).toHaveCount(9);
+    await checkAnnotations();
+    await panel.getByRole('button', { name: 'Plot options' }).click();
+    await expect(colour).toBeHidden();
+    await checkAnnotations();
+  },
+);
 
 test('City View labels the actual fixture comparison country and coverage in both languages', async ({
   page,

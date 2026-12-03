@@ -351,6 +351,8 @@ with the required editions installed. After assembling the site with `scripts/bu
 run `ATLAS_E2E_PUBLIC=1 make e2e`. See the [local release gate](../docs/development.md#local-browser-release-gate)
 for the public release integrity checks.
 
+For opt-in local NVIDIA WebGL testing with `make e2e-gpu`, see the [GPU runner setup](../docs/development.md#local-e2e-with-nvidia-webgl).
+
 The accessibility suite covers both themes and languages, wide and phone
 viewports, keyboard focus and dialog behaviour. The [contribution guide](../CONTRIBUTING.md)
 lists the checks for each kind of change.

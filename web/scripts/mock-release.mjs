@@ -1,6 +1,6 @@
 import { mockExplorer } from './mock-explorer.mjs';
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile, rename } from 'node:fs/promises';
+import { lstat, mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -20,6 +20,13 @@ import {
 const isPublic = process.argv.includes('--public');
 const releaseId = isPublic ? 'mock-0.1-public' : 'mock-0.1';
 const directory = fileURLToPath(new URL(`../../data/releases/${releaseId}/`, import.meta.url));
+const checkLinked =
+  process.argv.includes('--check-linked') &&
+  (
+    await lstat(dirname(directory)).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    })
+  )?.isSymbolicLink();
 const bbox = [4_271_000, 2_631_000, 4_352_000, 2_724_000];
 const [west, south, east, north] = bbox;
 const label = (de, en) => ({ de, en });
@@ -584,11 +591,21 @@ const manifest = {
 };
 for (const [name, bytes] of [...content, ['manifest.json', serialize(manifest)]]) {
   const path = join(directory, name);
+  if (checkLinked) {
+    const installed = await readFile(path, 'utf8').catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (installed !== bytes)
+      throw new Error(
+        `Missing or stale mock file ${path}. Run make mock and npm --prefix web run mock-release -- --public in the data-owning checkout.`,
+      );
+    continue;
+  }
   await mkdir(dirname(path), { recursive: true });
   const temporaryPath = `${path}.${process.pid}.tmp`;
   await writeFile(temporaryPath, bytes);
   await rename(temporaryPath, path);
 }
 console.log(
-  `Generated ${releaseId}: ${index.count} tiles, ${content.length + 1} JSON files, ${sha256(serialize(manifest))}`,
+  `${checkLinked ? 'Verified' : 'Generated'} ${releaseId}: ${index.count} tiles, ${content.length + 1} JSON files, ${sha256(serialize(manifest))}`,
 );

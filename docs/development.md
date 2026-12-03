@@ -75,6 +75,40 @@ The public suite checks the manifest digest for the embedded edition ID, the aud
 after an alias rollover, and the strategy worker's verification of corridor data against the
 manifest inventory. Its fixtures intercept browser responses without modifying the assembled site.
 
+## Local E2E with NVIDIA WebGL
+
+`make e2e-gpu` is an opt-in run for local rendering work. CI and both release-gate commands
+use SwiftShader. The GPU run needs Linux, `bwrap` with working user namespaces, the NVIDIA
+Vulkan driver and `nvidia-smi`. On a shared host, set `ATLAS_E2E_LIMITER` to a command prefix
+that reserves two browser slots (the run uses two Playwright workers); empty means no limiter.
+Compare timings only on an otherwise idle host.
+
+Use `nvidia-smi --query-gpu=index,pci.bus_id,uuid --format=csv` to identify the cards. Set the
+following in the environment or in the ignored `data/local/gpu.env` as unquoted `KEY=value`
+lines.
+
+| Setting | Value |
+| --- | --- |
+| `ATLAS_E2E_GPU_PCI` | PCI address of the target card (GPU 1 on the shared host) |
+| `ATLAS_E2E_GPU_UUID` | NVIDIA UUID of the target card |
+| `ATLAS_E2E_BLOCKED_GPU_PCI` | PCI address of the protected card (GPU 0 on the shared host) |
+
+The runner takes `~/.cache/gpu1.lock` for the duration and uses SwiftShader if another job
+holds it. Hardware mode verifies the PCI and UUID, resolves DRM render nodes through
+`/dev/dri/by-path`, and starts the suite in a PID namespace with only the target GPU nodes
+and NVIDIA control nodes. It verifies both the NVIDIA and SwiftShader Chromium renderers at
+startup. The host monitor stops this run's sandbox process group if it detects a run process on
+the protected card or loses monitoring. Press **Ctrl+C** to stop the run from its terminal.
+
+The run prints the target card's minimum sampled free memory at two-second intervals and
+peak combined framebuffer use for this run's processes from one-second samples. It warns
+below the 6 GiB voice-remote reserve. Raw samples are under `data/evidence/e2e-gpu/`.
+Use the `@swiftshader` tag for browser tests that require exact pixel values. The GPU run
+executes those once on SwiftShader with their original assertions.
+
+E2E builds check existing mock releases when `data/releases` is a symlink. Refresh them in
+the data-owning checkout with `make mock` and `npm --prefix web run mock-release -- --public`.
+
 ## Inspect a release
 
 Use the alias for the installed default rules edition. An immutable edition ID works in its place.

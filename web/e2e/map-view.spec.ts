@@ -117,49 +117,53 @@ const seamCases = [
 ] as const;
 
 for (const { alias, cut, before, keys, hashes } of seamCases) {
-  test(`${alias} close link and pan render both river pieces without a seam`, async ({ page }) => {
-    const manifest = manifestFor(alias);
-    test.skip(
-      !keys.every(
-        (key, i) => manifest?.files[`view/lines/detail/rivers/${key}.json`] === hashes[i],
-      ),
-      `Requires the published ${alias} river seam with the calibrated coordinates`,
-    );
-    const requested: string[] = [];
-    page.on('request', (request) =>
-      requested.push(decodeURIComponent(new URL(request.url()).pathname)),
-    );
-    // Isolate the line renderer from the separate, once-per-release industry survey.
-    await page.route('**/tiles/built.nres.area.json', (route) => route.fulfill({ status: 404 }));
-    const fragmentReads = await recordFragmentReads(page);
-    await preserveMapPixels(page);
-    await openAt(page, alias, cut, 240);
-    await settled(page, 'detail');
-    const distance = Math.hypot(before[0] - cut[0], before[1] - cut[1]);
-    const samples: Point[] = Array.from({ length: 21 }, (_, i) => {
-      const fraction = ((i - 10) * 18) / distance;
-      return [cut[0] + fraction * (before[0] - cut[0]), cut[1] + fraction * (before[1] - cut[1])];
-    });
-    for (const offset of [0, -5000, 5000, 0]) {
-      await setView(page, [cut[0] + offset, cut[1]], 240);
-      await settled(page, 'detail');
-      expect(await riverPixels(page, samples)).toEqual(samples.map(() => [73, 139, 162, 255]));
-    }
-    await setView(page, cut, 61);
-    await settled(page, 'detail');
-    await setView(page, cut, 55);
-    await settled(page, 'regional');
-    expect(requested.some((path) => path.includes('/view/lines/regional/'))).toBe(true);
-    for (const key of keys) {
-      expect(requested.some((path) => path.endsWith(`/view/lines/detail/rivers/${key}.json`))).toBe(
-        true,
+  test(
+    `${alias} close link and pan render both river pieces without a seam`,
+    { tag: '@swiftshader' },
+    async ({ page }) => {
+      const manifest = manifestFor(alias);
+      test.skip(
+        !keys.every(
+          (key, i) => manifest?.files[`view/lines/detail/rivers/${key}.json`] === hashes[i],
+        ),
+        `Requires the published ${alias} river seam with the calibrated coordinates`,
       );
-    }
-    expect(
-      requested.filter((path) => /^\/releases\/[^/]+\/(lines|lines-lod\/regional)\//.test(path)),
-    ).toEqual([]);
-    expect(await fragmentReads()).toEqual([true]);
-  });
+      const requested: string[] = [];
+      page.on('request', (request) =>
+        requested.push(decodeURIComponent(new URL(request.url()).pathname)),
+      );
+      // Isolate the line renderer from the separate, once-per-release industry survey.
+      await page.route('**/tiles/built.nres.area.json', (route) => route.fulfill({ status: 404 }));
+      const fragmentReads = await recordFragmentReads(page);
+      await preserveMapPixels(page);
+      await openAt(page, alias, cut, 240);
+      await settled(page, 'detail');
+      const distance = Math.hypot(before[0] - cut[0], before[1] - cut[1]);
+      const samples: Point[] = Array.from({ length: 21 }, (_, i) => {
+        const fraction = ((i - 10) * 18) / distance;
+        return [cut[0] + fraction * (before[0] - cut[0]), cut[1] + fraction * (before[1] - cut[1])];
+      });
+      for (const offset of [0, -5000, 5000, 0]) {
+        await setView(page, [cut[0] + offset, cut[1]], 240);
+        await settled(page, 'detail');
+        expect(await riverPixels(page, samples)).toEqual(samples.map(() => [73, 139, 162, 255]));
+      }
+      await setView(page, cut, 61);
+      await settled(page, 'detail');
+      await setView(page, cut, 55);
+      await settled(page, 'regional');
+      expect(requested.some((path) => path.includes('/view/lines/regional/'))).toBe(true);
+      for (const key of keys) {
+        expect(
+          requested.some((path) => path.endsWith(`/view/lines/detail/rivers/${key}.json`)),
+        ).toBe(true);
+      }
+      expect(
+        requested.filter((path) => /^\/releases\/[^/]+\/(lines|lines-lod\/regional)\//.test(path)),
+      ).toEqual([]);
+      expect(await fragmentReads()).toEqual([true]);
+    },
+  );
 }
 
 test('the Austria 4K view restores full line detail as its geometry window shrinks', async ({
@@ -284,53 +288,57 @@ test('an invalid line file reports only while its chunk belongs to the view', as
   await expect(alert).toContainText(path);
 });
 
-test('a failed detail river chunk lets its sibling draw and retries in place', async ({ page }) => {
-  const { cut, before, keys, hashes } = seamCases[1];
-  const manifest = manifestFor('at');
-  const paths = keys.map((key) => `view/lines/detail/rivers/${key}.json`);
-  test.skip(
-    !paths.every((path, i) => manifest?.files[path] === hashes[i]),
-    'Requires the published Austria river seam with the calibrated coordinates',
-  );
+test(
+  'a failed detail river chunk lets its sibling draw and retries in place',
+  { tag: '@swiftshader' },
+  async ({ page }) => {
+    const { cut, before, keys, hashes } = seamCases[1];
+    const manifest = manifestFor('at');
+    const paths = keys.map((key) => `view/lines/detail/rivers/${key}.json`);
+    test.skip(
+      !paths.every((path, i) => manifest?.files[path] === hashes[i]),
+      'Requires the published Austria river seam with the calibrated coordinates',
+    );
 
-  let attempts = 0;
-  let releaseRetry!: () => void;
-  const holdRetry = new Promise<void>((resolve) => {
-    releaseRetry = resolve;
-  });
-  await page.route(`**/${paths[1]}`, async (route) => {
-    if (++attempts === 1) {
-      await route.fulfill({ status: 503 });
-      return;
+    let attempts = 0;
+    let releaseRetry!: () => void;
+    const holdRetry = new Promise<void>((resolve) => {
+      releaseRetry = resolve;
+    });
+    await page.route(`**/${paths[1]}`, async (route) => {
+      if (++attempts === 1) {
+        await route.fulfill({ status: 503 });
+        return;
+      }
+      await holdRetry;
+      await route.continue();
+    });
+
+    const after: Point = [2 * cut[0] - before[0], 2 * cut[1] - before[1]];
+    const river = [73, 139, 162, 255];
+    try {
+      await preserveMapPixels(page);
+      await openAt(page, 'at', cut, 55);
+      await settled(page, 'regional');
+      await setView(page, cut, 240);
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            window.__atlas!.lineChunks!.missing.filter((path) => path.includes('/rivers/')),
+          ),
+        )
+        .toEqual([paths[1]]);
+      await expect.poll(async () => (await riverPixels(page, [cut, before]))[1]).toEqual(river);
+      await expect.poll(() => attempts).toBe(2);
+      expect(await page.evaluate(() => window.__atlas!.lineIdle)).toBe(false);
+    } finally {
+      releaseRetry();
     }
-    await holdRetry;
-    await route.continue();
-  });
-
-  const after: Point = [2 * cut[0] - before[0], 2 * cut[1] - before[1]];
-  const river = [73, 139, 162, 255];
-  try {
-    await preserveMapPixels(page);
-    await openAt(page, 'at', cut, 55);
-    await settled(page, 'regional');
-    await setView(page, cut, 240);
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          window.__atlas!.lineChunks!.missing.filter((path) => path.includes('/rivers/')),
-        ),
-      )
-      .toEqual([paths[1]]);
-    await expect.poll(async () => (await riverPixels(page, [cut, before]))[1]).toEqual(river);
-    await expect.poll(() => attempts).toBe(2);
-    expect(await page.evaluate(() => window.__atlas!.lineIdle)).toBe(false);
-  } finally {
-    releaseRetry();
-  }
-  await settled(page, 'detail');
-  expect(await riverPixels(page, [cut, before, after])).toEqual([river, river, river]);
-  expect(attempts).toBe(2);
-});
+    await settled(page, 'detail');
+    expect(await riverPixels(page, [cut, before, after])).toEqual([river, river, river]);
+    expect(attempts).toBe(2);
+  },
+);
 
 test('a jump to another chunk aborts the stalled request and fills the destination', async ({
   page,

@@ -6,7 +6,7 @@ SHELL := /usr/bin/env bash
 MVNW := ./mvnw -B
 NPM_WEB := npm --prefix web
 
-.PHONY: help setup doctor start stop status up down psql build test test-java test-web web mock e2e e2e-smoke check shellcheck clean fixture at \
+.PHONY: help setup doctor start stop status up down psql build test test-java test-web web mock e2e e2e-gpu e2e-smoke check shellcheck clean fixture at \
 	web-deps clean-procs first-map-site first-map-bench first-map-screens
 
 help: ## Show this help
@@ -95,18 +95,22 @@ mock: web-deps ## Generate the mock release for the web app (npm run mock-releas
 e2e: web-deps ## Playwright end-to-end tests (npm run e2e)
 	$(NPM_WEB) run e2e
 
+e2e-gpu: web-deps ## Local Playwright with isolated NVIDIA WebGL and SwiftShader pixel checks
+	@scripts/e2e-gpu.sh
+
 e2e-smoke: web-deps ## Playwright smoke tests with mock editions (npm run e2e-smoke)
 	$(NPM_WEB) run e2e-smoke
 
 clean-procs: ## Stop owned test and build processes for this worktree
 	@scripts/test-run.sh clean
 
-check: ## Repository guards + web formatting + shellcheck + release notes test
+check: ## Repository guards + web formatting + shellcheck + script tests
 	@scripts/check-repo.sh
 	@scripts/test-check-local-paths.sh
 	@scripts/check-format.sh
 	@scripts/shellcheck.sh
 	@scripts/test-release-notes.sh
+	@python3 scripts/test-e2e-gpu.py
 
 shellcheck: ## Lint the Bash scripts with the pinned shellcheck image
 	@scripts/shellcheck.sh

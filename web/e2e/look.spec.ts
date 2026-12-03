@@ -43,91 +43,93 @@ async function settled(page: Page) {
     .toBe(true);
 }
 
-test('a selected municipality has a cased outer stroke in both themes and no inner strokes', async ({
-  page,
-}) => {
-  test.skip(!hasAustria, 'Requires the published Austria release');
-  await preserveMapPixels(page);
-  await ready(
-    page,
-    `release=at&lens=terrain&wonders=0&benchmark&place=${encodeURIComponent(CITIES.Wien)}`,
-  );
-  await expect
-    .poll(() => page.evaluate(() => window.__atlas!.explorerTiles.length))
-    .toBeGreaterThan(1);
-  const { q, r } = read<{ q: number[]; r: number[] }>(`${at}/tiles/index.json`);
-  const { members, selected } = await page.evaluate(() => ({
-    members: window.__atlas!.explorerTiles,
-    selected: window.__atlas!.selected,
-  }));
-  const keys = new Set(members.map((tile) => tileKey(q[tile], r[tile])));
-  const edges = members.filter(
-    (tile) => ![q[tile], q[tile] + 1].some((column) => tileKey(column, r[tile]) === selected),
-  );
-  const internal = edges.find((tile) => keys.has(tileKey(q[tile] + 1, r[tile])))!;
-  const external = edges
-    .filter((tile) => !keys.has(tileKey(q[tile] + 1, r[tile])))
-    .sort((a, b) => q[b] + r[b] / 2 - q[a] - r[a] / 2)[0];
-  for (const [theme, zoom, tile] of [
-    [DARK_THEME, 42, external],
-    [DARK_THEME, 42, internal],
-    [LIGHT_THEME, 120, external],
-  ] as const) {
-    const [x, y] = center(q[tile], r[tile]);
-    const frames = await page.evaluate(() => window.__atlas!.renderedFrames);
-    // The east edge is vertical. Center it in the map so the color run can be sampled horizontally.
-    await page.evaluate((view) => window.__atlas!.setBenchmarkView!(view), {
-      x: x + WIDTH / 2,
-      y,
-      zoom,
-    });
+test(
+  'a selected municipality has a cased outer stroke in both themes and no inner strokes',
+  { tag: '@swiftshader' },
+  async ({ page }) => {
+    test.skip(!hasAustria, 'Requires the published Austria release');
+    await preserveMapPixels(page);
+    await ready(
+      page,
+      `release=at&lens=terrain&wonders=0&benchmark&place=${encodeURIComponent(CITIES.Wien)}`,
+    );
     await expect
-      .poll(() => page.evaluate(() => window.__atlas!.renderedFrames))
-      .toBeGreaterThan(frames);
-    await settled(page);
-    const rows = await page
-      .locator('.map-canvas canvas')
-      .evaluate((source: HTMLCanvasElement, zoom) => {
-        const canvas = document.createElement('canvas');
-        const width = 11;
-        // Sample enough of the straight edge to see past label text at close zoom.
-        const height = Math.floor(zoom / 3);
-        canvas.width = width;
-        canvas.height = height;
-        const context = canvas.getContext('2d')!;
-        context.drawImage(
-          source,
-          Math.floor((source.width - width) / 2),
-          Math.floor((source.height - height) / 2),
-          width,
-          height,
-          0,
-          0,
-          width,
-          height,
-        );
-        const { data } = context.getImageData(0, 0, width, height);
-        return Array.from({ length: height }, (_, row) =>
-          Array.from({ length: width }, (_, column) => {
-            const offset = 4 * (row * width + column);
-            return Array.from(data.slice(offset, offset + 3)).join(',');
-          }),
-        );
-      }, zoom);
-    const core = rgb(theme.selection).join(',');
-    const casing = rgb(theme.selectionCasing).join(',');
-    if (tile === internal) {
-      expect(rows.flat()).not.toContain(core);
-    } else {
-      const coreWidths = rows.map((row) => row.filter((color) => color === core).length);
-      expect(Math.max(...coreWidths)).toBeGreaterThanOrEqual(2);
-      expect(Math.max(...coreWidths)).toBeLessThanOrEqual(3);
-      expect(rows.some((row) => row.includes(core) && row.includes(casing))).toBe(true);
+      .poll(() => page.evaluate(() => window.__atlas!.explorerTiles.length))
+      .toBeGreaterThan(1);
+    const { q, r } = read<{ q: number[]; r: number[] }>(`${at}/tiles/index.json`);
+    const { members, selected } = await page.evaluate(() => ({
+      members: window.__atlas!.explorerTiles,
+      selected: window.__atlas!.selected,
+    }));
+    const keys = new Set(members.map((tile) => tileKey(q[tile], r[tile])));
+    const edges = members.filter(
+      (tile) => ![q[tile], q[tile] + 1].some((column) => tileKey(column, r[tile]) === selected),
+    );
+    const internal = edges.find((tile) => keys.has(tileKey(q[tile] + 1, r[tile])))!;
+    const external = edges
+      .filter((tile) => !keys.has(tileKey(q[tile] + 1, r[tile])))
+      .sort((a, b) => q[b] + r[b] / 2 - q[a] - r[a] / 2)[0];
+    for (const [theme, zoom, tile] of [
+      [DARK_THEME, 42, external],
+      [DARK_THEME, 42, internal],
+      [LIGHT_THEME, 120, external],
+    ] as const) {
+      const [x, y] = center(q[tile], r[tile]);
+      const frames = await page.evaluate(() => window.__atlas!.renderedFrames);
+      // The east edge is vertical. Center it in the map so the color run can be sampled horizontally.
+      await page.evaluate((view) => window.__atlas!.setBenchmarkView!(view), {
+        x: x + WIDTH / 2,
+        y,
+        zoom,
+      });
+      await expect
+        .poll(() => page.evaluate(() => window.__atlas!.renderedFrames))
+        .toBeGreaterThan(frames);
+      await settled(page);
+      const rows = await page
+        .locator('.map-canvas canvas')
+        .evaluate((source: HTMLCanvasElement, zoom) => {
+          const canvas = document.createElement('canvas');
+          const width = 11;
+          // Sample enough of the straight edge to see past label text at close zoom.
+          const height = Math.floor(zoom / 3);
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(
+            source,
+            Math.floor((source.width - width) / 2),
+            Math.floor((source.height - height) / 2),
+            width,
+            height,
+            0,
+            0,
+            width,
+            height,
+          );
+          const { data } = context.getImageData(0, 0, width, height);
+          return Array.from({ length: height }, (_, row) =>
+            Array.from({ length: width }, (_, column) => {
+              const offset = 4 * (row * width + column);
+              return Array.from(data.slice(offset, offset + 3)).join(',');
+            }),
+          );
+        }, zoom);
+      const core = rgb(theme.selection).join(',');
+      const casing = rgb(theme.selectionCasing).join(',');
+      if (tile === internal) {
+        expect(rows.flat()).not.toContain(core);
+      } else {
+        const coreWidths = rows.map((row) => row.filter((color) => color === core).length);
+        expect(Math.max(...coreWidths)).toBeGreaterThanOrEqual(2);
+        expect(Math.max(...coreWidths)).toBeLessThanOrEqual(3);
+        expect(rows.some((row) => row.includes(core) && row.includes(casing))).toBe(true);
+      }
+      if (tile === internal)
+        await page.getByRole('button', { name: 'Light map', exact: true }).click();
     }
-    if (tile === internal)
-      await page.getByRole('button', { name: 'Light map', exact: true }).click();
-  }
-});
+  },
+);
 
 test('transport swatches follow the visible route layers and the corridors toggle', async ({
   page,
