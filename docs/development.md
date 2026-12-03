@@ -93,8 +93,8 @@ lines.
 | `ATLAS_E2E_GPU_UUID` | NVIDIA UUID of the target card |
 | `ATLAS_E2E_BLOCKED_GPU_PCI` | PCI address of the protected card (GPU 0 on the shared host) |
 
-The runner takes `~/.cache/gpu1.lock` for the duration and uses SwiftShader if another job
-holds it. Hardware mode verifies the PCI and UUID, resolves DRM render nodes through
+The runner only reads `/proc/locks` for `~/.cache/gpu1.lock` (it never locks it, so other small-VRAM users keep the
+GPU) and uses SwiftShader if an exclusive job such as a render holds it. Hardware mode verifies the PCI and UUID, resolves DRM render nodes through
 `/dev/dri/by-path`, and starts the suite in a PID namespace with only the target GPU nodes
 and NVIDIA control nodes. It verifies both the NVIDIA and SwiftShader Chromium renderers at
 startup. The host monitor stops this run's sandbox process group if it detects a run process on

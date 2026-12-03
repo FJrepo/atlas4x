@@ -7,7 +7,6 @@ them cleanly. scripts/e2e-gpu.sh stays the Bash entry point.
 """
 
 import csv
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -22,6 +21,8 @@ from contextlib import ExitStack, suppress
 
 
 SETTINGS = ("ATLAS_E2E_GPU_PCI", "ATLAS_E2E_GPU_UUID", "ATLAS_E2E_BLOCKED_GPU_PCI")
+# Read by scripts/e2e-gpu.sh before this supervisor starts; allowed in the same file.
+WRAPPER_SETTINGS = ("ATLAS_E2E_LIMITER",)
 PCI = re.compile(r"(?:[0-9a-f]{4})?([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7])")
 UUID = re.compile(r"GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SHARED = ("nvidiactl", "nvidia-uvm", "nvidia-uvm-tools", "nvidia-modeset")
@@ -44,6 +45,31 @@ def pci_address(value):
     return match[1]
 
 
+def lock_held(path):
+    """True if any process holds a lock on path, read from /proc/locks without locking."""
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return False
+    wanted = (os.major(info.st_dev), os.minor(info.st_dev), info.st_ino)
+    try:
+        lines = Path("/proc/locks").read_text().splitlines()
+    except OSError as error:
+        raise GuardError(f"Cannot read /proc/locks: {error}") from error
+    for line in lines:
+        fields = line.split()
+        for field in fields:
+            parts = field.split(":")
+            if len(parts) == 3:
+                try:
+                    if (int(parts[0], 16), int(parts[1], 16), int(parts[2])) == wanted:
+                        return True
+                except ValueError:
+                    pass
+                break
+    return False
+
+
 def settings(path):
     values = {}
     if path.exists():
@@ -51,6 +77,8 @@ def settings(path):
             line = line.strip()
             if line and not line.startswith("#"):
                 key, _, value = line.partition("=")
+                if key in WRAPPER_SETTINGS:
+                    continue
                 if key not in SETTINGS or not value:
                     raise GuardError(f"Invalid GPU setting in {path}:{number}")
                 values[key] = value
@@ -257,26 +285,24 @@ def main():
     root = Path(__file__).resolve().parent.parent
     suite = ["../scripts/e2e.sh", *sys.argv[1:]]
     lock = Path.home() / ".cache/gpu1.lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    with lock.open("a") as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            notice(f"{lock} is held. Running E2E with SwiftShader")
-            os.chdir(root / "web")
-            os.execvp(suite[0], suite)
-        config = settings(root / "data/local/gpu.env")
-        result = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=index,pci.bus_id,uuid", "--format=csv,noheader"],
-            text=True, timeout=5,
-        )
-        target, blocked, allowed = resolve_devices(config, csv.reader(result.splitlines(), skipinitialspace=True))
-        command = sandbox_command(root, allowed, suite + ["--config=playwright.gpu.config.ts", "--workers=2"])
-        folder = root / "data/evidence/e2e-gpu" / f"run-{time.time_ns()}"
-        folder.mkdir(parents=True)
-        notice(f"GPU 1 target: index {target}, PCI {config[0]}, {allowed[-1]}; GPU 0: index {blocked}")
-        notice(f"GPU monitor logs: {folder}")
-        return supervise(command, target, blocked, folder)
+    # Read /proc/locks only, never flock: even a brief non-blocking probe could make an exclusive
+    # job's own acquire fail. Exclusive GPU users (Blender, ML) hold the lock; this suite does not.
+    if lock_held(lock):
+        notice(f"{lock} is held. Running E2E with SwiftShader")
+        os.chdir(root / "web")
+        os.execvp(suite[0], suite)
+    config = settings(root / "data/local/gpu.env")
+    result = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=index,pci.bus_id,uuid", "--format=csv,noheader"],
+        text=True, timeout=5,
+    )
+    target, blocked, allowed = resolve_devices(config, csv.reader(result.splitlines(), skipinitialspace=True))
+    command = sandbox_command(root, allowed, suite + ["--config=playwright.gpu.config.ts", "--workers=2"])
+    folder = root / "data/evidence/e2e-gpu" / f"run-{time.time_ns()}"
+    folder.mkdir(parents=True)
+    notice(f"GPU 1 target: index {target}, PCI {config[0]}, {allowed[-1]}; GPU 0: index {blocked}")
+    notice(f"GPU monitor logs: {folder}")
+    return supervise(command, target, blocked, folder)
 
 
 def interrupt(signum, _frame):
